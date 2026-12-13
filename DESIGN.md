@@ -18,3 +18,13 @@ This is an append-only record of owner rulings. Add dated decisions below. Do no
 ## December 13, 2026: implementation notes, not new owner rulings
 
 The playable concentrates on Ember Feast. Match-3 and hidden object are deferred. Code-drawn art is deliberately simpler than the canon painted references. Only completed-level advancement is saved, so reloading restarts the current picture. The three maps repeat as level numbers increase. Sound and boosters are placeholders. The reference uploads arrived as JPEG files and are preserved visually as PNG conversions.
+
+## December 13, 2026: fit law and chunk puzzle canon
+
+The entire game must fit the screen at once with zero scrolling on every phone. Scale the whole board to both the available height and width, including smaller footer booster buttons. On desktop keep the portrait board centered with warm space around it. Keep Safari viewport fallbacks. This fit law applies to every future screen and mode.
+
+Pictures must remain recognizable. Break each color into smaller connected chunks and scramble pigment locally through the picture, rather than turning the art into noise. A chunk is exposed when any of its pixels touches cleared space or the picture border. Only exposed chunks may be eaten. Tapping a color captures the exposed chunks of that color at dispatch time. Chunks exposed during that flight wait for a fresh tap, so one dispatch never cascades inward. Color stack counts remain total remaining pixels. Keep five slots, kiln returns, wins, advancement and saved progress.
+
+## December 13, 2026: first 50 levels canon
+
+The owner states: "For the first 50 levels it goes 10 picture removal 10 bejeweled 5 hidden object twice." The 25-level sequence repeats twice: levels 1 to 10 Ember Feast, 11 to 20 match-3, 21 to 25 hidden object, 26 to 35 Ember Feast, 36 to 45 match-3, and 46 to 50 hidden object. Apply this sequence as each mode comes online. Tonight only Ember Feast exists. Do not add placeholders or mode rotation yet; feast picture numbering continues as before.
