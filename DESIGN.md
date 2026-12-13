@@ -28,3 +28,11 @@ Pictures must remain recognizable. Break each color into smaller connected chunk
 ## December 13, 2026: first 50 levels canon
 
 The owner states: "For the first 50 levels it goes 10 picture removal 10 bejeweled 5 hidden object twice." The 25-level sequence repeats twice: levels 1 to 10 Ember Feast, 11 to 20 match-3, 21 to 25 hidden object, 26 to 35 Ember Feast, 36 to 45 match-3, and 46 to 50 hidden object. Apply this sequence as each mode comes online. Tonight only Ember Feast exists. Do not add placeholders or mode rotation yet; feast picture numbering continues as before.
+
+## December 13, 2026: fine mosaic and compact chip canon
+
+The picture is the visual star. Replace the six large smiling color piles with a tight wrapping grid of small numbered color chips and modest remaining-pixel counts. Use a richer real selectable palette, a dozen or more colors where the art calls for it, rather than four or five colors in large regions. Pictures remain recognizable fine-grained mosaics with small scattered connected chunks. Every additional pigment gets its own chip and count. Keep exposure and dispatch snapshots exactly as ruled above, and keep the entire grid and footer inside the screen with zero scrolling.
+
+## December 13, 2026: difficulty tiers and beautiful palettes
+
+Levels carry these difficulty tiers: beginner, easy, medium, high, and extreme. Keep these tier names exactly. Tuning remains for playtest; do not build a difficulty system in this run. The current Ember Feast levels can be considered beginner-tier material. Levels should be beautiful and offer lots of colors to use; rich palettes are explicitly wanted.
