@@ -15,6 +15,11 @@ html,body{width:100%;height:100vh;height:100svh;overflow:hidden;overscroll-behav
 #game{position:absolute;width:480px;max-width:none;min-height:0;margin:0;transform-origin:top left}
 footer{padding:9px 18px max(12px,env(safe-area-inset-bottom))}
 footer button{width:19%;flex:none}
+/** Compact numbered pigment chips leave the picture as the visual focus. */
+#stacks{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:6px 22px 10px}
+.stack{height:32px;min-height:32px;min-width:0;border:2px solid #ffe3ad66;border-radius:7px;background:var(--ember);box-shadow:inset 0 1px 2px #fff5,0 2px 3px #210d0b;padding:0;overflow:hidden}
+.stack .count{display:block;border:0;background:none;box-shadow:none;border-radius:0;font:700 15px/28px system-ui,sans-serif;padding:0;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000}
+.stack .faces{display:none}
 </style></head><body style="background:#21120f;color:#ffedcd"><section id="boot-notice" role="alert" style="position:relative;z-index:100;display:block;margin:12px auto;padding:16px;max-width:440px;background:#54251c;color:#fff0ce;border:2px solid #eab25c;border-radius:12px;font:16px Georgia,serif"><strong id="boot-title">Warming the kiln...</strong><p id="boot-detail">The board should appear in a moment. If this message stays, reload the page.</p><button onclick="location.reload()" style="padding:10px 16px;background:#8b351f;color:#fff0ce;border:1px solid #eab25c;border-radius:10px">Reload game</button></section><noscript><p style="padding:20px;background:#54251c;color:#fff0ce">Kindling needs JavaScript to play. Enable JavaScript in Safari settings, then reload this page.</p></noscript><script>
 /** Install an independent, old-syntax error surface before parsing the game script. */
 (function(){
@@ -31,6 +36,7 @@ footer button{width:19%;flex:none}
 'use strict';
 const COLORS=['#f6a52a','#a63740','#35bdaf','#8052bd','#ef819f','#ffe3a5'];
 const NAMES=['Amber','Deep red','Teal','Violet','Rose','Cream'];
+const BASE_NAMES=NAMES.slice();
 const $=id=>document.getElementById(id);
 const canvas=$('board'),ctx=canvas.getContext('2d');
 const STORAGE='kindling-level';
@@ -84,15 +90,15 @@ function castleMap(){
 MAPS[0]=castleMap();
 /** Hand-tuned pixel shading adds moon craters, masonry and aurora without changing counts. */
 function pigment(color,x,y,dense){
- const v=((x*13+y*7)%9)-4;
- const shades=[['#b95019','#ffbe45'],['#8c2430','#ed7139'],['#123e42','#4ebca2'],['#181b47','#68558b'],['#8e31a9','#e77dc9'],['#dcaf64','#fff0b0']];
+ // Three real pigments per material make fine mosaics, not cosmetic shading alone.
+ const shades=[['#b95019','#ffbe45','#e68a28'],['#8c2430','#ed7139','#bd4650'],['#123e42','#4ebca2','#278779'],['#181b47','#68558b','#424575'],['#8e31a9','#e77dc9','#bb55b9'],['#dcaf64','#fff0b0','#efd18a']];
  if(dense&&color===3){
   if(y<15)return ['#111638','#181b49','#211c54','#252559'][(x*7+y*11)%4];
   if(x>=6&&x<=32&&y>=12)return ['#575068','#696477','#807589','#9b8b93'][(Math.floor(x/2)+y)%4];
   return ['#272453','#3b326c','#65568c','#8a77ad'][(x+y)%4];
  }
  if(dense&&color===5&&y<12)return ['#ffedaa','#ffe2a0','#dfc38a','#f4d89b'][(x*x+y*3)%4];
- return shades[color][(x*3+y*5)%4===0?0:1];
+ return shades[color][(x*7+y*11+Math.floor(x/3))%3];
 }
 
 /** Count only uneaten pixels. A color has at most one swarm, so ownership never overlaps. */
@@ -107,7 +113,7 @@ function buildChunks(){
  const neighbors=p=>[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>grid.get((p.gx+dx)+','+(p.gy+dy)));
  // Sparse neighboring swaps scramble pigment locally, never move the picture outline.
  pixels.forEach(p=>{const q=grid.get((p.gx+1)+','+p.gy);if(q&&(p.gx*17+p.gy*31)%11===0){const c=p.color;p.color=q.color;q.color=c;}});
- pixels.forEach(p=>{p.fill=pigment(p.color,p.gx,p.gy,MAPS[level%3].dense);p.neighbors=neighbors(p);});
+ pixels.forEach(p=>{p.fill=COLORS[p.color];p.neighbors=neighbors(p);});
  chunks=[];
  pixels.forEach(p=>{
   if(p.chunk!==undefined)return;
@@ -135,14 +141,24 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
 /** Rebuild a level from its immutable map. Only completed-level progress is persisted. */
 function load(){
  pixels=[];swarms=[];pops=[];won=false;
- const map=MAPS[level%MAPS.length];
- const cell=552/map.rows[0].length;const height=350/map.rows.length;
- map.rows.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=='.')pixels.push({gx:x,gy:y,x:24+x*cell,y:8+y*height,w:cell,h:height,fill:pigment(Number(c),x,y,map.dense),color:Number(c),eaten:false});}));
+ const original=MAPS[level%MAPS.length];
+ // Upsample the smaller drawings without changing their silhouette or proportions.
+ const map=original.dense?original:{...original,rows:original.rows.flatMap(row=>{const wide=[...row].map(c=>c+c).join('');return [wide,wide];})};
+ const cell=552/map.rows[0].length,height=350/map.rows.length;
+ COLORS.length=0;NAMES.length=0;
+ map.rows.forEach((row,y)=>[...row].forEach((c,x)=>{
+  if(c==='.')return;
+  const base=Number(c),fill=pigment(base,x,y,map.dense);
+  let color=COLORS.indexOf(fill);
+  // Each visible pigment is a real selectable color with its own remaining count.
+  if(color<0){color=COLORS.length;COLORS.push(fill);NAMES.push(BASE_NAMES[base]+' shade '+(color+1));}
+  pixels.push({gx:x,gy:y,x:24+x*cell,y:8+y*height,w:cell,h:height,fill,color,eaten:false});
+ }));
  buildChunks();
  $('chapter').textContent=map.title;$('banner').textContent='Level '+(level+1);
  canvas.setAttribute('aria-label',map.title+' pixel picture');
  $('slots').innerHTML=Array.from({length:5},(_,i)=>'<div class="slot" aria-label="Slot '+(i+1)+' empty"></div>').join('');
- $('stacks').innerHTML=NAMES.map((name,i)=>'<button class="stack" data-color="'+i+'" style="--ember:'+COLORS[i]+'"><span class="faces" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="count"></span><small>'+name+'</small></button>').join('');
+ $('stacks').innerHTML=NAMES.map((name,i)=>'<button class="stack" data-color="'+i+'" style="--ember:'+COLORS[i]+'"><span class="count"></span><small>'+name+'</small></button>').join('');
  document.querySelectorAll('.stack').forEach(b=>b.addEventListener('click',()=>dispatch(Number(b.dataset.color))));
  fit();update();announce('Level '+(level+1)+'. '+map.title+'. Tap a colored stack.');
 }
