@@ -1,0 +1,20 @@
+# Kindling design canon
+
+This is an append-only record of owner rulings. Add dated decisions below. Do not silently rewrite earlier rulings. The project title is provisional.
+
+## December 13, 2026: founding rulings
+
+- This is a standalone casual mobile puzzle game for Relic & Ember Studios, separate from the gKILN engine for now. That separation may be revisited later, but no integration is authorized tonight.
+- The three level types are Ember Feast, match-3, and hidden object.
+- Ember Feast has a chunky pixel picture, a dark kiln hole, five white rounded swarm slots, and one numbered ember stack per color. Stack counts equal the matching pixels. A swarm consumes matching pixels one at a time and returns through the kiln. At most five swarms can be active, including those returning. A sixth tap gets a gentle wiggle. Clearing the picture wins and permits advancing. Current level persists on the player's device.
+- The first three pictures are a castle under a full moon with aurora, a sleeping dragon, and a boba tea cup.
+- Match-3 uses an 8 by 8 grid of glossy kiln-fired beads, adjacent swaps, matches of three or more, ember sparks, gravity, cascades, move limits, and a score target. Build it only after Ember Feast is solid and time remains.
+- Hidden object uses an ashen-scene twist: discovering objects rekindles a burned scene from gray back into color. It needs painted scene art. No bad stub is to be built tonight.
+- A later creation mode unlocks at a certain level. The threshold is not decided. Players can turn a photo from their device into a playable pixel puzzle. Photos stay on device and never leave it. Shareable puzzles are a later feature, not a license to upload private photos.
+- The style bible is mockups/: ember-feast-board.png, match-three-board.png, and hidden-object-ashen-scene.png. These references are canon. The board uses warm wooden planks, amber, deep red, teal, violet, rose, cream, a dark kiln hole, five white rounded slots, and a deep-red footer. The footer has four round white booster buttons with amber rings and tiny green plus badges, depicting bellows, iron tong, hammer, and glowing lantern. Top left is a round amber settings gear, top center a red level pill, top right a gray 3x control.
+- Art tonight is drawn in code. Painted assets come later. Boosters show coming soon. Settings include a sound placeholder and the exact About credit: Designed and Made by Relic & Ember Studios.
+- Browser based, portrait, touch first, iPhone Safari and desktop mouse support. Zero dependencies and static GitHub Pages only. No version numbers in user-facing text. No em or en dash characters anywhere in authored code, comments, or documents. JSDoc headers and inline intent and invariant comments are required for hand editing. Modular functions are welcome; there is no one-file law.
+
+## December 13, 2026: implementation notes, not new owner rulings
+
+The playable concentrates on Ember Feast. Match-3 and hidden object are deferred. Code-drawn art is deliberately simpler than the canon painted references. Only completed-level advancement is saved, so reloading restarts the current picture. The three maps repeat as level numbers increase. Sound and boosters are placeholders. The reference uploads arrived as JPEG files and are preserved visually as PNG conversions.
