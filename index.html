@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#632819"><title>Kindling | Ember Feast</title><style>
+/* Board shell: all artwork is procedural and all sizes follow the portrait board. */
+*{box-sizing:border-box}html{background:#21120f;color:#ffedcd;font-family:Georgia,serif}body{margin:0;touch-action:manipulation}button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid #58e1d5;outline-offset:3px}#game{position:relative;max-width:480px;margin:auto;min-height:100svh;overflow:hidden;border-inline:5px solid #3a1b12;background:repeating-linear-gradient(2deg,transparent 0 5px,#3a160c44 6px,transparent 8px),repeating-linear-gradient(0deg,#70341c 0,#8c4726 48px,#4c2316 50px,#ad6334 53px,#6b301b 56px);box-shadow:0 0 70px #000}header{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 8px;gap:8px}button{color:#ffedcc;border:2px solid #edb05d;box-shadow:inset 0 2px 4px #fff6,0 3px 4px #210a0b99}#settings{border-radius:50%;width:52px;height:52px;font-size:33px;background:radial-gradient(circle at 40% 25%,#ffc04b,#b65a05 65%,#68300c)}#banner{flex:1;text-align:center;border:3px ridge #ffcc75;border-radius:40px;background:linear-gradient(#ab2c29,#680e17);font-size:25px;font-weight:bold;padding:8px;box-shadow:0 3px 6px #210a0b}#speed{border-radius:23px;background:linear-gradient(#85867e,#42433f);font-size:18px;height:44px;width:66px}#speed[aria-pressed=true]{border-color:#57dbc5}#chapter{text-align:center;margin:4px 0 0;font-size:15px;color:#ffdc9e;letter-spacing:1px}canvas{display:block;width:100%;aspect-ratio:5/4}#slots{display:flex;gap:8px;justify-content:center;padding:0 26px 14px}.slot{width:18%;aspect-ratio:1.08;border-radius:13px;border:3px ridge #e6bd98;background:linear-gradient(135deg,#fffaf0,#ffe5ce);box-shadow:0 3px 5px #2a0b08;text-align:center;display:grid;place-items:center;font-size:25px}.slot.busy{background:radial-gradient(circle,#fff5cd,var(--ember));text-shadow:0 0 8px var(--ember);color:#522714}.slot.busy:after{content:'✦';animation:breathe 1s infinite alternate}#stacks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 14px;padding:8px 28px 20px}.stack{position:relative;min-height:79px;border:2px ridge var(--ember);border-radius:14px 14px 8px 8px;background:linear-gradient(135deg,var(--ember),#311819);color:white;text-shadow:0 2px 2px #522314;font-family:system-ui,sans-serif;font-weight:800;font-size:24px;box-shadow:0 5px 7px #30130e}.faces{display:block;font-size:24px;line-height:29px;letter-spacing:-5px;padding-right:5px;color:#fff1bb;text-shadow:0 0 8px var(--ember)}.stack small{font-size:10px;display:block;font-weight:500;letter-spacing:1px}.stack[data-busy=true]{filter:saturate(.65)}.stack:disabled{opacity:.35;cursor:default}#hint{text-align:center;margin:0 12px 14px;color:#ffdfac;font:13px system-ui,sans-serif;min-height:17px}footer{display:flex;justify-content:space-evenly;gap:12px;padding:17px 16px max(17px,env(safe-area-inset-bottom));background:linear-gradient(#a62929,#6c101b);border-top:4px ridge #efad55}footer button{position:relative;border:4px ridge #ffbc55;border-radius:50%;width:20%;aspect-ratio:1;background:radial-gradient(circle at 35% 25%,#fffdf7,#ffe4c3);color:#62311c;padding:10px}footer svg{width:100%;height:100%;stroke:#6e3a21;fill:#a65f32;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}footer b{position:absolute;bottom:-2px;right:-4px;border:2px ridge #f4c65a;border-radius:50%;background:#5b9128;color:white;font:700 19px system-ui;width:25px;height:25px}dialog{color:#ffeac5;background:radial-gradient(ellipse at top,#a35427,#461919);border:3px ridge #f6bd65;border-radius:24px;max-width:330px;width:87%;text-align:center;padding:28px 22px;box-shadow:0 0 60px #ef8d3444}dialog::backdrop{background:#160a0bc9}dialog h1{font-size:32px;color:#ffd88b;margin:8px 0}dialog p{line-height:1.5}dialog button{padding:11px 24px;border-radius:25px;background:linear-gradient(#c85927,#8a241c);font-weight:bold}#toast{position:fixed;left:50%;bottom:125px;transform:translateX(-50%);background:#562b1e;color:#ffe3ad;padding:13px 22px;border:1px solid #d9a052;border-radius:30px;font:14px system-ui;box-shadow:0 4px 20px #160900;pointer-events:none;z-index:5;opacity:0}#toast.show{opacity:1}#status{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.wiggle{animation:wiggle .3s}@keyframes wiggle{25%,75%{transform:translateX(-5px)}50%{transform:translateX(5px)}}@keyframes breathe{to{transform:scale(1.3)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><main id="game"><header><button id="settings" aria-label="Settings">⚙</button><div id="banner">Level 1</div><button id="speed" aria-label="Triple speed" aria-pressed="false">▸▸ 3x</button></header><p id="chapter"></p><canvas id="board" width="600" height="480" role="img" aria-label="Pixel picture and glowing ember swarms"></canvas><section id="slots" aria-label="Five swarm slots"></section><section id="stacks" aria-label="Tap a color to feed the embers"></section><p id="hint">Tap a color. Feed the fire. Make a little space.</p><footer aria-label="Boosters"><button aria-label="Bellows"><svg viewBox="0 0 64 64"><path d="M8 44Q0 20 29 17L48 32 28 55Z"/><path d="M44 29L59 23 61 28 48 36M14 44L32 25M8 20L16 11"/></svg><b>+</b></button><button aria-label="Iron tong"><svg viewBox="0 0 64 64"><path fill="none" d="M15 57L38 23Q18 4 33 7M27 58L42 26Q62 17 51 7M36 29L45 31"/></svg><b>+</b></button><button aria-label="Hammer"><svg viewBox="0 0 64 64"><path d="M13 55L34 26 42 32 23 60Z"/><path fill="#78605a" d="M22 9L30 4 55 23 47 36 38 30 34 24 24 23 18 17Z"/></svg><b>+</b></button><button aria-label="Glowing lantern"><svg viewBox="0 0 64 64"><path fill="none" d="M25 13Q20 0 34 3Q47 3 41 14"/><path fill="#ffc54e" d="M18 20L46 20 51 53 13 53Z"/><path fill="none" d="M14 18H50M12 56H52M20 22L44 51M44 22L20 51"/></svg><b>+</b></button></footer><div id="status" role="status" aria-live="polite"></div></main><div id="toast" role="status"></div><dialog id="prefs"><h1>By the hearth</h1><p>Sound: coming soon</p><p>Designed and Made by Relic &amp; Ember Studios</p><button id="close">Back to the fire</button></dialog><dialog id="win"><div style="font-size:45px">✦</div><h1>A lovely feast!</h1><p>The embers are full.<br>Another little wonder is waiting.</p><button id="next">Next picture</button></dialog><script>
+/** Kindling: a dependency-free Ember Feast. Keep simulation state separate from drawing. */
+'use strict';
+const COLORS=['#f6a52a','#a63740','#35bdaf','#8052bd','#ef819f','#ffe3a5'];
+const NAMES=['Amber','Deep red','Teal','Violet','Rose','Cream'];
+const $=id=>document.getElementById(id);
+const canvas=$('board'),ctx=canvas.getContext('2d');
+const STORAGE='kindling-level';
+let level=0,speed=1,pixels=[],swarms=[],pops=[],last=0,elapsed=0,won=false;
+const metrics={dispatches:0,rejected:0,eaten:0,returns:0,maxActive:0,wins:0};
+try{const saved=Number(localStorage.getItem(STORAGE));if(Number.isSafeInteger(saved)&&saved>=0)level=Math.min(saved,999999);}catch(e){/* Storage can be unavailable in private browsing. Play remains available. */}
+/** Pixel maps use palette indices. A dot is empty wood, never a consumable pixel. */
+const MAPS=[
+{title:'Moonlight over the kiln castle',rows:[
+'333333222233333333333333','333322223333333335555333','332222333344333355555533','322233334433333355555533','223333443333333335555333','333344333333333333333333','333333333303333333333333','333333333000333333333333','333330333111333333333333','333300033151333333333333','333311133111000033333333','330311133111111103333333','300011111111151113333333','311111511155111113222223','311111111155111113222223','222222222200222222222222']},
+{title:'A dragon dreams of warmer days',rows:[
+'........................','........333.............','....333333333...........','...33223333333...44.....','..3322233333333.4444.....','..322223333333334444....','...22233333333334444....','...3333333333333444.....','....33333333333334......','...3333333333333333.....','..333333333333333330....','..3333355333333333000...','...333355333333330000...','....1111111111111111....','...000000000000000000...','..55555555555555555555..']},
+{title:'A cup of boba by the fire',rows:[
+'..............11........','.............11.........','............11..........','.....55555511555555.....','....5555555555555555....','....2222222222222222....','.....54444444444445.....','.....54444444444445.....','.....54400000044445.....','.....54400000044445.....','......540303044445......','......540030044445......','......544444444445......','......543343343345......','.......5333333335.......','.......5555555555.......']}
+];
+/** Count only uneaten pixels. A color has at most one swarm, so ownership never overlaps. */
+function remaining(color){return pixels.filter(p=>!p.eaten&&(color===undefined||p.color===color)).length;}
+/** Announce discrete events without flooding the live region on each animation frame. */
+function announce(message){$('status').textContent=message;}
+let toastTimer;
+function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1600);}
+/** Rebuild a level from its immutable map. Only completed-level progress is persisted. */
+function load(){
+ pixels=[];swarms=[];pops=[];won=false;
+ const map=MAPS[level%MAPS.length];
+ map.rows.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=='.')pixels.push({x:24+x*23,y:14+y*23,color:Number(c),eaten:false});}));
+ $('chapter').textContent=map.title;$('banner').textContent='Level '+(level+1);
+ canvas.setAttribute('aria-label',map.title+' pixel picture');
+ $('slots').innerHTML=Array.from({length:5},(_,i)=>'<div class="slot" aria-label="Slot '+(i+1)+' empty"></div>').join('');
+ $('stacks').innerHTML=NAMES.map((name,i)=>'<button class="stack" data-color="'+i+'" style="--ember:'+COLORS[i]+'"><span class="faces" aria-hidden="true">☻☻☻</span><span class="count"></span><small>'+name+'</small></button>').join('');
+ document.querySelectorAll('.stack').forEach(b=>b.addEventListener('click',()=>dispatch(Number(b.dataset.color))));
+ update();announce('Level '+(level+1)+'. '+map.title+'. Tap a colored stack.');
+}
+/** UI mirrors the model. Busy slots include returning swarms until they enter the kiln. */
+function update(){
+ document.querySelectorAll('.stack').forEach((b,i)=>{const count=remaining(i);b.querySelector('.count').textContent=count;b.disabled=count===0;b.dataset.busy=String(swarms.some(s=>s.color===i));b.setAttribute('aria-label',NAMES[i]+', '+count+' pixels'+(b.dataset.busy==='true'?', swarm active':''));});
+ document.querySelectorAll('.slot').forEach((slot,i)=>{const s=swarms.find(s=>s.slot===i);slot.classList.toggle('busy',!!s);slot.style.setProperty('--ember',s?COLORS[s.color]:'#fff');slot.setAttribute('aria-label','Slot '+(i+1)+(s?' '+NAMES[s.color]+' swarm':' empty'));});
+}
+/** Dispatch is atomic: reserve a slot before animation begins. The hard cap is five. */
+function dispatch(color){
+ if(won||!remaining(color))return;
+ if(swarms.length>=5){metrics.rejected++;$('slots').classList.remove('wiggle');void $('slots').offsetWidth;$('slots').classList.add('wiggle');toast('All five are busy. A little patience.');return;}
+ if(swarms.some(s=>s.color===color)){toast('These embers are already feasting.');return;}
+ const slot=[0,1,2,3,4].find(i=>!swarms.some(s=>s.slot===i));
+ swarms.push({color,slot,age:0,phase:'out',bite:0,returnAge:0,point:{x:300,y:442}});
+ metrics.dispatches++;metrics.maxActive=Math.max(metrics.maxActive,swarms.length);update();announce(NAMES[color]+' swarm dispatched. '+swarms.length+' of five slots busy.');
+}
+/** Advance by elapsed time, not frame count. Every bite consumes exactly one owned pixel. */
+function step(dt){
+ elapsed+=dt;
+ swarms.forEach(s=>{
+  s.age+=dt;
+  if(s.phase==='out'&&s.age>550)s.phase='eat';
+  if(s.phase==='eat'){
+   s.bite+=dt;
+   while(s.bite>=85&&s.phase==='eat'){
+    s.bite-=85;const p=pixels.find(p=>p.color===s.color&&!p.eaten);
+    if(p){p.eaten=true;s.point={x:p.x+11,y:p.y+11};pops.push({x:p.x+11,y:p.y+11,age:0,color:s.color});metrics.eaten++;}
+    else{s.phase='return';s.returnAge=0;}
+   }
+  }
+  if(s.phase==='return')s.returnAge+=dt;
+ });
+ const finished=swarms.filter(s=>s.phase==='return'&&s.returnAge>=700);
+ if(finished.length){metrics.returns+=finished.length;swarms=swarms.filter(s=>!finished.includes(s));}
+ pops.forEach(p=>p.age+=dt);pops=pops.filter(p=>p.age<450);
+ if(swarms.length||finished.length)update();
+ if(!won&&!remaining()&&!swarms.length){won=true;metrics.wins++;$('win').showModal();announce('Picture cleared. A lovely feast! Next picture is ready.');}
+}
+/** Rounded ember sprites have eyes and a spark. Draw their trail toward the current mouthful. */
+function ember(x,y,color,r=5){
+ ctx.shadowColor=COLORS[color];ctx.shadowBlur=13;ctx.fillStyle=COLORS[color];ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle='#442020';ctx.fillRect(x-2,y-1,1,2);ctx.fillRect(x+2,y-1,1,2);ctx.fillStyle='#fff2b5';ctx.fillRect(x,y-r-4,2,3);
+}
+/** Render is pure with respect to game state. Cleared pixels reveal the wooden board. */
+function draw(){
+ ctx.clearRect(0,0,600,480);
+ pixels.forEach(p=>{if(p.eaten)return;ctx.fillStyle=COLORS[p.color];ctx.fillRect(p.x,p.y,22,22);ctx.fillStyle='#fff2';ctx.fillRect(p.x,p.y,22,3);ctx.fillStyle='#0003';ctx.fillRect(p.x,p.y+19,22,3);});
+ const fire=ctx.createRadialGradient(300,443,4,300,443,105);fire.addColorStop(0,'#fabe32');fire.addColorStop(.35,'#9b310e');fire.addColorStop(1,'#130c10');
+ ctx.fillStyle=fire;ctx.strokeStyle='#bc6c31';ctx.lineWidth=12;ctx.beginPath();ctx.ellipse(300,438,123,28,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+ for(let i=0;i<12;i++){const a=elapsed/700+i*2;ember(230+(i*37)%141,440-Math.abs(Math.sin(a))*20,0,2);}
+ swarms.forEach(s=>{
+  const target=pixels.find(p=>p.color===s.color&&!p.eaten)||s.point;
+  const out=Math.min(1,s.age/550),back=Math.min(1,s.returnAge/700);
+  const x=s.phase==='return'?s.point.x+(300-s.point.x)*back:300+(target.x-300)*out;
+  const y=s.phase==='return'?s.point.y+(438-s.point.y)*back:438+(target.y-438)*out;
+  for(let j=0;j<9;j++){const a=elapsed/160+j*2.4;ember(x+Math.sin(a)*16,y+Math.cos(a*1.3)*13+j*2,s.color,4+j%3);}
+ });
+ pops.forEach(p=>{const t=p.age/450;ctx.strokeStyle=COLORS[p.color];ctx.globalAlpha=1-t;ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,5+t*24,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;});
+}
+/** Clamp wake-up time after a background tab, avoiding a burst of queued bites. */
+function frame(time){const dt=Math.min(80,time-(last||time))*speed;last=time;step(dt);draw();requestAnimationFrame(frame);}
+$('settings').onclick=()=>$('prefs').showModal();$('close').onclick=()=>$('prefs').close();
+$('speed').onclick=()=>{speed=speed===1?3:1;$('speed').setAttribute('aria-pressed',String(speed===3));toast(speed===3?'The fire dances faster.':'Back to a cozy pace.');};
+$('next').onclick=()=>{level++;try{localStorage.setItem(STORAGE,String(level));}catch(e){toast('Progress cannot be saved in this browser.');}$('win').close();load();};
+ document.querySelectorAll('footer button').forEach(b=>b.onclick=()=>toast('coming soon'));
+/** Read-only instrumentation supports live checks without granting a solve or state mutation shortcut. */
+window.kindling={snapshot:()=>({level,remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title})};
+load();requestAnimationFrame(frame);
+</script></body></html>
