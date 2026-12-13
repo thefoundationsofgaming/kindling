@@ -28,3 +28,11 @@ Read-only instrumentation: window.kindling.snapshot() reports level, remaining p
 ## Test scope
 
 The browser implementation is designed for iPhone Safari and desktop mouse input. Real iPhone Safari hardware testing remains a separate manual step. The code uses standard Canvas, dialog, requestAnimationFrame, and localStorage. There are no accounts, network uploads, purchases, or external calls in gameplay. Motion reduction disables CSS pulses; swarm travel remains animated. Sound is a placeholder. The illustration is intentionally code-drawn tonight, not painted production art.
+
+## Visual fidelity review
+
+The mockups are the target, not an approximate theme to replace. The code-art pass now uses denser shaded castle pixels, darker moonlit sky, aurora ribbons, layered warm plank grain, a segmented brick kiln rim, cream inset slots, little ember pyramids above brick count bases, and more detailed leather, iron, steel, and lantern booster drawings. The shell keeps the amber gear, red center pill, gray 3x control, deep-red footer, amber rings and green plus badges.
+
+This is not an exact visual reproduction of the mockups. Painted wood knots, sculpted brickwork, individually illustrated ember characters, ornate botanical trim, rich lighting and the detailed landscape still need the painted-asset pass. Dragon and boba pictures remain simple pixel studies. The game has six color stacks in two rows of three rather than the reference's seven pictured stacks, because gameplay requires one stack per unique palette color. These are known fidelity gaps, not a declaration that the visual acceptance bar is met.
+
+Live browser checks cleared all three pictures, observed five busy slots and rejection of a sixth dispatch, saw the win overlay and level advance, and confirmed persistence across a reload. A 390 pixel wide embedded browser layout had no horizontal overflow and kept its footer inside an 844 pixel viewport. Actual iPhone Safari hardware is not tested. Canvas appeared black in a task screenshot, so gameplay was checked through DOM and read-only counters instead. Screenshot evidence must not be used to claim the canvas artwork matches the references.
