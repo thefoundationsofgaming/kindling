@@ -36,3 +36,15 @@ The picture is the visual star. Replace the six large smiling color piles with a
 ## December 13, 2026: difficulty tiers and beautiful palettes
 
 Levels carry these difficulty tiers: beginner, easy, medium, high, and extreme. Keep these tier names exactly. Tuning remains for playtest; do not build a difficulty system in this run. The current Ember Feast levels can be considered beginner-tier material. Levels should be beautiful and offer lots of colors to use; rich palettes are explicitly wanted.
+
+## December 13, 2026: committed bite-size feast implemented
+
+- Each bank chip is one specific picture chunk, not a whole color. Plentiful pigments use roughly 20 to 30 pixels per chip; accents use roughly 5 to 10. Tiny pigments may have a smaller final portion rather than invent pixels. Chunk membership is immutable until retry. Spatial slices may contain separated pixels of the same pigment.
+- Below the five slots, the bank reserves exactly five mixed rows. Colors are interleaved, not grouped into color stacks. Each chip shows its own pixel count. Small chips and whole-shell scaling preserve the one-screen fit law.
+- Tapping commits one chip to one slot. An exposed chunk launches its own swarm, eats only its own pixels, returns through the kiln and frees the slot. A buried commitment waits in its slot until clearing neighbors exposes it, then launches automatically. It cannot be recalled. Same-color chunks can occupy different slots.
+- Five occupied slots with no exposed or traveling swarm is a deadlock and a loss. The warm loss panel spends exactly one life. Retry restores the entire picture and all bank chips. The earlier color-wide dispatch rule is superseded.
+- Lives hold at most 10. One life returns every five minutes of real time, including time with the page closed. A full tank banks no credit. Lives and regeneration timestamp persist beside the existing level save using guarded localStorage.
+- A warm count and next-life countdown sit near the top bar. Implementation fill-in awaiting Relic's ruling: at zero lives, starting or committing is locked until the next life. The resting screen shows the countdown.
+- Difficulty tiers are named exactly beginner, easy, medium, high, and extreme. Every level has a tier and the interface labels it. The three existing pictures are beginner. Tier data controls chunk bands and spatial depth ordering, drifting toward larger and deeper portions at higher tiers. Exact balance remains open to playtesting. No dramatic new mechanics or higher-tier levels are invented tonight.
+- Keep the kiln, wins, advancement and saved level, boosters with coming soon toast, settings with studio credit, one-screen fit on every screen, guarded storage, visible startup errors and watchdog. Zero dependencies and static hosting remain laws.
+- Match-3, hidden object and the 50-level rotation remain canon only, not implemented here. No user-facing version numbers. JSDoc headers and intent and invariant comments support hand editing.
