@@ -86,7 +86,8 @@ footer button{width:18%;height:65px;padding:8px}
 #game{height:var(--stage-height,720px);background-size:100% 100%}
 #game header{top:0;height:43px}#lives{top:44px}#chapter{top:57px}
 #board{left:12%;width:76%;top:77.76px;height:var(--picture-height,272px)}#slots{top:var(--slots-top,430px);height:38.88px}
-#stacks{top:var(--bank-top,435px);width:calc(80% / var(--bank-scale,.49));transform:scale(var(--bank-scale,.49))}
+/** Width is fitted independently from the unchanged row height and vertical scale. */
+#stacks{top:var(--bank-top,435px);left:var(--bank-left,15%);width:var(--bank-width,calc(70% / var(--bank-scale,.49)));grid-template-columns:repeat(4,var(--chip-width,90px));justify-content:space-between;transform:scale(var(--bank-scale,.49))}
 #hint{top:auto;bottom:96px;left:9%;width:82%;margin:0;padding:3px 7px;border-radius:8px;background:#34150dde;color:#fff0ca;text-shadow:0 1px 2px #160800;font:13px/16px Georgia,serif;min-height:0}
 #game footer{top:auto;bottom:8px;height:80px}
 #speed{width:65px;white-space:nowrap;font-size:12px}
@@ -322,6 +323,12 @@ function fit(){
  game.style.setProperty('--picture-height',pictureHeight+'px');
  game.style.setProperty('--slots-top',(hearthTop+80)+'px');
  game.style.setProperty('--stage-height',logicalHeight+'px');
+ // Narrow faces, not their height; center an inset envelope with a 48px width floor.
+ const oldChipWidth=(384-66*bankScale)*scale/4;
+ const chipWidth=Math.max(48.03,oldChipWidth*.8),bankWidth=Math.max(336*scale,chipWidth*4+66*bankScale*scale);
+ game.style.setProperty('--chip-width',(chipWidth/(scale*bankScale))+'px');
+ game.style.setProperty('--bank-width',(bankWidth/(scale*bankScale))+'px');
+ game.style.setProperty('--bank-left',((480-bankWidth/scale)/2)+'px');
  game.style.setProperty('--bank-scale',bankScale);
  game.style.setProperty('--bank-top',(bankTop+(available-295*bankScale)/2)+'px');
  game.style.transform='scale('+scale+')';
@@ -562,9 +569,11 @@ function attemptPigmentPlan(seed){
    for(let i=0;i<todo.length;i++)for(const n of todo[i].neighbors)if(n&&n.color===color&&!cleared.has(n)&&!seen.has(n)){seen.add(n);todo.push(n);}
    capacity.set(color,seen.size);return seen.size;
   };
-  const first=pending.find(c=>reachable(c.color)>=c.count);
+  // Randomize among complete exposed budgets, never invent a color or a bite.
+  const viable=pending.filter(c=>reachable(c.color)>=c.count);
+  const first=viable[Math.floor(random()*viable.length)];
   if(!first)throw new Error('Pigment queue has no complete exposed budget.');
-  const chip=pending.filter(c=>c.color===first.color&&c.count<=reachable(c.color)).sort((a,b)=>b.count-a.count||a.id-b.id)[0];
+  const chip=first;
   for(let i=0;i<chip.count;i++){const p=pigmentPixels[chip.color].find(p=>!cleared.has(p)&&p.neighbors.some(n=>!n||cleared.has(n)));if(!p)throw new Error('Pigment queue exposure simulation failed.');cleared.add(p);}
   order.push(chip.id);pending.splice(pending.indexOf(chip),1);
  }
@@ -572,32 +581,24 @@ function attemptPigmentPlan(seed){
  return order;
 }
 
-/** Assign whole painted pigments to four independent lanes, retaining the legal
- * witness as a subsequence in every lane. Exhaustive seven-pigment partitions
- * maximize distinct opening faces, then pure five-deep columns, then few switches. */
+/** Deal the legal witness into seeded balanced lanes without changing its order.
+ * Each lane is a subsequence, so replaying the witness always has a free front.
+ * Pigments stay attached to their matching picture budgets for COLOR-TWIN. */
 function arrangePigmentColumns(order){
- const bases=[...new Set(order.map(id=>chips[id].base))],mapping=[],best={score:-Infinity,stock:null};
- function visit(i,max){
-  if(i===bases.length){
-   if(max!==3)return;
-   const stock=[[],[],[],[]];for(const id of order)stock[mapping[bases.indexOf(chips[id].base)]].push(id);
-   const distinct=new Set(stock.filter(s=>s.length).map(s=>chips[s[0]].base)).size;
-   const pure=stock.filter(s=>new Set(s.slice(0,5).map(id=>chips[id].base)).size===1).length;
-   let switches=0;for(const s of stock)for(let j=1;j<s.length;j++)if(chips[s[j]].base!==chips[s[j-1]].base)switches++;
-   const score=distinct*1e6+pure*1e4-switches;
-   if(score>best.score){best.score=score;best.stock=stock;}return;
-  }
-  for(let c=0;c<=Math.min(3,max+1);c++){mapping[i]=c;visit(i+1,Math.max(max,c));}
+ const stock=[[],[],[],[]];let state=(order.reduce((n,id)=>Math.imul(n^id,16777619),2166136261)^Math.imul(level+1,0x9e3779b9))>>>0||1;
+ const random=()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return (state>>>0)/4294967296;};
+ for(const id of order){
+  // Balance depth first and prefer a different preceding pigment in each lane.
+  const shortest=Math.min(...stock.map(s=>s.length));
+  let lanes=stock.map((s,i)=>i).filter(i=>stock[i].length<=shortest+1);
+  const mixed=lanes.filter(i=>!stock[i].length||chips[stock[i][stock[i].length-1]].color!==chips[id].color);
+  if(mixed.length)lanes=mixed;
+  stock[lanes[Math.floor(random()*lanes.length)]].push(id);
  }
- visit(0,-1);return best.stock;
+ return stock;
 }
-/** The next pigment waits off stage until this lane's current pigment is exhausted. */
-function visiblePigmentRun(stock){
- if(!stock.length)return [];
- const color=chips[stock[0]].color;let n=0;
- while(n<Math.min(5,stock.length)&&chips[stock[n]].color===color)n++;
- return stock.slice(0,n);
-}
+/** Reveal five mixed chips without hiding a different pigment farther down. */
+function visiblePigmentRun(stock){return stock.slice(0,5);}
 
 /** Replay a winning line through the real four-column front rule and open-edge color rule. */
 function solveDeal(order){
@@ -642,7 +643,8 @@ function load(){
  canvas.setAttribute('aria-label',map.title+' pixel picture');
  $('slots').innerHTML=Array.from({length:5},(_,i)=>'<div class="slot" aria-label="Slot '+(i+1)+' empty"></div>').join('');
  // Simulate only supply order; runtime eating stays pigment-wide and edge-gated.
- const ordered=planPigmentQueue();
+ // A level number is a stable deal identity, including retries and fresh loads.
+ const ordered=planPigmentQueue(Math.imul(level+1,0x9e3779b9)>>>0);
  // Pigment runs stay in one lane; transitions never reserve a picture piece.
  columns=arrangePigmentColumns(ordered);
  renderBank();
