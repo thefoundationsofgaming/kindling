@@ -1158,8 +1158,31 @@ function m3Clear(s,hits){s.hits=hits;s.phase='clear';s.age=0;s.chain++;if(s.chai
 function m3Finish(){const s=m3;if(s.def.goals.every(g=>s.collected[g.color]>=g.need)){won=true;metrics.wins++;openPanel($('win'));announce('A well-fed kiln! Next level is ready.');}else if(s.moves<=0&&!lost){lost=true;refreshLives();if(lifeState.count===10)lifeState.at=Date.now();lifeState.count=Math.max(0,lifeState.count-1);refreshLives();openPanel($('loss'));announce('The kiln needs another try. One life spent.');}else m3Ensure(s,true);m3UI();}
 /** Timed phases use the shared speed multiplier; there are no per-frame board clones. */
 function m3Step(dt){const s=m3;if(!s||won||lost||locked)return;if(s.phase==='idle')return;s.age+=dt;if(s.phase==='clear'&&s.age>=180){m3Gravity(s,s.hits);s.phase='fall';s.age=0;}else if(s.phase==='fall'&&s.age>=180){const hits=m3Matches(s.board);if(hits.length)m3Clear(s,hits);else{s.phase='idle';s.age=0;m3Finish();}}}
-/** Cache fired-glass chips once: pigment-dark rim, warm glaze and vertical grooves. */
-const m3Tiles=M3_INKS.map(ink=>{const c=document.createElement('canvas');c.width=80;c.height=80;const g=c.getContext('2d'),glaze=g.createLinearGradient(0,0,0,80);g.fillStyle=ink;g.fillRect(2,2,76,76);g.fillStyle='#26131488';g.fillRect(2,2,76,76);glaze.addColorStop(0,ink);glaze.addColorStop(.12,'#ffe0aa55');glaze.addColorStop(.34,ink);glaze.addColorStop(1,'#23101a66');g.fillStyle=ink;g.fillRect(5,5,70,67);g.fillStyle=glaze;g.fillRect(5,5,70,67);g.fillStyle='#28102040';for(let x=14;x<73;x+=14)g.fillRect(x,7,2,62);g.fillStyle='#ffda9938';g.fillRect(8,6,62,3);return c;});
+/** Cache match-3 candy domes once. Queue glass and the draw loop stay untouched.
+ * Rounded contours, translucent rims and quiet swirls follow the owner's reference.
+ * @returns {HTMLCanvasElement[]} Seven reusable core-ink faces, no frame allocations.
+ */
+const m3Tiles=M3_INKS.map((ink,index)=>{
+ const c=document.createElement('canvas');c.width=80;c.height=80;
+ const g=c.getContext('2d'),rgb=ink.match(/\w\w/g).map(v=>parseInt(v,16));
+ const tone=(factor,white=0)=>'rgb('+rgb.map(v=>Math.round(Math.min(255,v*factor+white))).join(',')+')';
+ // Explicit quadratic corners keep this cache friendly to older phone Safari.
+ const shape=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);g.lineTo(x+r,y+h);g.quadraticCurveTo(x,y+h,x,y+h-r);g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.closePath();};
+ shape(3,5,74,73,19);g.fillStyle='#24100d99';g.fill();
+ shape(3,2,74,73,19);g.fillStyle=tone(.36);g.fill();g.save();g.clip();
+ // Saturated center preserves ink identity; cream keeps its pale milk-candy body.
+ const body=g.createRadialGradient(31,25,3,40,40,49);
+ body.addColorStop(0,tone(.94,12));body.addColorStop(.52,ink);body.addColorStop(.82,tone(.68));body.addColorStop(1,tone(.4));g.fillStyle=body;g.fillRect(0,0,80,80);
+ const glow=g.createRadialGradient(41,62,1,40,48,34);glow.addColorStop(0,index===5?'#fff3cf99':tone(1,22));glow.addColorStop(.55,tone(1));glow.addColorStop(1,'#ffce7c00');g.globalAlpha=.30;g.fillStyle=glow;g.fillRect(4,12,72,63);g.globalAlpha=1;
+ // Broken, gently curling ribbons suggest stirred sugar, not hard concentric targets.
+ for(let j=0;j<3;j++){g.beginPath();for(let a=0;a<=110;a++){const t=a/110*Math.PI*3.6,r=2+a*.235+j*1.4,x=40+Math.cos(t+j*.34)*r,y=41+Math.sin(t+j*.34)*r*.86;if(a===0)g.moveTo(x,y);else g.lineTo(x,y);}g.strokeStyle=j===1?'#fff0ce0e':'#2310210c';g.lineWidth=2.2;g.stroke();}
+ const crown=g.createLinearGradient(0,4,0,38);crown.addColorStop(0,'#fff4d799');crown.addColorStop(.4,'#fff7e42e');crown.addColorStop(1,'#fff4d700');shape(8,6,64,43,16);g.fillStyle=crown;g.fill();
+ // Thin colored rim and lower caustic sell thickness without a white outline.
+ shape(7,6,66,65,17);g.lineWidth=2;g.strokeStyle=tone(1,13);g.globalAlpha=.42;g.stroke();g.globalAlpha=1;
+ g.beginPath();g.moveTo(16,62);g.bezierCurveTo(24,73,56,74,66,61);g.strokeStyle='#ffe3a759';g.lineWidth=3;g.stroke();
+ g.beginPath();g.ellipse(20,15,8,4,-.5,0,Math.PI*2);g.fillStyle='#fff9e9ed';g.fill();g.beginPath();g.ellipse(62,63,5,2.7,-.65,0,Math.PI*2);g.fillStyle='#fff0c39e';g.fill();g.restore();
+ return c;
+});
 /** Draw only inside the unchanged mapped frame. Fall coordinates are clipped to the glass. */
 function m3Draw(){const s=m3;if(!s)return;ctx.save();ctx.beginPath();ctx.rect(0,0,600,450);ctx.clip();const cw=60,ch=75,t=s.phase==='fall'?Math.min(1,s.age/180):1;for(let i=0;i<60;i++){const x=i%10*cw,y=Math.floor(i/10),fy=s.phase==='fall'?s.from[i]+(y-s.from[i])*t:y;ctx.drawImage(m3Tiles[s.board[i]],x+2,fy*ch+2,cw-4,ch-4);}if(s.phase==='clear'){ctx.fillStyle='rgba(252,190,8,'+(.12+.14*Math.sin(Math.min(1,s.age/180)*Math.PI))+')';for(const i of s.hits)ctx.fillRect(i%10*cw+2,Math.floor(i/10)*ch+2,cw-4,ch-4);}if(s.selected>=0){ctx.strokeStyle='#fcbe08';ctx.lineWidth=3;ctx.strokeRect(s.selected%10*cw+3,Math.floor(s.selected/10)*ch+3,cw-6,ch-6);}ctx.restore();}
 /** Hit tests use the transformed canvas rectangle, including the shared fit scale. */
