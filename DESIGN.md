@@ -378,3 +378,40 @@ Fit and zero document scrolling pass390x844,320x568,375x667,430x932,768x1024,128
 Fresh-load instrumentation counts six Image constructions and one decode per each of the six photo sources, including the new shell. Three extra level loads and240 step/draw cycles create no new Image, decode or bitmap work and no new image-source draws; shell/depth/ledge cache counters stay7/28/1 after seven viewport paints. An isolated further240 step/draw cycles perform480 cached-canvas copies,zero HTMLImageElement draws,zero Image constructions and zero bitmap creation. Cache rebuilds are resize-only, not per-frame.
 
 Not verified here: subjective composed appearance, touch feel, and real iPhone12 Pro Max Safari behavior. Those require the owner's eyes and physical device. Open a fresh load of the live link rather than an old tab for the retest.
+
+
+## December 14, 2026: narrower mixed-color queue columns
+
+Owner overrule: "make the width of the queue blocks smaller and randomize the colors for every level not just a row of each color". This overrides only Ruling A's column color purity. COLUMN LAW still means four independent vertical stacks, top chip only, no sideways borrowing. Five visible positions now show their own pigments even when the next chip has a different color. The five commitment slots, COLOR-TWIN, COLOR+EXPOSURE, all travel/eating/return rules and busy holder pigment glow plus count remain unchanged. No mini-chip holder renderer was added.
+
+Implementation 15900f84a4587bd42118748c26035cec1d3b9e31 changes index.html only. Source readback matches blob de13a45f4c14904a2af9d08ac2432fad2562c732. Shell DOM, photo-732be0a7.jpg references, painting cache mappings, holder anchors, mosaic window and sprite mappings are unchanged. JSDoc and inline intent comments explain the new sizing and deal construction. No dependencies were added.
+
+At 390x844, computed chip width changes from64.638458 to51.708229 CSS pixels, a20 percent reduction. Height stays39.676270. The outer envelope moves from x39 through350.995361 to x58.5 through331.489624. Four centers remain evenly spaced and centered within subpixel rounding. Width is fitted independently of vertical scaling. A48.03 CSS pixel requested floor avoids rounding below48; the centered envelope expands only as needed to fit that floor. At compact heights this limits the reduction rather than shrinking the hit width below48.
+
+Before -> after widths with unchanged heights, in CSS pixels:
+- 390x844:64.638458 ->51.708229, height39.676270.
+- 320x568:57.838646 ->48.025902, height18.284454.
+- 375x667:67.727516 ->54.182014, height21.584686.
+- 430x932:71.218750 ->56.969398, height43.895813.
+- 768x1024:80.119385 ->64.095520, height47.139648.
+- 1280x800:88.770386 ->71.013550, height21.466980.
+- 844x390:50.264893 ->48.029846, height5.149994.
+The existing very small landscape height is deliberately not enlarged in this width-only pass. Center hit testing passes, but these numbers are not a claim of physical finger comfort.
+
+The planner now seeded-randomly selects among fully reachable matching-pigment budgets instead of exhausting a first pigment in order. It still simulates every legal exposed bite. The accepted witness is distributed among four balanced lanes with a seeded preference for switching pigment. Each lane is a subsequence of that winning witness. Consequently, replaying the witness always finds its chip at a legal column front. solveDeal independently replays the actual front rule and matching exposed pixels before a deal can be accepted. Failed candidate plans never become playable deals. This repairs the old whole-pigment lane partition without relaxing exposure or inventing unmatched colors. Chips retain their pigment, glowing top treatment and dimmed embossed depth treatment.
+
+Level identity seeds the deal with Math.imul(level+1,0x9e3779b9) converted to unsigned32. Reopening or retrying the same level reproduces its supply; different levels vary their mixed arrangement. The full painted chip palette remains exactly #fcbe08,#f1281e,#17dabb,#d83ef7,#f87c97,#fbe0aa,#027def. Supply still matches the native picture: castle uses seven base inks, dragon and boba use six. No unmatched blue chip is inserted into a picture without blue material, and the native picture pigments are not recolored just to force seven colors into every queue. This is a palette-preserving shuffle, not arbitrary chip recoloring.
+
+Tier data is unchanged. Existing active castle/dragon/boba maps are all beginner. The five data-driven tier records still control plentiful/accent budget bands and inward depth bias: beginner20..30/5..10/0, easy21..30/5..9/.1, medium22..30/6..10/.2, high24..30/7..10/.3, extreme25..30/8..10/.4. No existing tier limits color count. Mixing does not flatten budget/depth parameters or add a new tier progression that the existing maps do not have. Painted detail retains its existing1..30 rule.
+
+Live verification on December14,2026: Pages run https://github.com/thefoundationsofgaming/kindling/actions/runs/49392123468 succeeded, and the new source was read at https://thefoundationsofgaming.github.io/kindling/ . Computed layout and temporary same-origin main-world instruments were used, not canvas screenshots. Test code is not shipped.
+
+All150 default level deals pass the witness solver, levels1 through150,50 each castle/dragon/boba, with50 distinct column signatures per picture and every full column mixing base colors. An additional150 explicit-seed deals, seeds1 through50 for each picture, also solver-pass with50 unique supplies per picture and all four columns mixed. Repeated loads of levels1 through9 reproduce their respective columns.
+
+A complete Level4 castle with seed12345 through actual dispatch and85ms step calls gives813 dispatches,6144 guarded legal bites,813 commitment and813 arrival checks,zero blocked bites,813 returns,remaining0,won true and10 lives. Every dispatch preserves all other columns. All813 final bites enter return in that same step, including one-bite arrivals. Busy holder text1 matches remaining1 and its radial pigment glow is rgb(241,40,30), with no mini-chip face.
+
+All seven listed sizes have scroll dimensions equal to the viewport, all four top chips enabled and center hit-testable, and chip bounds clear of all six side sprite bounds. All35 dialog cases, loss/rest/prefs/restart-confirm/win at every size, fit the viewport with buttons inside and no internal scrolling. Controlled fixtures pass restart cancel retaining Level4, confirmed reset to Level1 and10 lives, sixth commitment rejection, deadlock spending exactly one life once, zero-life lock preventing dispatch, no regeneration at299999ms and one life/unlock at300000ms.
+
+Fresh-load instruments count six Image constructions and exactly one decode per each of the six owned image sources. Across240 additional step/draw cycles, Image/decode counts and bitmap count0 stay fixed, no HTMLImageElement source draws occur,480 cached-canvas copies occur, and shell/depth cache counters remain7/28 after the seven viewport paints. No per-frame image construction or decoding is introduced.
+
+Not verified: subjective composed appearance or painted-edge clearance perfection, actual iPhone12 Pro Max Safari, browser chrome/safe areas, touch comfort or real-device performance. Computed sprite separation is not a subjective art judgment. Retest with a fresh load, not an old tab, at https://thefoundationsofgaming.github.io/kindling/ .
