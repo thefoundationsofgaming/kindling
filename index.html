@@ -54,6 +54,15 @@ dialog button,#boot-notice button{border-radius:16px;color:#fff0ce}
 #settings,#speed,footer button,dialog button,#boot-notice button{transition:transform .1s ease-out,filter .1s ease-out,box-shadow .1s ease-out}
 #settings:active,#speed:active,footer button:active,dialog button:active,#boot-notice button:active{transform:translateY(2px);filter:brightness(.9);box-shadow:inset 0 2px 3px #3c160e44,inset 0 -2px 1px #38130955,0 1px 2px #210b0b99}
 @media(prefers-reduced-motion:reduce){#settings,#speed,footer button,dialog button,#boot-notice button{transition:none}}
+
+/** Fired glass detail marks ready pieces with warmth, never a white edge. */
+.stack,.stack.live{border:1px solid var(--rim);border-bottom:7px solid var(--rim);background:repeating-linear-gradient(90deg,transparent 0 18%,#160b072e 19% 20%,#c47e331a 21% 22%,transparent 23% 40%),radial-gradient(ellipse at 29% 14%,#dc9b492e,transparent 58%),linear-gradient(180deg,#d6943d26,#0000 32%,#160b2038 100%),var(--ember);box-shadow:inset 0 1px 1px #c17a3033,inset 1px 0 1px #9a622c22,inset -1px 0 2px #160a1544,inset 0 -3px 2px #16091144,0 3px 5px #1d0c0aaa;outline-color:transparent}
+.stack:before{left:12%;right:auto;top:4px;width:31%;height:3px;background:#db9b4426;border-radius:60%;box-shadow:0 1px 3px #9d62251a}
+.stack:after{content:'';position:absolute;inset:5px 7px 9px;border-radius:8px;background:linear-gradient(115deg,transparent 12%,#c68c3614 17%,transparent 24%);pointer-events:none}
+.stack.live{filter:saturate(1.2) brightness(1.2);box-shadow:inset 0 1px 1px #c17a3044,inset 1px 0 1px #9a622c22,inset -1px 0 2px #160a1544,inset 0 -3px 2px #16091144,0 3px 5px #1d0c0aaa,0 3px 8px #c46c2633}
+.stack.live .count{color:#ffe3a5;text-shadow:0 1px 2px #1d0d09,1px 0 1px #28100c,-1px 0 1px #28100c,0 0 4px #b3642626;font-weight:900}
+.stack.queued{filter:saturate(.6) brightness(.7)}
+.stack:focus-visible{outline:2px solid #b66c2a;outline-offset:2px}
 </style></head><body style="background:#21120f;color:#ffedcd"><section id="boot-notice" role="alert" style="position:relative;z-index:100;display:block;margin:12px auto;padding:16px;max-width:440px;background:#54251c;color:#fff0ce;border:2px solid #eab25c;border-radius:12px;font:16px Georgia,serif"><strong id="boot-title">Warming the kiln...</strong><p id="boot-detail">The board should appear in a moment. If this message stays, reload the page.</p><button onclick="location.reload()" style="padding:10px 16px;background:#8b351f;color:#fff0ce;border:1px solid #eab25c;border-radius:10px">Reload game</button></section><noscript><p style="padding:20px;background:#54251c;color:#fff0ce">Kindling needs JavaScript to play. Enable JavaScript in Safari settings, then reload this page.</p></noscript><script>
 /** Install an independent, old-syntax error surface before parsing the game script. */
 (function(){
@@ -89,7 +98,7 @@ const metrics={dispatches:0,rejected:0,eaten:0,returns:0,maxActive:0,wins:0};
 const saved=Number(readSaved(STORAGE));if(Number.isSafeInteger(saved)&&saved>=0)level=Math.min(saved,999999);
 
 /** Tier bands and spatial depth are deliberately modest playtest tuning knobs. */
-const TIERS={beginner:{plentiful:[20,30],accent:[5,8],depth:0},easy:{plentiful:[21,30],accent:[5,9],depth:.1},medium:{plentiful:[22,30],accent:[6,10],depth:.2},high:{plentiful:[24,30],accent:[7,10],depth:.3},extreme:{plentiful:[25,30],accent:[8,10],depth:.4}};
+const TIERS={beginner:{plentiful:[20,30],accent:[5,10],depth:0},easy:{plentiful:[21,30],accent:[5,9],depth:.1},medium:{plentiful:[22,30],accent:[6,10],depth:.2},high:{plentiful:[24,30],accent:[7,10],depth:.3},extreme:{plentiful:[25,30],accent:[8,10],depth:.4}};
 const LIFE_MS=300000,LIFE_KEY='kindling-lives';
 let lifeState;
 try{lifeState=JSON.parse(readSaved(LIFE_KEY));}catch(error){lifeState=null;}
@@ -171,24 +180,87 @@ function remaining(color){return pixels.filter(p=>!p.eaten&&(color===undefined||
 function announce(message){$('status').textContent=message;}
 let toastTimer;
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1600);}
-/** Split local pigment into connected two-cell patches without losing the silhouette. */
+/** Preserve material boundaries while replacing scattered noise with connected pigment pieces. */
+function materialKey(base,x,y,dense){
+ if(dense&&base===3)return base+':'+(y<15?'sky':x>=6&&x<=32&&y>=12?'stone':'hill');
+ return base+':'+(dense&&base===5&&y<12?'moon':'paint');
+}
+/** A tree subtree and its complement are both connected. Cut only whole subtrees. */
+function partitionRegion(region,band){
+ const left=new Set(region),parts=[],min=band[0],max=band[1];
+ const feasible=n=>n===0||Math.ceil(n/max)<=Math.floor(n/min);
+ while(left.size>max){
+  const all=[...left],target=Math.round(left.size/Math.ceil(left.size/max));
+  let best=null,fallback=null;
+  const roots=all.filter((p,i)=>i===0||i===all.length-1||i%Math.max(1,Math.floor(all.length/12))===0);
+  for(const root of roots){
+   const parent=new Map([[root,null]]),order=[],todo=[root];
+   while(todo.length){const p=todo.pop();order.push(p);for(const n of p.neighbors)if(n&&left.has(n)&&!parent.has(n)){parent.set(n,p);todo.push(n);}}
+   const sizes=new Map(order.map(p=>[p,1]));
+   for(let i=order.length-1;i>0;i--){const p=order[i],up=parent.get(p);sizes.set(up,sizes.get(up)+sizes.get(p));}
+   for(const p of order){
+    const size=sizes.get(p);if(p===root||size>max)continue;
+    const choice={p,parent,order,size,score:Math.abs(size-target)};
+    if(!fallback||choice.score<fallback.score)fallback=choice;
+    if(size>=min&&feasible(left.size-size)&&(!best||choice.score<best.score))best=choice;
+   }
+   if(best&&best.score===0)break;
+  }
+  // Narrow native shapes may force a small connected tail, never a disconnected join.
+  const cut=best||fallback;if(!cut)throw new Error('No connected chunk cut is available.');
+  const members=new Set([cut.p]);
+  for(const p of cut.order)if(members.has(cut.parent.get(p)))members.add(p);
+  const part=[...members];part.forEach(p=>left.delete(p));parts.push(part);
+ }
+ if(left.size)parts.push([...left]);
+ return parts;
+}
+/** Fail loudly before play if ownership, pigment, size cap or connectivity is broken. */
+function assertChunkInvariants(){
+ const owned=new Set();let tiny=0;
+ for(const c of chunks){
+  if(!c.pixels.length||c.pixels.length>c.band[1])throw new Error('Chunk size invariant failed: '+c.id);
+  const members=new Set(c.pixels),seen=new Set([c.pixels[0]]),todo=[c.pixels[0]];
+  while(todo.length)for(const n of todo.pop().neighbors)if(n&&members.has(n)&&!seen.has(n)){seen.add(n);todo.push(n);}
+  if(seen.size!==members.size)throw new Error('Disconnected chunk: '+c.id);
+  for(const p of c.pixels){if(owned.has(p)||p.chunk!==c.id||p.color!==c.color||p.fill!==COLORS[c.color])throw new Error('Chunk ownership or pigment invariant failed: '+c.id);owned.add(p);}
+  if(c.pixels.length<c.band[0]){if(c.nativeSize>=c.band[0])throw new Error('Undersized connected cut: '+c.id);tiny++;}
+ }
+ if(owned.size!==pixels.length)throw new Error('A picture pixel has no connected owner.');
+ return {checked:chunks.length,disconnected:0,undersizedNativePieces:tiny,pixels:owned.size};
+}
+let chunkAudit={};
+/** Flood real material regions, split connected pieces, then assign one real pigment per piece. */
 function buildChunks(){
  const grid=new Map(pixels.map(p=>[p.gx+','+p.gy,p]));
  pixels.forEach(p=>{p.neighbors=[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>grid.get((p.gx+x)+','+(p.gy+y)));});
- chunks=[];
+ chunks=[];COLORS.length=0;NAMES.length=0;
  const tier=TIERS[MAPS[level%MAPS.length].tier];
- COLORS.forEach((_,color)=>{
-  const group=pixels.filter(p=>p.color===color);
-  const plentiful=group.length>=40&&Math.ceil(group.length/tier.plentiful[1])<=Math.floor(group.length/tier.plentiful[0]);
+ const depth=p=>Math.min(p.gx,47-p.gx,p.gy,31-p.gy);
+ // Higher tier depth still biases region seeds inward without breaking connected ownership.
+ const unseen=new Set(pixels.slice().sort((a,b)=>tier.depth*(depth(b)-depth(a))||a.gy-b.gy||a.gx-b.gx));
+ while(unseen.size){
+  const seed=unseen.values().next().value,region=[seed];unseen.delete(seed);
+  for(let i=0;i<region.length;i++)for(const n of region[i].neighbors)if(n&&unseen.has(n)&&n.material===seed.material){unseen.delete(n);region.push(n);}
+  const plentiful=region.length>=40&&Math.ceil(region.length/tier.plentiful[1])<=Math.floor(region.length/tier.plentiful[0]);
   const band=plentiful?tier.plentiful:tier.accent;
-  // Balanced spatial slices keep every plentiful portion inside its size band.
-  group.sort((a,b)=>{const depth=p=>Math.min(p.gx,47-p.gx,p.gy,31-p.gy);return tier.depth*(depth(b)-depth(a))||a.gy-b.gy||a.gx-b.gx;});
-  const count=Math.max(1,Math.min(Math.floor(group.length/band[0])||1,Math.ceil(group.length/band[1])));
-  for(let i=0;i<count;i++){
-   const part=group.slice(Math.floor(i*group.length/count),Math.floor((i+1)*group.length/count)),id=chunks.length;
-   part.forEach(p=>p.chunk=id);chunks.push({id,color,pixels:part,band:band.slice(),committed:false});
+  for(const part of partitionRegion(region,band)){
+   const anchor=part[Math.floor(part.length/2)],fill=pigment(anchor.base,anchor.gx,anchor.gy,anchor.dense);
+   let color=COLORS.indexOf(fill);
+   if(color<0){color=COLORS.length;COLORS.push(fill);NAMES.push(BASE_NAMES[anchor.base]+' glaze '+(color+1));}
+   const id=chunks.length;
+   part.forEach(p=>{p.chunk=id;p.color=color;p.fill=fill;});
+   chunks.push({id,color,pixels:part,band:band.slice(),nativeSize:region.length,committed:false});
   }
- });
+ }
+ chunkAudit=assertChunkInvariants();
+}
+/** Live-grid assertions also run on normal animation frames, not only in test stepping. */
+const exposureAudit={bites:0,blocked:0,commitChecks:0,arrivalChecks:0};
+/** A guarded bite cannot remove an interior pixel or somebody else's connected piece. */
+function assertOpenBite(s,p){
+ if(p.chunk!==s.chunk||!exposed(chunks[s.chunk])||!pixelExposed(p)){exposureAudit.blocked++;throw new Error('Buried pixel consumption blocked: '+s.chunk);}
+ exposureAudit.bites++;
 }
 /** Exposure is read from the real picture, never from queue position or planned order. */
 function pixelExposed(p){return !p.eaten&&p.neighbors.some(n=>!n||n.eaten);}
@@ -196,6 +268,7 @@ function pixelExposed(p){return !p.eaten&&p.neighbors.some(n=>!n||n.eaten);}
 function exposed(chunk){return !!chunk&&chunk.pixels.some(pixelExposed);}
 /** Recheck on arrival so no stale approach can begin consuming a buried chunk. */
 function arrive(s){
+ exposureAudit.arrivalChecks++;
  if(!exposed(chunks[s.chunk])){s.phase='wait';s.age=0;s.bite=0;return;}
  s.phase='eat';
 }
@@ -220,8 +293,9 @@ function renderBank(changedColumn){
  $('stacks').innerHTML=columns.map((stock,col)=>stock.slice(0,5).map((id,row)=>{
   const c=chunks[id],live=row===0;
   const ink=COLORS[c.color].replace('#','');
+  const rim='#'+[0,2,4].map(n=>Math.round(parseInt(ink.slice(n,n+2),16)*.38).toString(16).padStart(2,'0')).join('');
   const light='#'+[0,2,4].map(n=>Math.round(parseInt(ink.slice(n,n+2),16)*.45+255*.55).toString(16).padStart(2,'0')).join('');
-  return '<button class="stack '+(live?'live':'queued')+'" data-chunk="'+id+'" data-column="'+col+'" data-row="'+row+'" style="grid-column:'+(col+1)+';grid-row:'+(row+1)+';--ember:'+COLORS[c.color]+';--ink:'+light+'"'+(live?'':' disabled')+'><span class="count">'+c.pixels.length+'</span></button>';
+  return '<button class="stack '+(live?'live':'queued')+'" data-chunk="'+id+'" data-column="'+col+'" data-row="'+row+'" style="grid-column:'+(col+1)+';grid-row:'+(row+1)+';--ember:'+COLORS[c.color]+';--rim:'+rim+';--ink:'+light+'"'+(live?'':' disabled')+'><span class="count">'+c.pixels.length+'</span></button>';
  }).join('')).join('');
  document.querySelectorAll('.stack').forEach(b=>{
   b.addEventListener('click',()=>dispatch(Number(b.dataset.chunk)));
@@ -240,14 +314,10 @@ function load(){
  // Upsample the smaller drawings without changing their silhouette or proportions.
  const map=original.dense?original:{...original,rows:original.rows.flatMap(row=>{const wide=[...row].map(c=>c+c).join('');return [wide,wide];})};
  const cell=552/map.rows[0].length,height=350/map.rows.length;
- COLORS.length=0;NAMES.length=0;
  map.rows.forEach((row,y)=>[...row].forEach((c,x)=>{
   if(c==='.')return;
-  const base=Number(c),fill=pigment(base,x,y,map.dense);
-  let color=COLORS.indexOf(fill);
-  // Each visible pigment is a real selectable color with its own remaining count.
-  if(color<0){color=COLORS.length;COLORS.push(fill);NAMES.push(BASE_NAMES[base]+' shade '+(color+1));}
-  pixels.push({gx:x,gy:y,x:24+x*cell,y:8+y*height,w:cell,h:height,fill,color,eaten:false});
+  const base=Number(c);
+  pixels.push({gx:x,gy:y,x:24+x*cell,y:8+y*height,w:cell,h:height,base,dense:!!map.dense,material:materialKey(base,x,y,map.dense),eaten:false});
  }));
  buildChunks();
  $('chapter').textContent=map.title;$('banner').textContent='Level '+(level+1)+' · '+original.tier;
@@ -280,10 +350,11 @@ function dispatch(id){
  const chunk=chunks[id];if(!chunk||chunk.committed||col<0)return;
  if(swarms.length>=5){metrics.rejected++;toast('Five commitments. Let the embers find their path.');return;}
  const slot=[0,1,2,3,4].find(i=>!swarms.some(s=>s.slot===i));
+ const open=exposed(chunk);exposureAudit.commitChecks++;
  chunk.committed=true;
  // Exactly one successful commitment removes one queue item. Rejections never advance it.
  columns[col].shift();renderBank(col);
- swarms.push({chunk:id,color:chunk.color,slot,targets:chunk.pixels,age:0,phase:exposed(chunk)?'out':'wait',bite:0,returnAge:0,point:{x:300,y:410}});
+ swarms.push({chunk:id,color:chunk.color,slot,targets:chunk.pixels,age:0,phase:open?'out':'wait',bite:0,returnAge:0,point:{x:300,y:410}});
  metrics.dispatches++;metrics.maxActive=Math.max(metrics.maxActive,swarms.length);settle();update();
 }
 /** Elapsed animation time never substitutes for real life regeneration time. */
@@ -294,12 +365,14 @@ function step(dt){
  swarms.forEach(s=>{
   s.age+=dt;
   if(s.phase==='out'&&s.age>550)arrive(s);
+  if(s.phase==='eat'&&!exposed(chunks[s.chunk])&&s.targets.some(p=>!p.eaten)){s.phase='wait';s.age=0;s.bite=0;}
   if(s.phase==='eat'){
    s.bite+=dt;
    while(s.bite>=85&&s.phase==='eat'){
-    // Eligibility belongs to the chunk at launch. Prefer an open-edge mouthful first.
-    s.bite-=85;const p=s.targets.find(pixelExposed)||s.targets.find(p=>!p.eaten);
-    if(p){p.eaten=true;eraseTile(p);s.point={x:p.x+p.w/2,y:p.y+p.h/2};pops.push({x:p.x+p.w/2,y:p.y+p.h/2,age:0,color:s.color});metrics.eaten++;}
+    // No fallback to an interior pixel is legal, even during a long Safari frame.
+    s.bite-=85;const p=s.targets.find(pixelExposed);
+    if(p){assertOpenBite(s,p);p.eaten=true;eraseTile(p);s.point={x:p.x+p.w/2,y:p.y+p.h/2};pops.push({x:p.x+p.w/2,y:p.y+p.h/2,age:0,color:s.color});metrics.eaten++;}
+    else if(s.targets.some(p=>!p.eaten)){s.phase='wait';s.age=0;s.bite=0;}
     else{s.phase='return';s.returnAge=0;}
    }
   }
@@ -348,7 +421,7 @@ function draw(){
  for(let i=0;i<12;i++){const a=elapsed/700+i*2;ember(230+(i*37)%141,414-Math.abs(Math.sin(a))*20,0,2);}
  swarms.forEach(s=>{
   if(s.phase==='wait')return;
-  const target=s.targets.find(pixelExposed)||s.targets.find(p=>!p.eaten)||s.point;
+  const target=s.targets.find(pixelExposed)||s.point;
   const out=Math.min(1,s.age/550),back=Math.min(1,s.returnAge/700);
   const x=s.phase==='return'?s.point.x+(300-s.point.x)*back:300+(target.x-300)*out;
   const y=s.phase==='return'?s.point.y+(410-s.point.y)*back:410+(target.y-410)*out;
@@ -365,6 +438,6 @@ $('speed').onclick=()=>{speed=speed===1?3:1;$('speed').setAttribute('aria-presse
 $('next').onclick=()=>{level++;if(!writeSaved(STORAGE,level))toast('Playing without saved progress.');closePanel($('win'));load();};
  document.querySelectorAll('footer button').forEach(b=>b.onclick=()=>toast('coming soon'));
 /** Read-only instrumentation supports live checks without granting a solve or state mutation shortcut. */
-window.kindling={snapshot:()=>({level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:stock.slice(0,5),offstage:stock.slice(5),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:MAPS[level%3].tier,tierParameters:TIERS[MAPS[level%3].tier],storageAvailable,mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,committed:c.committed,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chunkIds:[...new Set(s.targets.map(p=>p.chunk))],remaining:s.targets.filter(p=>!p.eaten).length}))})};
+window.kindling={snapshot:()=>({level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:stock.slice(0,5),offstage:stock.slice(5),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:MAPS[level%3].tier,tierParameters:TIERS[MAPS[level%3].tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,committed:c.committed,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chunkIds:[...new Set(s.targets.map(p=>p.chunk))],remaining:s.targets.filter(p=>!p.eaten).length}))})};
 try{load();requestAnimationFrame(frame);}catch(error){window.KindlingBoot.fail(error.message);}
 </script></body></html>
