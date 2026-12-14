@@ -472,6 +472,27 @@ function renderBank(changedColumn){
  });
 }
 
+/** Plan a solvable color-budget sequence without reserving any picture pixels. */
+function planPigmentQueue(){
+ const pending=chips.slice().sort((a,b)=>((a.id*53)%chips.length)-((b.id*53)%chips.length)),cleared=new Set(),order=[];
+ while(pending.length){
+  const capacity=new Map();
+  const reachable=color=>{
+   if(capacity.has(color))return capacity.get(color);
+   const todo=pigmentPixels[color].filter(p=>!cleared.has(p)&&p.neighbors.some(n=>!n||cleared.has(n))),seen=new Set(todo);
+   for(let i=0;i<todo.length;i++)for(const n of todo[i].neighbors)if(n&&n.color===color&&!cleared.has(n)&&!seen.has(n)){seen.add(n);todo.push(n);}
+   capacity.set(color,seen.size);return seen.size;
+  };
+  const first=pending.find(c=>reachable(c.color)>=c.count);
+  if(!first)throw new Error('Pigment queue has no complete exposed budget.');
+  const chip=pending.filter(c=>c.color===first.color&&c.count<=reachable(c.color)).sort((a,b)=>b.count-a.count||a.id-b.id)[0];
+  for(let i=0;i<chip.count;i++){const p=pigmentPixels[chip.color].find(p=>!cleared.has(p)&&p.neighbors.some(n=>!n||cleared.has(n)));if(!p)throw new Error('Pigment queue exposure simulation failed.');cleared.add(p);}
+  order.push(chip.id);pending.splice(pending.indexOf(chip),1);
+ }
+ if(cleared.size!==pixels.length)throw new Error('Pigment queue supply did not cover the picture.');
+ return order;
+}
+
 /** Reset the picture and queue while keeping persisted lives and progress. */
 function load(){
  pixels=[];swarms=[];pops=[];won=false;lost=false;locked=refreshLives()===0; if(locked)openPanel($('rest'));
@@ -492,15 +513,8 @@ function load(){
  $('chapter').textContent=map.title;$('banner').textContent='Level '+(level+1)+' · '+original.tier;
  canvas.setAttribute('aria-label',map.title+' pixel picture');
  $('slots').innerHTML=Array.from({length:5},(_,i)=>'<div class="slot" aria-label="Slot '+(i+1)+' empty"></div>').join('');
- // Build a peelable queue without changing chunk membership or real exposure.
- const mixed=chunks.slice().sort((a,b)=>((a.id*53)%chunks.length)-((b.id*53)%chunks.length));
- const peeled=new Set(),ordered=[];
- while(mixed.length){
-  const index=mixed.findIndex(c=>c.pixels.some(p=>p.neighbors.some(n=>!n||peeled.has(n.chunk))));
-  // The outer boundary guarantees a next chunk in every nonempty picture.
-  if(index<0)throw new Error('The chunk queue has no path to the picture.');
-  const c=mixed.splice(index,1)[0];ordered.push(c.id);peeled.add(c.id);
- }
+ // Simulate only supply order; runtime eating stays pigment-wide and edge-gated.
+ const ordered=planPigmentQueue();
  // Round robin queues distribute pigment supply; they never reserve a matching picture piece.
  columns=[[],[],[],[]];ordered.forEach((id,i)=>columns[i%4].push(id));
  renderBank();
