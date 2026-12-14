@@ -94,6 +94,12 @@ footer button{width:18%;height:65px;padding:8px}
 .stack.queued{filter:saturate(.94) brightness(.82)}
 /** Warm restart controls remain reachable on compact landscape screens. */
 .settings-actions{display:grid;gap:10px}#prefs,#restart-confirm{max-height:calc(100svh - 24px);overflow:auto}#restart-confirm h2{margin:0 0 10px}#restart-confirm p{margin:8px 0 14px}
+
+/** Approved banner keeps its native ratio and leaves both side rails free. */
+#hearth-banner{position:absolute;left:60px;top:var(--hearth-top);width:360px;height:120.05859375px;pointer-events:none}
+#slots{left:0;width:480px;top:var(--hearth-top);height:120.05859375px;display:block}
+.slot{position:absolute;top:80.859375px;width:28.4765625px;height:24.609375px;border-radius:6px;font-size:14px;background:transparent}
+.slot.busy{background-color:transparent;background-size:100% 100%;box-shadow:none;text-shadow:0 1px 2px #32150d;color:#fff1cf}
 </style></head><body style="background:#21120f;color:#ffedcd"><section id="boot-notice" role="alert" style="position:relative;z-index:100;display:block;margin:12px auto;padding:16px;max-width:440px;background:#54251c;color:#fff0ce;border:2px solid #eab25c;border-radius:12px;font:16px Georgia,serif"><strong id="boot-title">Warming the kiln...</strong><p id="boot-detail">The board should appear in a moment. If this message stays, reload the page.</p><button onclick="location.reload()" style="padding:10px 16px;background:#8b351f;color:#fff0ce;border:1px solid #eab25c;border-radius:10px">Reload game</button></section><noscript><p style="padding:20px;background:#54251c;color:#fff0ce">Kindling needs JavaScript to play. Enable JavaScript in Safari settings, then reload this page.</p></noscript><script>
 /** Install an independent, old-syntax error surface before parsing the game script. */
 (function(){
@@ -314,9 +320,9 @@ function fit(){
  const scale=Math.min(1,width/480,height/720),logicalHeight=Math.max(720,height/scale);
  const pictureHeight=Math.min(340,Math.max(240,logicalHeight*.31)),hearthTop=77.76+pictureHeight;
  // Reserve a real fire band before the holders, then fit only the bank below it.
- const bankTop=hearthTop+137,available=logicalHeight-bankTop-140,bankScale=Math.min(1,available/295);
+ const bankTop=hearthTop+130,available=logicalHeight-bankTop-140,bankScale=Math.min(1,available/295);
  game.style.setProperty('--picture-height',pictureHeight+'px');
- game.style.setProperty('--slots-top',(hearthTop+80)+'px');
+ game.style.setProperty('--hearth-top',(hearthTop+4)+'px');
  game.style.setProperty('--stage-height',logicalHeight+'px');
  game.style.setProperty('--bank-scale',bankScale);
  game.style.setProperty('--bank-top',(bankTop+(available-295*bankScale)/2)+'px');
@@ -419,10 +425,19 @@ function paintShell(height){
  const hearthTop=77.76+Math.min(340,Math.max(240,height*.31));
  // Copy the complete owned arch, flame and ledge, not just its stone crown.
  g.drawImage(image,32,125,960,530,15,58,450,hearthTop-58);
- g.drawImage(image,234,630,556,265,109.7,hearthTop,260.625,124.21875);
- painted.hearth={top:hearthTop,bottom:hearthTop+124.21875,flame:{x:193.14,y:hearthTop+32.8125,w:93.75,h:43.125},slotsTop:hearthTop+80};
+ // Quiet owned wood clears the retired thin strip behind the new painting.
+ g.drawImage(image,80,1040,864,16,0,hearthTop,480,130);
+ painted.hearth={top:hearthTop+4,bottom:hearthTop+124.05859375,banner:{x:60,y:hearthTop+4,w:360,h:120.05859375},socketSource:[[500,460,162,140],[724,460,162,140],[946,460,162,140],[1168,460,162,140],[1390,460,162,140]],sourceWidth:2048,sourceHeight:683};
  $('game').style.backgroundImage='url('+c.toDataURL()+')';
  painted.shellHeight=target;painted.shellPaints++;
+}
+
+/** Decode the owner-approved painting once. Resize only repositions this cached image. */
+async function loadHearthBanner(){
+ const image=new Image();image.id='hearth-banner';image.alt='Painted workshop hearth with five parchment sockets';
+ image.src='assets/photo-2f907c46.jpg';await image.decode();
+ // Insert behind holders and keep decorative art out of the input path.
+ $('game').insertBefore(image,$('slots'));painted.bannerLoads=1;
 }
 
 /** Key the approved six-pose sheet once, retaining ladders and tile colors. */
@@ -490,6 +505,7 @@ async function loadPainted(){
   g.fillStyle='#edac4933';g.fillRect(3,2,40,3);g.fillStyle='#351b1855';g.fillRect(3,40,42,4);
   miniFaces.push(c);});
  await loadLedgeEmbers();
+ await loadHearthBanner();
  const decorations=[];
  decorations.forEach(d=>{const c=document.createElement('canvas');c.width=d.w;c.height=d.h;c.getContext('2d').drawImage(painted.poses[d.pose],0,0,d.w,d.h);const img=document.createElement('img');img.src=c.toDataURL();img.alt='';img.setAttribute('aria-hidden','true');img.style.cssText='position:absolute;pointer-events:none;left:'+d.x+'px;top:'+d.y+'px;width:'+d.w+'px;height:'+d.h+'px';img.className='frame-ember';$('game').appendChild(img);});
  painted.decorations=decorations;
@@ -626,7 +642,7 @@ function load(){
 /** UI mirrors the model. Busy slots include returning swarms until they enter the kiln. */
 function update(){
  document.querySelectorAll('.stack').forEach(b=>{const c=chips[Number(b.dataset.chip)],live=columns.some(stock=>stock[0]===c.id);b.disabled=!live||won||lost||locked;b.setAttribute('aria-label',(live?'Ready: ':'Queued: ')+NAMES[c.color]+', '+c.count+' pixels');});
- document.querySelectorAll('.slot').forEach((slot,i)=>{const s=swarms.find(s=>s.slot===i);slot.classList.toggle('busy',!!s);slot.style.setProperty('--ember',s?COLORS[s.color]:'#fff');slot.textContent=s?String(s.remaining):'';slot.dataset.phase=s?s.phase:'empty';slot.setAttribute('aria-label','Slot '+(i+1)+(s?' '+s.phase+' '+NAMES[s.color]+' '+s.remaining+' pixels':' empty'));});
+ document.querySelectorAll('.slot').forEach((slot,i)=>{const s=swarms.find(s=>s.slot===i);slot.classList.toggle('busy',!!s);slot.style.setProperty('--ember',s?COLORS[s.color]:'#fff');slot.style.left=(60+[500,724,946,1168,1390][i]*360/2048)+'px';slot.style.backgroundImage=s?'url('+painted.tiles[s.color]+')':'none';slot.textContent=s?String(s.remaining):'';slot.dataset.phase=s?s.phase:'empty';slot.setAttribute('aria-label','Slot '+(i+1)+(s?' '+s.phase+' '+NAMES[s.color]+' '+s.remaining+' pixels':' empty'));});
 }
 /** A commitment is a pigment-wide number budget until its return through the kiln. */
 function dispatch(id){
@@ -745,7 +761,7 @@ $('speed').onclick=()=>{speed=speed===1?3:1;$('speed').setAttribute('aria-presse
 $('next').onclick=()=>{level++;if(!writeSaved(STORAGE,level))toast('Playing without saved progress.');closePanel($('win'));load();};
  document.querySelectorAll('footer button').forEach(b=>b.onclick=()=>toast('coming soon'));
 /** Read-only instrumentation supports live checks without granting a solve or state mutation shortcut. */
-window.kindling={snapshot:()=>({deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:visiblePigmentRun(stock),offstage:stock.slice(visiblePigmentRun(stock).length),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:MAPS[level%3].tier,tierParameters:TIERS[MAPS[level%3].tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
+window.kindling={snapshot:()=>({deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{bannerLoads:painted.bannerLoads,hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:visiblePigmentRun(stock),offstage:stock.slice(visiblePigmentRun(stock).length),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:MAPS[level%3].tier,tierParameters:TIERS[MAPS[level%3].tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
 /** Start only after both owned art sources decode, then reuse all existing game rules. */
 Promise.all([loadPainted(),loadCastleArt()]).then(()=>{load();requestAnimationFrame(frame);}).catch(error=>window.KindlingBoot.fail(error.message));
 </script></body></html>
