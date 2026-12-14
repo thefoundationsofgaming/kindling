@@ -333,8 +333,12 @@ function fit(){
  const width=view?view.width:window.innerWidth,height=view?view.height:window.innerHeight;
  const scale=Math.min(1,width/480,height/720),logicalHeight=Math.max(720,height/scale);
  const pictureHeight=Math.min(340,Math.max(240,logicalHeight*.31)),hearthTop=77.76+pictureHeight;
- // Reserve the full uncropped wall and ten logical pixels before the chip bank.
- const bankTop=hearthTop+174,available=logicalHeight-bankTop-140,bankScale=Math.min(1,available/295);
+ // Keep chips outside the painted socket rail, choosing the larger free interval.
+ const cover=Math.max(width/863,height/1823),imageY=(height-1823*cover)/2;
+ const upper=[hearthTop+12,(imageY+971*cover)/scale-8];
+ const lower=[(imageY+1079*cover)/scale+8,logicalHeight-126];
+ const free=lower[1]-lower[0]>=upper[1]-upper[0]?lower:upper;
+ const bankTop=free[0],available=Math.max(0,free[1]-free[0]),bankScale=Math.min(1,available/295);
  game.style.setProperty('--picture-height',pictureHeight+'px');
  game.style.setProperty('--hearth-top',(hearthTop+4)+'px');
  game.style.setProperty('--stage-height',logicalHeight+'px');
@@ -650,7 +654,6 @@ function load(){
 function update(){
  document.querySelectorAll('.stack').forEach(b=>{const c=chips[Number(b.dataset.chip)],live=columns.some(stock=>stock[0]===c.id);b.disabled=!live||won||lost||locked;b.setAttribute('aria-label',(live?'Ready: ':'Queued: ')+NAMES[c.color]+', '+c.count+' pixels');});
  document.querySelectorAll('.slot').forEach((slot,i)=>{const s=swarms.find(s=>s.slot===i);slot.classList.toggle('busy',!!s);slot.style.setProperty('--ember',s?COLORS[s.color]:'#fff');slot.style.backgroundImage=s?'url('+painted.tiles[chips[s.chip].base]+')':'none';slot.textContent=s?String(s.remaining):'';slot.dataset.phase=s?s.phase:'empty';slot.setAttribute('aria-label','Slot '+(i+1)+(s?' '+s.phase+' '+NAMES[s.color]+' '+s.remaining+' pixels':' empty'));});
- paintShell(painted.shellHeight||720);
 }
 /** A commitment is a pigment-wide number budget until its return through the kiln. */
 function dispatch(id){
