@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kindling deal checks</title><style>body{font:16px/1.5 system-ui;background:#321b12;color:#ffe5bb;margin:20px;max-width:800px}button{font:inherit;padding:12px;background:#8e3527;color:#fff0cf;border:2px solid #edbc73;border-radius:14px}pre{white-space:pre-wrap}iframe{width:390px;height:844px;position:fixed;left:-5000px;border:0}</style></head><body><h1>Kindling deal checks</h1><p>Check fifty seeded deals for each picture, including winning replay, visible scramble variety, and reproducibility. Tests use a separate game frame and restore Kindling's saved progress afterward.</p><button id="run">Run seeded deal checks</button><pre id="result" aria-live="polite">Ready.</pre><script>
+/** Run repeatable generation tests without leaving changes to the player's save. */
+document.getElementById('run').onclick=async function(){
+ const button=this,out=document.getElementById('result'),saved={};button.disabled=true;out.textContent='Checking deals...';
+ // Preserve only this game's keys, never another app's data on the same host.
+ for(const key of Object.keys(localStorage).filter(k=>k.startsWith('kindling-')))saved[key]=localStorage.getItem(key);
+ const frame=document.createElement('iframe');frame.title='Seed test game';frame.src='index.html?deal-tests='+Date.now();document.body.appendChild(frame);
+ try{
+  await new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=()=>reject(new Error('Game frame did not load.'));});
+  for(let i=0;i<200&&!frame.contentWindow.KindlingBoot?.ready;i++)await new Promise(resolve=>setTimeout(resolve,50));
+  if(!frame.contentWindow.KindlingBoot?.ready)throw new Error('Game did not finish startup.');
+  const result=frame.contentWindow.eval(  "(()=>{const results=[];for(level=0;level<3;level++){load();const seen=new Set();let maxAttempts=0;for(let seed=1;seed<=50;seed++){const order=planPigmentQueue(seed);if(!solveDeal(order))throw new Error('Unsolved seed '+seed);seen.add(order.map(id=>chips[id].base+':'+chips[id].count).join(','));maxAttempts=Math.max(maxAttempts,dealAudit.attempts);}const a=planPigmentQueue(12345).join(','),b=planPigmentQueue(12345).join(',');if(a!==b||seen.size<2)throw new Error('Seed reproducibility or variety failed.');results.push({picture:MAPS[level].title,passed:50,distinct:seen.size,maxAttempts,reproducible:a===b});}return results})()"
+  );
+  out.textContent='PASS: all 150 seeded deals have a winning line.\n'+JSON.stringify(result,null,2);
+ }catch(error){out.textContent='FAIL: '+error.message;}
+ finally{frame.remove();for(const key of Object.keys(localStorage).filter(k=>k.startsWith('kindling-')))localStorage.removeItem(key);for(const [key,value]of Object.entries(saved))localStorage.setItem(key,value);button.disabled=false;}
+};
+</script></body></html>
