@@ -6,6 +6,8 @@ Kindling is a painted storybook puzzle about little embers eating a picture, one
 Designed and Made by Relic & Ember Studios.
 
 ## THE LAWS THAT HOLD
+The ownership,exposure,queue and guaranteed-opening laws below describe mosaic mode. Match-3 collection rules and their no-absolute-guarantee caveat are recorded in WHERE WE ARE and DESIGN.md.
+
 - Picture pieces are cardinal-connected and contain one pigment. Every picture pixel belongs to exactly one piece, with full coverage. Startup assertions enforce connectivity and ownership.
 - Color plus exposure is the whole eating law. A chip is a color and number budget, never wired to a particular picture piece. Any matching pixel may be eaten only when it touches open space on a cardinal edge. Check at commitment, arrival, and before every bite.
 - Four independent queue columns advance vertically only in the selected column. Five committed slots include waiting, traveling, eating, and returning embers.
@@ -15,13 +17,32 @@ Designed and Made by Relic & Ember Studios.
 - Zero external dependencies. Keep owned assets in this repo. No user-facing version numbers. No long dash punctuation. Keep JSDoc headers and plain intent comments so Relic can edit by hand.
 
 ## WHERE WE ARE
+The owner confirmed ten-level genre blocks and chose collection goals for the new matching kiln. Displayed Levels1 through10 remain mosaic eating;11 through20 are now match-3;21 through50 remain forged mosaics for now. The genre of21 through30 is a future owner decision,not an approved hidden-object block. This supersedes the old proposed10/10/5 arc.
+
+Matching kiln implementation39e864221f7794fd20002f2e2a9d1b8ba4711da7 is live. Append-only canon467534d8f01e37cddb422c040b808db695fbf9f3 records the rulings,definitions,tuning and deployed verification. Pages run49411772826 succeeded;commit-specific source readback exactly matches99468 intended characters. No shell,painting,forge,mosaic planner or queue mechanics were changed.
+
+The matching board is10 columns by6 rows in the same carved frame canvas. Seven core-ink fired-glass faces are cached once,with pigment-dark rims,raised warm glaze and vertical grooves,no white outline. Tap adjacent chips or drag;keyboard arrows plus Space/Enter also work. Straight runs3 or more clear,including4,5,L and T unions,without double-counting intersections. No special match pieces yet. Gravity,top refill,cascades and free warm-notice reshuffles are live. Goal counts and moves appear below the hearth. Each clear and fall phase is180 simulated milliseconds;shared3x accelerates both.
+
+Beginner definitions: Level11 Amber12/Teal12,52 moves;12 Red14/Violet14,57;13 Teal16/Rose16,62;14 Violet18/Cream18,67;15 Rose20/Blue20,72;16 Cream22/Amber22/Teal22,77;17 Blue24/Red24/Violet24,82;18 Amber26/Teal26/Rose26,87;19 Red28/Violet28/Cream28,92;20 Teal30/Rose30/Blue30,97. Seed is displayed N*0x45d9f3b modulo2^32. Retrying or restoring a saved level recreates its goals and opening;unfinished boards are not saved. Refills are seeded but depend on play.
+
+Honesty: unlike mosaic solver-audited opening deals,random-refill match-3 has no absolute win guarantee. A simple immediate-goal greedy solver over50 seeds per level initially won47,47,48,49,40,39,36,27,24,27 games with budgets38,40,42,44,46,48,50,52,54,56. Raising budgets to the final definitions gives50/50 at every level,500/500 total. This is not a human success-rate measurement. No lookahead or solve button ships.
+
+Deployed-source Level11 wins in21 swaps,6 cascades,31 moves left;Level20 wins in54 swaps,14 cascades,43 moves left. Independent collection ledgers match exactly,both win dialogs open with ten lives. Level10 introduces the kiln;Next reaches11. Level20 returns to mosaic21. Scripted exhaustion loses exactly one life;zero-life lock,regen at300000ms but not299999ms,restart cancel/reset and saved13 fresh-context restoration with identical goals and board pass. Edge triples,4/5/L/T/simultaneous runs,invalid swaps,stable gravity,refill and constructed dead-board reshuffle fixtures all pass.
+
+Computed deployed fit passes390x844,320x568,375x667,430x932,768x1024,1280x800,844x390:board/goals in bounds,no text overflow or document scrolling,all60 cell-center hit tests correct. Five dialogs under Levels1,10,11,20 at seven sizes give140 passing cases,including the35 original cases. Synthetic tap-pair and drag paths pass;native capture still needs a real device. At390x844 cells are31.306641 by40.684245 CSS pixels;landscape targets remain small under the inherited fit law. Across600 idle step/draw calls plus four level reloads,wood paints1,shell paints1 and six source-image explicit decode counts1 each remain unchanged. No per-frame board clones or new image loads are introduced;this is not an exhaustive heap or phone benchmark.
+
+Subjective glass appearance,cozy charm,animation feel,physical iPhone12 Pro Max Safari,safe areas/browser chrome,native touch comfort and real-device performance remain unverified. Retest a fresh load,not an old tab: https://thefoundationsofgaming.github.io/kindling/ .
+
+### Preserved picture-forge snapshot
+The forge evidence below predates the matching-kiln dispatch and describes the unchanged forge itself,not a claim that Levels11 through20 still play mosaics.
+
 The owner selected A, the picture forge, under the December 14, 2026 ruling: "we need 1000s of different image types so no levels design repeats". The engine and twelve authored pixel subjects are live. This is combinatorial variety from authored art, not thousands of separately authored subjects or procedural noise. Subject library growth is later work.
 
 Implementation commits, in order: d5050deac16137ea4c3b2769137c5bd1076542c0 adds the forge; 6943f50b939b4b07406990cc77f6f5912032db62 gives grand and quick independent ordinals so every subject appears at both sizes. Append-only canon commit88fca7447fb156c46d2cbc805a5f67abb54cb339 records the ruling, studio decisions, mapping and verification. Pages run49405770670 succeeded. Commit-specific source readback and fresh live source match the intended87900 characters exactly by readback and hash.
 
 Subjects: Bird, Fish, Butterfly, Flower, Tree, Mushroom, Lantern, Key, Boat, House, Moon and Gem. Each is a hand-authored16x14 master with three inks and transparent supporting cells. Center sampling emits24x20 subjects on38x25 quick grids and48x40 subjects on75x50 grand grids. Nine placements,mirroring,seven core ink assignments and three broad authored background profiles provide composition variety. Existing cached glossy face indices remain shared with the unchanged queue faces. Each generated quick picture has950 edible cells; each grand has3750.
 
-Displayed Levels1,2,3 keep the original castle,dragon,boba art and pigments:75x50/3750,38x25/573,38x25/431. From Level4,N is grand when(N-1)%3 is zero,otherwise quick. This preserves the existing grand,quick,quick rhythm. The intended fifty-level genre arc below remains future work,not an implemented rotation. Tier data and all five tier definitions remain unchanged. Temporary fixtures also solver-pass both classes at beginner,easy,medium,high and extreme.
+Displayed Levels1,2,3 keep the original castle,dragon,boba art and pigments:75x50/3750,38x25/573,38x25/431. From Level4,N is grand when(N-1)%3 is zero,otherwise quick. This preserves the existing grand,quick,quick rhythm. The forge pacing still applies when a level dispatches mosaic mode;the matching block overrides displayed11 through20. Tier data and all five tier definitions remain unchanged. Temporary fixtures also solver-pass both classes at beginner,easy,medium,high and extreme.
 
 Class-specific ordinal times7919 modulo3265920 selects subject,position,mirror,palette and background with integer arithmetic. Signature JSON is[sizeClass,subjectIndex,x,y,mirror,paletteArray,backgroundIndex]. Fresh deployed-source audit of Levels4..1003 gives1000 distinct signatures and1000 distinct complete grids,zero collisions,334 grand and666 quick,all twelve subjects in each class. All seven pigments are present. Minimum supply30; tiny-pigment exceptions0/1000 forged pictures. Original approved whole-pigment exceptions remain dragon9,9,9 and boba2,8,9; chip cap30 and minimum10 otherwise hold.
 
@@ -38,7 +59,7 @@ Controlled fixtures pass sixth-slot rejection,once-only loss spending,retry,rest
 Not verified: subjective subject recognition,cozy charm,palette appearance,lit/shaded readability,real iPhone12 Pro Max Safari,safe areas/browser chrome,touch feel or real-device performance. Instrumentation and computed structure are not visual approval. Open a fresh load,not an old tab: https://thefoundationsofgaming.github.io/kindling/ .
 
 ## WHAT'S NEXT
-The intended fifty-level arc is ten Ember Feast, ten match-3, five hidden object, then that sequence again. Only Ember Feast is implemented. Match-3 and hidden object still need building; do not pretend the rotation exists yet.
+The next genre block,displayed21 through30,is the owner's future call. Keep21 through50 as forged mosaics until that decision. Await fresh-load matching-kiln feedback before tuning motion,budgets or adding special match pieces. Do not build hidden object or alter the forge or mosaic mode without a new ruling.
 
 Bellows, tongs, hammer, and lantern are coming-soon booster stubs. Monetization seams wait for the owner's go. No purchasing or monetization flow has been added.
 
