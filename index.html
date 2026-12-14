@@ -30,6 +30,30 @@ footer button{width:19%;flex:none}
 .stack{background:linear-gradient(180deg,#ffffff35 0%,#ffffff0a 28%,#00000010 66%,#00000030 100%),var(--ember);border-bottom-width:8px;box-shadow:inset 0 2px 1px #ffffff70,inset 1px 0 1px #ffffff24,inset -1px 0 1px #00000035,0 4px 5px #210d0baa}
 .stack:before{content:'';position:absolute;left:8%;right:8%;top:2px;height:4px;border-radius:50%;background:#ffffff26;pointer-events:none}
 .stack.live{border-bottom-width:8px;box-shadow:inset 0 2px 2px #ffffff88,inset 1px 0 1px #ffffff35,0 4px 5px #210d0baa,0 0 7px #ffd48144}
+
+/** Shell controls share the chip family without changing their measured layout boxes. */
+#settings,#speed,#banner,footer button,dialog button,#boot-notice button{
+ --shell-face:linear-gradient(180deg,#ce6c31,#9b3722);
+ position:relative;
+ border-style:solid;
+ border-color:#f5bf72 #b77539 #66321d #d99b50;
+ background:linear-gradient(180deg,#ffffff3b 0%,#ffffff08 27%,#0000000a 62%,#00000030 100%),var(--shell-face);
+ box-shadow:inset 0 2px 1px #fff2c999,inset 1px 0 1px #ffe3a944,inset -1px 0 1px #3c160e55,inset 0 -5px 1px #38130955,0 3px 5px #210b0bb3;
+ text-shadow:0 1px 1px #35170b;
+}
+#settings{--shell-face:radial-gradient(ellipse at 40% 20%,#ffcf61,#d57d18 55%,#a6500c);color:#fff1ca}
+#banner{--shell-face:linear-gradient(180deg,#bd4536,#8e2026 65%,#741321);border-color:#ffd17c #bb7d3f #713721 #e6ae5e}
+#speed{--shell-face:linear-gradient(180deg,#a29c8e,#777469 55%,#55514a);border-color:#e1d6bd #9e927c #514234 #baad93;color:#fff1d9}
+#speed[aria-pressed=true]{border-color:#7cdebd #498d75 #285a49 #87cbb1}
+/** Booster stubs stay tappable for the toast, but look gently quieter than active chips. */
+footer button{--shell-face:radial-gradient(ellipse at 38% 20%,#fff4d7,#edc291 70%,#c78b53);border-radius:23px;filter:saturate(.87) brightness(.98)}
+footer button svg{filter:drop-shadow(0 2px 1px #713d2555)}
+footer b{right:-2px;bottom:-2px;border-style:solid;border-color:#dfd28a #739145 #345923 #a0b867;background:linear-gradient(180deg,#a1c454,#60952a 55%,#3d6b1a);box-shadow:inset 0 1px 1px #efffc488,inset 0 -3px 1px #254a2455,0 2px 3px #28140c88;text-shadow:0 1px 1px #2e4e14;line-height:20px}
+dialog button,#boot-notice button{border-radius:16px;color:#fff0ce}
+/** Press feedback is visual only. Dimensions, hit areas and game mechanics stay fixed. */
+#settings,#speed,footer button,dialog button,#boot-notice button{transition:transform .1s ease-out,filter .1s ease-out,box-shadow .1s ease-out}
+#settings:active,#speed:active,footer button:active,dialog button:active,#boot-notice button:active{transform:translateY(2px);filter:brightness(.9);box-shadow:inset 0 2px 3px #3c160e44,inset 0 -2px 1px #38130955,0 1px 2px #210b0b99}
+@media(prefers-reduced-motion:reduce){#settings,#speed,footer button,dialog button,#boot-notice button{transition:none}}
 </style></head><body style="background:#21120f;color:#ffedcd"><section id="boot-notice" role="alert" style="position:relative;z-index:100;display:block;margin:12px auto;padding:16px;max-width:440px;background:#54251c;color:#fff0ce;border:2px solid #eab25c;border-radius:12px;font:16px Georgia,serif"><strong id="boot-title">Warming the kiln...</strong><p id="boot-detail">The board should appear in a moment. If this message stays, reload the page.</p><button onclick="location.reload()" style="padding:10px 16px;background:#8b351f;color:#fff0ce;border:1px solid #eab25c;border-radius:10px">Reload game</button></section><noscript><p style="padding:20px;background:#54251c;color:#fff0ce">Kindling needs JavaScript to play. Enable JavaScript in Safari settings, then reload this page.</p></noscript><script>
 /** Install an independent, old-syntax error surface before parsing the game script. */
 (function(){
