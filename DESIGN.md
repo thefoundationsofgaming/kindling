@@ -124,3 +124,7 @@ No chip has a white outline or near white edging on its top, left, right or bott
 
 ### Pigment-wide queue planning, December 14, 2026
 Queue ordering now simulates exposed color budgets so a complete legal sequence exists under the pigment-wide rule. This generation-only simulation reserves no pixels or pieces. Every runtime chip still eats any exposed pixel of its color, checked at commitment, arrival, and every bite.
+
+
+### Painted grain and miniature chip twins, December 14, 2026
+The reveal now reuses actual workshop plank grain, cached with a warm readable glaze. A shared picture rectangle aligns the consumable grid and backing inside the recessed frame. Every picture pixel renders a cached miniature of its pigment's painted queue face, including the seventh blue face. Sprite preparation and wood painting happen once at load. Pigment-wide exposure rules and all ownership assertions are unchanged.
