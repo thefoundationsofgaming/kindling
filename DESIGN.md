@@ -70,3 +70,8 @@ The bank is four side by side columns, each its own queue and off stage stock. O
 ## December 13, 2026: gentle raised blocks and picture chunks
 
 Bank blocks and picture chunks should carry a gentle three dimensional raised quality, never feel flat, and match the reference dimensional feel. Warm chip blocks have soft top highlights, a gentle shaded face, a deeper lower bevel and a subtle shadow. Ready tops remain brighter than waiting chips. The picture mosaic has tasteful light top and left edges and darker bottom and right edges, with true colors and recognizable artwork. Cleared cells remain clearly open, with no leftover bevel. Precompute shading where possible so a phone is not doing heavy decorative work every frame.
+
+
+## December 13, 2026: one crafted shell button family
+
+The shell buttons share the same gentle raised dimensional quality as the chips, one crafted family. Keep the warm bevels, soft highlights, lower lips and subtle shadows consistent across boosters, green plus badges, top controls and dialog buttons. Preserve their layout and the zero scrolling fit law; boosters remain coming soon stubs.
