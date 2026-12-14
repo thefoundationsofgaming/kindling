@@ -425,7 +425,7 @@ async function loadCastleArt(){
  castleArt={...castleArt,width:96,height:64,ready:true,sourceWidth:image.naturalWidth,sourceHeight:image.naturalHeight,palette:CASTLE_PALETTE.slice()};
 }
 
-/** Repeat a quiet wooden wall strip only at resize, retaining every original decoration. */
+/** Refresh hearth geometry without painting or rebuilding the flat wall background. */
 function paintShell(height){
  // Layout metadata stays available to read-only audits. No shell bitmap is rebuilt.
  const hearthTop=77.76+Math.min(340,Math.max(240,height*.31));
