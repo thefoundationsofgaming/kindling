@@ -478,8 +478,12 @@ function renderBank(changedColumn){
 }
 
 /** Plan a solvable color-budget sequence without reserving any picture pixels. */
-function planPigmentQueue(){
- const pending=chips.slice().sort((a,b)=>((a.id*53)%chips.length)-((b.id*53)%chips.length)),cleared=new Set(),order=[];
+function attemptPigmentPlan(seed){
+ const pending=chips.slice(),cleared=new Set(),order=[];
+ let state=seed>>>0||0x9e3779b9;
+ const random=()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return (state>>>0)/4294967296;};
+ // Seeded Fisher-Yates changes token priority without reserving picture targets.
+ for(let i=pending.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[pending[i],pending[j]]=[pending[j],pending[i]];}
  while(pending.length){
   const capacity=new Map();
   const reachable=color=>{
@@ -496,6 +500,28 @@ function planPigmentQueue(){
  }
  if(cleared.size!==pixels.length)throw new Error('Pigment queue supply did not cover the picture.');
  return order;
+}
+
+/** Replay a winning line through the real four-column front rule and open-edge color rule. */
+function solveDeal(order){
+ if(order.length!==chips.length||new Set(order).size!==chips.length)return false;
+ const stock=[[],[],[],[]],cleared=new Set();order.forEach((id,i)=>stock[i%4].push(id));
+ for(const id of order){
+  const col=stock.find(c=>c[0]===id),chip=chips[id];if(!col||!chip)return false;col.shift();
+  for(let i=0;i<chip.count;i++){const p=pigmentPixels[chip.color].find(p=>!cleared.has(p)&&p.neighbors.some(n=>!n||cleared.has(n)));if(!p)return false;cleared.add(p);}
+ }
+ return cleared.size===pixels.length;
+}
+let dealAudit={seed:0,attempts:0,solved:false};
+/** Fresh deals vary; supplying a seed reproduces the scramble for regression tests. */
+function planPigmentQueue(seed){
+ if(seed===undefined){const n=new Uint32Array(1);if(window.crypto&&window.crypto.getRandomValues)window.crypto.getRandomValues(n);else n[0]=Math.floor(Math.random()*4294967296);seed=n[0];}
+ const first=seed>>>0;
+ for(let attempt=0;attempt<64;attempt++){
+  const candidate=(first+Math.imul(attempt,0x9e3779b9))>>>0;
+  try{const order=attemptPigmentPlan(candidate);if(solveDeal(order)){dealAudit={seed:first,acceptedSeed:candidate,attempts:attempt+1,solved:true};return order;}}catch(error){/* A failed candidate is discarded before it can become a playable deal. */}
+ }
+ throw new Error('No verified winning scramble was found. Please try a fresh deal.');
 }
 
 /** Reset the picture and queue while keeping persisted lives and progress. */
@@ -648,7 +674,7 @@ $('speed').onclick=()=>{speed=speed===1?3:1;$('speed').setAttribute('aria-presse
 $('next').onclick=()=>{level++;if(!writeSaved(STORAGE,level))toast('Playing without saved progress.');closePanel($('win'));load();};
  document.querySelectorAll('footer button').forEach(b=>b.onclick=()=>toast('coming soon'));
 /** Read-only instrumentation supports live checks without granting a solve or state mutation shortcut. */
-window.kindling={snapshot:()=>({targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:stock.slice(0,5),offstage:stock.slice(5),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:MAPS[level%3].tier,tierParameters:TIERS[MAPS[level%3].tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
+window.kindling={snapshot:()=>({deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:stock.slice(0,5),offstage:stock.slice(5),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:MAPS[level%3].tier,tierParameters:TIERS[MAPS[level%3].tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
 /** Start only after both owned art sources decode, then reuse all existing game rules. */
 Promise.all([loadPainted(),loadCastleArt()]).then(()=>{load();requestAnimationFrame(frame);}).catch(error=>window.KindlingBoot.fail(error.message));
 </script></body></html>
