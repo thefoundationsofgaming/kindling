@@ -84,3 +84,10 @@ A chunk is one cardinal connected piece of one real pigment. Scattered pixels ne
 ## December 13, 2026: detailed fired glass chips without white outlines
 
 No chip has a white outline or near white edging on its top, left, right or bottom. Mark the live row by richer saturated light, warm lit bold numbers and a restrained warm glow, not a white frame. Keep queued rows dim and embossed with subtle pigment colored rims. Chip faces carry rich fired glass or glazed ceramic detail, refined bevels, deliberate vertical grooves and warm color depth, all within the existing one screen fit law.
+
+## December 14, 2026: approved painted art pass
+
+- The approved painted mockup is the look target: storybook workshop, glossy pigment chips and friendly ember creatures.
+- The three owner-approved painted assets live in this repository as photo-9485735a.jpg, photo-50064e6c.png and photo-4c193ca9.png.
+- Decode and slice once at startup, cache rounded chip masks for the glow-backed tile sheet, and key ember poses from the actual corner pixels while preserving existing alpha. Draw cached poses on the unchanged swarm paths.
+- The portrait painting is contained without distortion. DOM controls align to its top strip, recessed picture, cream slots, four queue bays and red footer. Existing game rules and zero external dependencies are preserved.
