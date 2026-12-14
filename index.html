@@ -94,6 +94,8 @@ footer button{width:18%;height:65px;padding:8px}
 .stack.queued{filter:saturate(.94) brightness(.82)}
 /** Warm restart controls remain reachable on compact landscape screens. */
 .settings-actions{display:grid;gap:10px}#prefs,#restart-confirm{max-height:calc(100svh - 24px);overflow:auto}#restart-confirm h2{margin:0 0 10px}#restart-confirm p{margin:8px 0 14px}
+
+#slots{left:104px;width:272px;height:48px;gap:8px}#slots .slot{flex:0 0 48px;width:48px;height:48px;border-radius:12px}
 </style></head><body style="background:#21120f;color:#ffedcd"><section id="boot-notice" role="alert" style="position:relative;z-index:100;display:block;margin:12px auto;padding:16px;max-width:440px;background:#54251c;color:#fff0ce;border:2px solid #eab25c;border-radius:12px;font:16px Georgia,serif"><strong id="boot-title">Warming the kiln...</strong><p id="boot-detail">The board should appear in a moment. If this message stays, reload the page.</p><button onclick="location.reload()" style="padding:10px 16px;background:#8b351f;color:#fff0ce;border:1px solid #eab25c;border-radius:10px">Reload game</button></section><noscript><p style="padding:20px;background:#54251c;color:#fff0ce">Kindling needs JavaScript to play. Enable JavaScript in Safari settings, then reload this page.</p></noscript><script>
 /** Install an independent, old-syntax error surface before parsing the game script. */
 (function(){
@@ -314,9 +316,9 @@ function fit(){
  const scale=Math.min(1,width/480,height/720),logicalHeight=Math.max(720,height/scale);
  const pictureHeight=Math.min(340,Math.max(240,logicalHeight*.31)),hearthTop=77.76+pictureHeight;
  // Reserve a real fire band before the holders, then fit only the bank below it.
- const bankTop=hearthTop+137,available=logicalHeight-bankTop-140,bankScale=Math.min(1,available/295);
+ const bankTop=hearthTop+178,available=logicalHeight-bankTop-140,bankScale=Math.min(1,available/295);
  game.style.setProperty('--picture-height',pictureHeight+'px');
- game.style.setProperty('--slots-top',(hearthTop+80)+'px');
+ game.style.setProperty('--slots-top',(hearthTop+104)+'px');
  game.style.setProperty('--stage-height',logicalHeight+'px');
  game.style.setProperty('--bank-scale',bankScale);
  game.style.setProperty('--bank-top',(bankTop+(available-295*bankScale)/2)+'px');
@@ -406,23 +408,39 @@ async function loadCastleArt(){
  castleArt={...castleArt,width:96,height:64,ready:true,sourceWidth:image.naturalWidth,sourceHeight:image.naturalHeight,palette:CASTLE_PALETTE.slice()};
 }
 
-/** Repeat a quiet wooden wall strip only at resize, retaining every original decoration. */
+/** Reference-led hearth wall: all new paint is cached once, never in the frame loop. */
+function cacheHearthWall(){
+ const c=document.createElement('canvas');c.width=480;c.height=166;const g=c.getContext('2d');
+ const box=(x,y,w,h,r,fill)=>{g.fillStyle=fill;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();};
+ const glow=g.createRadialGradient(240,70,12,240,76,258);glow.addColorStop(0,'#e58a30');glow.addColorStop(.48,'#a34c20');glow.addColorStop(1,'#472014');g.fillStyle=glow;g.fillRect(0,0,480,166);
+ for(let y=0;y<166;y+=22){g.fillStyle='#321408aa';g.fillRect(0,y,480,2);g.fillStyle='#f3ac5544';g.fillRect(0,y+2,480,1);}
+ for(let i=0;i<1500;i++){const x=(i*71.13)%480,y=(i*19.37)%166;g.strokeStyle=i%2?'#35160920':'#ffd08420';g.lineWidth=.6;g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+5,y-1,x+12,y+1,x+22,y);g.stroke();}
+ box(110,13,260,102,2,'#f9b66033');box(108,12,264,7,1,'#52210c');box(108,10,264,5,1,'#d38743');
+ // Owned stone arch, brick opening, logs and flame, without the old slot row.
+ g.drawImage(painted.shellSource,330,630,360,171,157,1,166,111);
+ box(40,115,400,11,2,'#44200e');box(40,114,400,5,1,'#c37c3c');
+ for(const x of [39,433]){box(x,111,8,55,1,'#683719');box(x,111,3,55,1,'#c88c4a');}
+ for(let i=0;i<5;i++){const x=104+i*56;box(x+21,144,7,22,1,'#78401d');box(x+22,144,2,22,1,'#c48d49');
+ const rim=g.createLinearGradient(x,108,x+48,156);rim.addColorStop(0,'#ffe1a1');rim.addColorStop(.2,'#d88a36');rim.addColorStop(.5,'#87401d');rim.addColorStop(.8,'#eb9f48');rim.addColorStop(1,'#592715');box(x-2,106,52,50,13,'#32160999');box(x,104,48,48,12,rim);box(x+3,107,42,42,9,'#8d4b21');
+ const paper=g.createRadialGradient(x+23,124,1,x+24,128,28);paper.addColorStop(0,'#fff1c7');paper.addColorStop(1,'#e4b871');box(x+5,109,38,38,7,paper);
+ for(let n=0;n<80;n++){g.fillStyle=n%2?'#a66f2620':'#fff3b833';g.fillRect(x+7+(n*13.17)%34,111+(n*7.31)%33,1,.7);}}
+ for(const x of [19,461]){box(x-19,134,38,7,1,'#5a2c16');box(x-19,132,38,3,1,'#c18443');if(x>400){for(let i=0;i<6;i++){g.strokeStyle=['#a1bc61','#e2a543','#9375ba','#df6944','#5ca79a','#e7bc58'][i];g.lineWidth=4;g.beginPath();g.moveTo(x,105);g.lineTo(x-14+i*5,60+((i*7)%18));g.stroke();}}
+ const pot=g.createRadialGradient(x-5,112,1,x,116,24);pot.addColorStop(0,'#e1a264');pot.addColorStop(.4,'#a75d2e');pot.addColorStop(1,'#4b2619');g.fillStyle=pot;g.beginPath();g.ellipse(x,116,16,18,0,0,Math.PI*2);g.fill();box(x-11,97,22,5,2,'#bf8245');}
+ for(const side of [0,1]){g.save();if(side){g.translate(480,0);g.scale(-1,1);}g.strokeStyle='#554720';g.lineWidth=2;g.beginPath();g.moveTo(3,0);g.quadraticCurveTo(12,24,20,49);g.stroke();for(let i=0;i<9;i++){g.fillStyle=i%2?'#7e8b37':'#4f6425';g.beginPath();g.ellipse(5+(i%3)*9,4+i*5,5,9,i%2?.6:-.7,0,Math.PI*2);g.fill();}g.restore();}
+ painted.hearthWall=c;painted.hearthBuilds=(painted.hearthBuilds||0)+1;
+}
 function paintShell(height){
  const target=Math.ceil(height);if(painted.shellHeight===target)return;
  const image=painted.shellSource,c=document.createElement('canvas');c.width=480;c.height=target;
  const g=c.getContext('2d'),ratio=480/image.naturalWidth,seam=1040,top=seam*ratio,extra=target-720;
- // The seam is within the queue walls, below the rod jar and above the lower pots and books.
  g.drawImage(image,0,0,1024,seam,0,0,480,top);
  for(let y=top;y<top+extra;y+=16*ratio){const h=Math.min(16*ratio,top+extra-y);g.drawImage(image,0,seam,1024,h/ratio,0,y,480,h);}
  g.drawImage(image,0,seam,1024,1536-seam,0,top+extra,480,(1536-seam)*ratio);
- // Lower the existing hearth behind the holders, then extend the owned frame into its old space.
  const hearthTop=77.76+Math.min(340,Math.max(240,height*.31));
- // Copy the complete owned arch, flame and ledge, not just its stone crown.
  g.drawImage(image,32,125,960,530,15,58,450,hearthTop-58);
- g.drawImage(image,234,630,556,265,109.7,hearthTop,260.625,124.21875);
- painted.hearth={top:hearthTop,bottom:hearthTop+124.21875,flame:{x:193.14,y:hearthTop+32.8125,w:93.75,h:43.125},slotsTop:hearthTop+80};
- $('game').style.backgroundImage='url('+c.toDataURL()+')';
- painted.shellHeight=target;painted.shellPaints++;
+ if(!painted.hearthWall)cacheHearthWall();g.drawImage(painted.hearthWall,0,hearthTop);
+ painted.hearth={top:hearthTop,bottom:hearthTop+166,arch:{x:157,y:hearthTop+1,w:166,h:111},flame:{x:198,y:hearthTop+43,w:84,h:61},slotsTop:hearthTop+104,builds:painted.hearthBuilds};
+ $('game').style.backgroundImage='url('+c.toDataURL()+')';painted.shellHeight=target;painted.shellPaints++;
 }
 
 /** Key the approved six-pose sheet once, retaining ladders and tile colors. */
