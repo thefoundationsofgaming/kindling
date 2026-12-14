@@ -323,6 +323,8 @@ function fit(){
  game.style.transform='scale('+scale+')';
  game.style.left=Math.max(0,(width-480*scale)/2)+'px';game.style.top='0px';
  if(painted.shellSource)paintShell(logicalHeight);
+ // Sitters rest on frame corners; the wave follows the hearth as the portrait grows.
+ if(painted.ledge){const ys=[155,210,77.76,77.76,hearthTop-48,hearthTop+5];document.querySelectorAll('.frame-ember').forEach((img,i)=>{img.style.top=ys[i]+'px';painted.ledge.positions[i].y=ys[i];});}
 }
 window.addEventListener('resize',fit);
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
