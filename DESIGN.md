@@ -448,3 +448,6 @@ Live-source regression evidence, December14,2026, from temporary same-origin fra
 - A fresh instrumented load constructs six Images and decodes each owned photo source exactly once. Another three level loads do not add Image/decode work. Across240 isolated step/draw cycles there are480 cached-canvas copies,zero HTMLImageElement draws,zero new Image/decode operations and zero bitmap calls. Shell/depth counters remain7/28 after the seven viewport paints. No per-frame image work is introduced. Test instruments are not shipped.
 
 Not verified here: subjective subject recognition, charm, lit/shaded appearance, physical iPhone12 Pro Max Safari, browser chrome/safe areas, touch comfort and real-device performance. The owner should retest a fresh load, not an old tab, at https://thefoundationsofgaming.github.io/kindling/ .
+
+
+Verification clarification for the larger-cube appendix: the restart-cancel fixture preserved internal saved level index17, displayed as Level18, with four lives. The castle clear performed554 dispatches and2216 lane iterations. Each dispatch compared the three nonselected columns, giving1662 nonselected-column equality checks; all passed. These clarify fixture indexing and iteration counts, not gameplay changes.
