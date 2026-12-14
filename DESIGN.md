@@ -48,3 +48,12 @@ Levels carry these difficulty tiers: beginner, easy, medium, high, and extreme. 
 - Difficulty tiers are named exactly beginner, easy, medium, high, and extreme. Every level has a tier and the interface labels it. The three existing pictures are beginner. Tier data controls chunk bands and spatial depth ordering, drifting toward larger and deeper portions at higher tiers. Exact balance remains open to playtesting. No dramatic new mechanics or higher-tier levels are invented tonight.
 - Keep the kiln, wins, advancement and saved level, boosters with coming soon toast, settings with studio credit, one-screen fit on every screen, guarded storage, visible startup errors and watchdog. Zero dependencies and static hosting remain laws.
 - Match-3, hidden object and the 50-level rotation remain canon only, not implemented here. No user-facing version numbers. JSDoc headers and intent and invariant comments support hand editing.
+
+
+## December 13, 2026: four wide queue bank canon
+
+The chip bank is four big chips wide, not a strip of tiny chips. Only the front row of four chips is live and tappable. Up to four queued rows sit behind it, so at most five rows and twenty chips are visible. All remaining chunks wait off stage. Committing one front chip removes exactly that chip and slides the queue forward by one position. The next waiting chip becomes live and a chip from off stage joins the back while stock remains. Queued chips are visibly inert. Each chip still owns one specific chunk, and the five slot commitment, exposure, kiln return, deadlock loss and lives rules stay unchanged. The whole bank and every overlay must obey the zero scrolling fit law, scaling chips when needed.
+
+## December 13, 2026: chunky warm chip canon
+
+Chips are big rounded three dimensional blocks with a darker bottom bevel and a subtle shadow, using the kiln fire palette and the warm wooden shell feel. Numbers are large, bold, centered and placed toward the upper part of the face. The live front row is brighter, with a white outline and big white numbers outlined dark. Waiting rows are duller, with no outline and lighter numbers in the chip color that look embossed. The difference between ready and waiting must be unmistakable.
