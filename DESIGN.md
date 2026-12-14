@@ -128,3 +128,7 @@ Queue ordering now simulates exposed color budgets so a complete legal sequence 
 
 ### Painted grain and miniature chip twins, December 14, 2026
 The reveal now reuses actual workshop plank grain, cached with a warm readable glaze. A shared picture rectangle aligns the consumable grid and backing inside the recessed frame. Every picture pixel renders a cached miniature of its pigment's painted queue face, including the seventh blue face. Sprite preparation and wood painting happen once at load. Pigment-wide exposure rules and all ownership assertions are unchanged.
+
+
+### Confirmed restart, December 14, 2026
+Settings includes Restart from level one with a separate warm confirmation and a keep-progress cancel. Confirm removes only Kindling-owned persisted and fallback state, resets progress to the first picture and ten lives, and clears active play. Cancel preserves the save. Other games on the same host are never cleared.
