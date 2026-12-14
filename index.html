@@ -347,8 +347,8 @@ function fit(){
  game.style.transform='scale('+scale+')';
  game.style.left=Math.max(0,(width-480*scale)/2)+'px';game.style.top='0px';
  if(painted.shellSource)paintShell(logicalHeight);
- // Sitters rest on frame corners; the wave follows the hearth as the portrait grows.
- if(painted.ledge){const ys=[155,210,77.76,77.76,hearthTop-48,hearthTop+5];document.querySelectorAll('.frame-ember').forEach((img,i)=>{img.style.top=ys[i]+'px';painted.ledge.positions[i].y=ys[i];});}
+ // Sitters rest on frame corners; wide-layout rails move four pixels outward to clear chips.
+ if(painted.ledge){const ys=[155,210,77.76,77.76,hearthTop-48,hearthTop+5];document.querySelectorAll('.frame-ember').forEach((img,i)=>{const x=i%2?(free===upper?432:428):(free===upper?0:4);img.style.left=x+'px';img.style.top=ys[i]+'px';painted.ledge.positions[i].x=x;painted.ledge.positions[i].y=ys[i];});}
 }
 window.addEventListener('resize',fit);
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
