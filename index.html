@@ -325,7 +325,7 @@ function fit(){
  game.style.setProperty('--bank-top',(bankTop+(available-295*bankScale)/2)+'px');
  game.style.transform='scale('+scale+')';
  game.style.left=Math.max(0,(width-480*scale)/2)+'px';game.style.top='0px';
- if(painted.shellSource)paintShell(logicalHeight);
+ if(painted.shellSource){paintShell(logicalHeight);alignShellHolders(logicalHeight);}
  // Sitters rest on frame corners; the wave follows the hearth as the portrait grows.
  if(painted.ledge){const ys=[155,210,77.76,77.76,hearthTop-48,hearthTop+5];document.querySelectorAll('.frame-ember').forEach((img,i)=>{img.style.top=ys[i]+'px';painted.ledge.positions[i].y=ys[i];});}
 }
@@ -336,6 +336,23 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
 /** Decode the approved castle source and reuse its seven-pigment quantization. */
 const CASTLE_PALETTE=['#f6a52a','#a63740','#35bdaf','#8052bd','#ef819f','#ffe3a5','#11234c'];
 let castleArt={ready:false,source:'photo-5acc99d6.jpg',width:96,height:64};
+/** Map unchanged holder boxes to manually checked socket anchors in the owned shell. */
+function alignShellHolders(logicalHeight){
+ const sourceCenters=[284,398,512,626,740],ratio=480/1024;
+ const game=$('game').getBoundingClientRect(),scale=game.width/480;
+ // The shell cache is rounded to whole pixels, then stretched to the logical stage.
+ const vertical=logicalHeight/painted.shellHeight,top=painted.hearth.top;
+ const centerY=(top+(848-630)*ratio)*vertical;
+ document.querySelectorAll('.slot').forEach((slot,i)=>{
+  slot.style.translate='none';const r=slot.getBoundingClientRect();
+  const centerX=109.7+(sourceCenters[i]-234)*ratio;
+  // Translate only: retain the original size, semantics and five commitment identities.
+  slot.style.translate=(centerX-(r.x-game.x+r.width/2)/scale)+'px '+(centerY-(r.y-game.y+r.height/2)/scale)+'px';
+ });
+ painted.hearth.socketAnchors=sourceCenters.map(x=>[x,848]);
+ painted.hearth.archCenter=109.7+(512-234)*ratio;
+}
+
 async function loadCastleArt(){
  const image=new Image();image.src=castleArt.source;await image.decode();
  // Frozen nearest-pigment rows preserve this approved quantization across browsers.
