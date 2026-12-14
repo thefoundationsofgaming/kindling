@@ -146,7 +146,7 @@ function refreshLives(now=Date.now()){
 }
 /** Deadlock is checked only after every waiting swarm has a chance to launch. */
 function settle(){
- swarms.forEach(s=>{if(s.phase==='wait'&&exposed(chunks[s.chunk])){s.phase='out';s.age=0;}});
+ swarms.forEach(s=>{if(s.phase==='wait'&&openPixel(s.color)){s.phase='out';s.age=0;}});
  if(!lost&&swarms.length===5&&swarms.every(s=>s.phase==='wait')){
   lost=true;refreshLives();if(lifeState.count===10)lifeState.at=Date.now();lifeState.count=Math.max(0,lifeState.count-1);refreshLives();
   openPanel($('loss'));announce('The embers need another path. One life spent.');
@@ -283,16 +283,16 @@ function buildChunks(){
    if(color<0){color=COLORS.length;COLORS.push(fill);NAMES.push(BASE_NAMES[anchor.base]+' glaze '+(color+1));}
    const id=chunks.length;
    part.forEach(p=>{p.chunk=id;p.color=color;p.fill=fill;});
-   chunks.push({id,color,pixels:part,band:band.slice(),nativeSize:region.length,committed:false});
+   chunks.push({id,color,pixels:part,band:band.slice(),nativeSize:region.length});
   }
  }
  chunkAudit=assertChunkInvariants();
 }
 /** Live-grid assertions also run on normal animation frames, not only in test stepping. */
 const exposureAudit={bites:0,blocked:0,commitChecks:0,arrivalChecks:0};
-/** A guarded bite cannot remove an interior pixel or somebody else's connected piece. */
+/** A guarded bite consumes only matching pigment on a real exposed edge. */
 function assertOpenBite(s,p){
- if(p.chunk!==s.chunk||!exposed(chunks[s.chunk])||!pixelExposed(p)){exposureAudit.blocked++;throw new Error('Buried pixel consumption blocked: '+s.chunk);}
+ if(p.color!==s.color||!pixelExposed(p)){exposureAudit.blocked++;throw new Error('Wrong pigment or buried pixel consumption blocked.');}
  exposureAudit.bites++;
 }
 /** Exposure is read from the real picture, never from queue position or planned order. */
@@ -302,7 +302,7 @@ function exposed(chunk){return !!chunk&&chunk.pixels.some(pixelExposed);}
 /** Recheck on arrival so no stale approach can begin consuming a buried chunk. */
 function arrive(s){
  exposureAudit.arrivalChecks++;
- if(!exposed(chunks[s.chunk])){s.phase='wait';s.age=0;s.bite=0;return;}
+ if(!openPixel(s.color)){s.phase='wait';s.age=0;s.bite=0;return;}
  s.phase='eat';
 }
 /** Scale the entire portrait composition, including the footer, into the available window. */
@@ -448,23 +448,25 @@ async function loadPainted(){
 }
 
 /** Four independent columns own their stock. Empty columns never borrow sideways. */
-let columns=[[],[],[],[]];
+let columns=[[],[],[],[]],chips=[],pigmentPixels=[];
+/** Only pigment and live edge exposure choose a bite. Chips never own picture chunks. */
+function openPixel(color){return (pigmentPixels[color]||[]).find(pixelExposed);}
 
 /** Rebuild only the visible five positions of each column after a commitment. */
 function renderBank(changedColumn){
- const previous=new Map([...document.querySelectorAll('.stack')].map(b=>[b.dataset.chunk,b.offsetTop]));
+ const previous=new Map([...document.querySelectorAll('.stack')].map(b=>[b.dataset.chip,b.offsetTop]));
  $('stacks').innerHTML=columns.map((stock,col)=>stock.slice(0,5).map((id,row)=>{
-  const c=chunks[id],live=row===0;
+  const c=chips[id],live=row===0;
   const ink=COLORS[c.color].replace('#','');
   const rim='#'+[0,2,4].map(n=>Math.round(parseInt(ink.slice(n,n+2),16)*.38).toString(16).padStart(2,'0')).join('');
   const light='#'+[0,2,4].map(n=>Math.round(parseInt(ink.slice(n,n+2),16)*.45+255*.55).toString(16).padStart(2,'0')).join('');
-  return '<button class="stack '+(live?'live':'queued')+'" data-chunk="'+id+'" data-column="'+col+'" data-row="'+row+'" style="grid-column:'+(col+1)+';grid-row:'+(row+1)+';--painted-tile:'+(painted.tiles[c.pixels[0].base]?'url('+painted.tiles[c.pixels[0].base]+')':'none')+';--ember:'+COLORS[c.color]+';--rim:'+rim+';--ink:'+light+'"'+(live?'':' disabled')+'><span class="count">'+c.pixels.length+'</span></button>';
+  return '<button class="stack '+(live?'live':'queued')+'" data-chip="'+id+'" data-column="'+col+'" data-row="'+row+'" style="grid-column:'+(col+1)+';grid-row:'+(row+1)+';--painted-tile:'+(painted.tiles[c.base]?'url('+painted.tiles[c.base]+')':'none')+';--ember:'+COLORS[c.color]+';--rim:'+rim+';--ink:'+light+'"'+(live?'':' disabled')+'><span class="count">'+c.count+'</span></button>';
  }).join('')).join('');
  document.querySelectorAll('.stack').forEach(b=>{
-  b.addEventListener('click',()=>dispatch(Number(b.dataset.chunk)));
+  b.addEventListener('click',()=>dispatch(Number(b.dataset.chip)));
   // Only the selected column moves. Transform X is always zero.
   if(Number(b.dataset.column)===changedColumn&&b.animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-   const old=previous.get(b.dataset.chunk),dy=old===undefined?8:old-b.offsetTop;
+   const old=previous.get(b.dataset.chip),dy=old===undefined?8:old-b.offsetTop;
    b.animate([{transform:'translateY('+dy+'px)',opacity:old===undefined?0:1},{transform:'translateY(0)',opacity:1}],{duration:180,easing:'ease-out'});
   }
  });
@@ -483,6 +485,10 @@ function load(){
   pixels.push({gx:x,gy:y,x:24+x*cell,y:8+y*height,w:cell,h:height,base,dense:!!map.dense,material:map.painted?base+':painted':materialKey(base,x,y,map.dense),painted:!!map.painted,eaten:false});
  }));
  buildChunks();
+ // Copy pigment supply into independent tokens, with no pixel or chunk reference.
+ chips=chunks.map(c=>({id:c.id,color:c.color,base:c.pixels[0].base,count:c.pixels.length,committed:false}));
+ pigmentPixels=NAMES.map((_,color)=>pixels.filter(p=>p.color===color));
+ pigmentPixels.forEach((pool,color)=>{if(chips.filter(c=>c.color===color).reduce((n,c)=>n+c.count,0)!==pool.length)throw new Error('Pigment supply invariant failed.');});
  $('chapter').textContent=map.title;$('banner').textContent='Level '+(level+1)+' · '+original.tier;
  canvas.setAttribute('aria-label',map.title+' pixel picture');
  $('slots').innerHTML=Array.from({length:5},(_,i)=>'<div class="slot" aria-label="Slot '+(i+1)+' empty"></div>').join('');
@@ -495,29 +501,28 @@ function load(){
   if(index<0)throw new Error('The chunk queue has no path to the picture.');
   const c=mixed.splice(index,1)[0];ordered.push(c.id);peeled.add(c.id);
  }
- // Round robin assignment preserves a solvable global peel order within independent columns.
+ // Round robin queues distribute pigment supply; they never reserve a matching picture piece.
  columns=[[],[],[],[]];ordered.forEach((id,i)=>columns[i%4].push(id));
  renderBank();
  paintMosaic();
- fit();update();announce('Level '+(level+1)+'. '+map.title+'. Commit a chunk.');
+ fit();update();announce('Level '+(level+1)+'. '+map.title+'. Choose a pigment chip.');
 }
 /** UI mirrors the model. Busy slots include returning swarms until they enter the kiln. */
 function update(){
- document.querySelectorAll('.stack').forEach(b=>{const c=chunks[Number(b.dataset.chunk)];const live=columns.some(stock=>stock[0]===c.id);b.disabled=!live||won||lost||locked;b.setAttribute('aria-label',(live?'Ready: ':'Queued: ')+NAMES[c.color]+', chunk '+c.id+', '+c.pixels.length+' pixels');});
- document.querySelectorAll('.slot').forEach((slot,i)=>{const s=swarms.find(s=>s.slot===i);slot.classList.toggle('busy',!!s);slot.style.setProperty('--ember',s?COLORS[s.color]:'#fff');slot.textContent=s?String(s.targets.filter(p=>!p.eaten).length):'';slot.dataset.phase=s?s.phase:'empty';slot.setAttribute('aria-label','Slot '+(i+1)+(s?' '+s.phase+' chunk '+s.chunk:' empty'));});
+ document.querySelectorAll('.stack').forEach(b=>{const c=chips[Number(b.dataset.chip)],live=columns.some(stock=>stock[0]===c.id);b.disabled=!live||won||lost||locked;b.setAttribute('aria-label',(live?'Ready: ':'Queued: ')+NAMES[c.color]+', '+c.count+' pixels');});
+ document.querySelectorAll('.slot').forEach((slot,i)=>{const s=swarms.find(s=>s.slot===i);slot.classList.toggle('busy',!!s);slot.style.setProperty('--ember',s?COLORS[s.color]:'#fff');slot.textContent=s?String(s.remaining):'';slot.dataset.phase=s?s.phase:'empty';slot.setAttribute('aria-label','Slot '+(i+1)+(s?' '+s.phase+' '+NAMES[s.color]+' '+s.remaining+' pixels':' empty'));});
 }
-/** Each commitment owns exactly one chunk until the return through the kiln finishes. */
+/** A commitment is a pigment-wide number budget until its return through the kiln. */
 function dispatch(id){
  if(won||lost||locked||refreshLives()===0)return;
- const col=columns.findIndex(stock=>stock[0]===id);
- const chunk=chunks[id];if(!chunk||chunk.committed||col<0)return;
+ const col=columns.findIndex(stock=>stock[0]===id),chip=chips[id];
+ if(!chip||chip.committed||col<0)return;
  if(swarms.length>=5){metrics.rejected++;toast('Five commitments. Let the embers find their path.');return;}
  const slot=[0,1,2,3,4].find(i=>!swarms.some(s=>s.slot===i));
- const open=exposed(chunk);exposureAudit.commitChecks++;
- chunk.committed=true;
- // Exactly one successful commitment removes one queue item. Rejections never advance it.
+ const open=!!openPixel(chip.color);exposureAudit.commitChecks++;chip.committed=true;
+ // A chip spends only its color and number budget, not ownership of any picture piece.
  columns[col].shift();renderBank(col);
- swarms.push({chunk:id,color:chunk.color,slot,targets:chunk.pixels,age:0,phase:open?'out':'wait',bite:0,returnAge:0,point:{x:300,y:410}});
+ swarms.push({chip:id,color:chip.color,remaining:chip.count,age:0,slot,phase:open?'out':'wait',bite:0,returnAge:0,point:{x:300,y:410}});
  metrics.dispatches++;metrics.maxActive=Math.max(metrics.maxActive,swarms.length);settle();update();
 }
 /** Elapsed animation time never substitutes for real life regeneration time. */
@@ -528,14 +533,14 @@ function step(dt){
  swarms.forEach(s=>{
   s.age+=dt;
   if(s.phase==='out'&&s.age>550)arrive(s);
-  if(s.phase==='eat'&&!exposed(chunks[s.chunk])&&s.targets.some(p=>!p.eaten)){s.phase='wait';s.age=0;s.bite=0;}
+  if(s.phase==='eat'&&!openPixel(s.color)&&s.remaining>0){s.phase='wait';s.age=0;s.bite=0;}
   if(s.phase==='eat'){
    s.bite+=dt;
    while(s.bite>=85&&s.phase==='eat'){
     // No fallback to an interior pixel is legal, even during a long Safari frame.
-    s.bite-=85;const p=s.targets.find(pixelExposed);
-    if(p){assertOpenBite(s,p);p.eaten=true;eraseTile(p);s.point={x:p.x+p.w/2,y:p.y+p.h/2};pops.push({x:p.x+p.w/2,y:p.y+p.h/2,age:0,color:s.color});metrics.eaten++;}
-    else if(s.targets.some(p=>!p.eaten)){s.phase='wait';s.age=0;s.bite=0;}
+    s.bite-=85;const p=s.remaining>0?openPixel(s.color):null;
+    if(p){assertOpenBite(s,p);p.eaten=true;s.remaining--;eraseTile(p);s.point={x:p.x+p.w/2,y:p.y+p.h/2};pops.push({x:p.x+p.w/2,y:p.y+p.h/2,age:0,color:s.color});metrics.eaten++;}
+    else if(s.remaining>0){s.phase='wait';s.age=0;s.bite=0;}
     else{s.phase='return';s.returnAge=0;}
    }
   }
@@ -590,7 +595,7 @@ function draw(){
  // The painted fireplace supplies the kiln backdrop. Paths still meet at the same point.
  swarms.forEach(s=>{
   if(s.phase==='wait')return;
-  const target=s.targets.find(pixelExposed)||s.point;
+  const target=openPixel(s.color)||s.point;
   const out=Math.min(1,s.age/550),back=Math.min(1,s.returnAge/700);
   const x=s.phase==='return'?s.point.x+(300-s.point.x)*back:300+(target.x-300)*out;
   const y=s.phase==='return'?s.point.y+(410-s.point.y)*back:410+(target.y-410)*out;
@@ -610,7 +615,7 @@ $('speed').onclick=()=>{speed=speed===1?3:1;$('speed').setAttribute('aria-presse
 $('next').onclick=()=>{level++;if(!writeSaved(STORAGE,level))toast('Playing without saved progress.');closePanel($('win'));load();};
  document.querySelectorAll('footer button').forEach(b=>b.onclick=()=>toast('coming soon'));
 /** Read-only instrumentation supports live checks without granting a solve or state mutation shortcut. */
-window.kindling={snapshot:()=>({woodReveal:{...woodStats},castleArt:{...castleArt},art:{inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:stock.slice(0,5),offstage:stock.slice(5),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:MAPS[level%3].tier,tierParameters:TIERS[MAPS[level%3].tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,committed:c.committed,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chunkIds:[...new Set(s.targets.map(p=>p.chunk))],remaining:s.targets.filter(p=>!p.eaten).length}))})};
+window.kindling={snapshot:()=>({targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:stock.slice(0,5),offstage:stock.slice(5),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:MAPS[level%3].tier,tierParameters:TIERS[MAPS[level%3].tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
 /** Start only after both owned art sources decode, then reuse all existing game rules. */
 Promise.all([loadPainted(),loadCastleArt()]).then(()=>{load();requestAnimationFrame(frame);}).catch(error=>window.KindlingBoot.fail(error.message));
 </script></body></html>
