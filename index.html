@@ -1165,6 +1165,8 @@ function m3Step(dt){const s=m3;if(!s||won||lost||locked)return;if(s.phase==='idl
 const m3Tiles=M3_INKS.map((ink,index)=>{
  const c=document.createElement('canvas');c.width=80;c.height=80;
  const g=c.getContext('2d'),rgb=ink.match(/\w\w/g).map(v=>parseInt(v,16));
+ // Counter the existing tall cell at phone size, without changing its hit box.
+ g.translate(0,10);g.scale(1,.76);
  const tone=(factor,white=0)=>'rgb('+rgb.map(v=>Math.round(Math.min(255,v*factor+white))).join(',')+')';
  // Explicit quadratic corners keep this cache friendly to older phone Safari.
  const shape=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);g.lineTo(x+r,y+h);g.quadraticCurveTo(x,y+h,x,y+h-r);g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.closePath();};
