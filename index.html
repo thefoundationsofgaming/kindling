@@ -85,7 +85,7 @@ footer button{width:18%;height:65px;padding:8px}
 /** Extend only a quiet queue-wall strip so the approved artwork keeps its proportions. */
 #game{height:var(--stage-height,720px);background-size:100% 100%}
 #game header{top:0;height:43px}#lives{top:44px}#chapter{top:57px}
-#board{left:6%;width:88%;top:77.76px;height:320px}#slots{top:378.72px;height:38.88px}
+#board{left:12%;width:76%;top:77.76px;height:var(--picture-height,272px)}#slots{top:var(--slots-top,430px);height:38.88px}
 #stacks{top:var(--bank-top,435px);width:calc(80% / var(--bank-scale,.49));transform:scale(var(--bank-scale,.49))}
 #hint{top:auto;bottom:96px;left:9%;width:82%;margin:0;padding:3px 7px;border-radius:8px;background:#34150dde;color:#fff0ca;text-shadow:0 1px 2px #160800;font:13px/16px Georgia,serif;min-height:0}
 #game footer{top:auto;bottom:8px;height:80px}
@@ -312,10 +312,14 @@ function fit(){
  const game=$('game'),view=window.visualViewport;
  const width=view?view.width:window.innerWidth,height=view?view.height:window.innerHeight;
  const scale=Math.min(1,width/480,height/720),logicalHeight=Math.max(720,height/scale);
- const available=logicalHeight-575,bankScale=Math.min(1,available/295);
+ const pictureHeight=Math.min(340,Math.max(240,logicalHeight*.31)),hearthTop=77.76+pictureHeight;
+ // Reserve a real fire band before the holders, then fit only the bank below it.
+ const bankTop=hearthTop+137,available=logicalHeight-bankTop-140,bankScale=Math.min(1,available/295);
+ game.style.setProperty('--picture-height',pictureHeight+'px');
+ game.style.setProperty('--slots-top',(hearthTop+80)+'px');
  game.style.setProperty('--stage-height',logicalHeight+'px');
  game.style.setProperty('--bank-scale',bankScale);
- game.style.setProperty('--bank-top',(435+(available-295*bankScale)/2)+'px');
+ game.style.setProperty('--bank-top',(bankTop+(available-295*bankScale)/2)+'px');
  game.style.transform='scale('+scale+')';
  game.style.left=Math.max(0,(width-480*scale)/2)+'px';game.style.top='0px';
  if(painted.shellSource)paintShell(logicalHeight);
@@ -410,11 +414,28 @@ function paintShell(height){
  for(let y=top;y<top+extra;y+=16*ratio){const h=Math.min(16*ratio,top+extra-y);g.drawImage(image,0,seam,1024,h/ratio,0,y,480,h);}
  g.drawImage(image,0,seam,1024,1536-seam,0,top+extra,480,(1536-seam)*ratio);
  // Lower the existing hearth behind the holders, then extend the owned frame into its old space.
- g.drawImage(image,320,650,390,170,150,355,183,80);
- g.drawImage(image,32,125,960,530,15,58,450,304);
- g.drawImage(image,234,800,556,95,109.7,375,260.6,44.5);
+ const hearthTop=77.76+Math.min(340,Math.max(240,height*.31));
+ // Copy the complete owned arch, flame and ledge, not just its stone crown.
+ g.drawImage(image,32,125,960,530,15,58,450,hearthTop-58);
+ g.drawImage(image,234,630,556,265,109.7,hearthTop,260.625,124.21875);
+ painted.hearth={top:hearthTop,bottom:hearthTop+124.21875,flame:{x:193.14,y:hearthTop+32.8125,w:93.75,h:43.125},slotsTop:hearthTop+80};
  $('game').style.backgroundImage='url('+c.toDataURL()+')';
  painted.shellHeight=target;painted.shellPaints++;
+}
+
+/** Key the approved six-pose sheet once, retaining ladders and tile colors. */
+async function loadLedgeEmbers(){
+ const image=new Image();image.src='photo-eb4ec2bd.jpg';await image.decode();
+ const sheet=document.createElement('canvas');sheet.width=image.naturalWidth;sheet.height=image.naturalHeight;
+ const g=sheet.getContext('2d');g.drawImage(image,0,0);const data=g.getImageData(0,0,sheet.width,sheet.height),a=data.data;
+ const corners=[0,(sheet.width-1)*4,(sheet.height-1)*sheet.width*4,(sheet.width*sheet.height-1)*4];
+ const key=[0,1,2].map(c=>Math.round(corners.reduce((n,i)=>n+a[i+c],0)/4));let keyed=0;
+ // Remove the magenta matte and feather only its compressed fringe.
+ for(let i=0;i<a.length;i+=4){const d=Math.hypot(a[i]-key[0],a[i+1]-key[1],a[i+2]-key[2]);if(d<150){a[i+3]=d<95?0:Math.round(255*(d-95)/55);keyed++;}}
+ g.putImageData(data,0,0);painted.ledge={key,keyed,width:sheet.width,height:sheet.height,slices:6,paints:1};
+ const positions=[{x:4,y:155,w:48,h:48},{x:428,y:210,w:48,h:48},{x:4,y:275,w:48,h:48},{x:428,y:300,w:48,h:48},{x:4,y:355,w:48,h:48},{x:428,y:370,w:48,h:48}];
+ positions.forEach((p,i)=>{const tile=document.createElement('canvas');tile.width=512;tile.height=512;tile.getContext('2d').drawImage(sheet,(i%3)*512,Math.floor(i/3)*512,512,512,0,0,512,512);const img=document.createElement('img');img.src=tile.toDataURL();img.alt='';img.setAttribute('aria-hidden','true');img.className='frame-ember';img.style.cssText='position:absolute;pointer-events:none;left:'+p.x+'px;top:'+p.y+'px;width:'+p.w+'px;height:'+p.h+'px';$('game').appendChild(img);});
+ painted.ledge.positions=positions;
 }
 
 /** Decode committed artwork once, then cache masked tiles and keyed ember poses. */
@@ -458,7 +479,8 @@ async function loadPainted(){
   g.fillStyle=painted.inks[index];g.fillRect(7,7,31,30);
   g.fillStyle='#edac4933';g.fillRect(3,2,40,3);g.fillStyle='#351b1855';g.fillRect(3,40,42,4);
   miniFaces.push(c);});
- const decorations=[{pose:0,x:1,y:180,w:25,h:28},{pose:1,x:454,y:292,w:25,h:28}];
+ await loadLedgeEmbers();
+ const decorations=[];
  decorations.forEach(d=>{const c=document.createElement('canvas');c.width=d.w;c.height=d.h;c.getContext('2d').drawImage(painted.poses[d.pose],0,0,d.w,d.h);const img=document.createElement('img');img.src=c.toDataURL();img.alt='';img.setAttribute('aria-hidden','true');img.style.cssText='position:absolute;pointer-events:none;left:'+d.x+'px;top:'+d.y+'px;width:'+d.w+'px;height:'+d.h+'px';img.className='frame-ember';$('game').appendChild(img);});
  painted.decorations=decorations;
  painted.ready=true;fit();renderBank();update();
@@ -686,7 +708,7 @@ $('speed').onclick=()=>{speed=speed===1?3:1;$('speed').setAttribute('aria-presse
 $('next').onclick=()=>{level++;if(!writeSaved(STORAGE,level))toast('Playing without saved progress.');closePanel($('win'));load();};
  document.querySelectorAll('footer button').forEach(b=>b.onclick=()=>toast('coming soon'));
 /** Read-only instrumentation supports live checks without granting a solve or state mutation shortcut. */
-window.kindling={snapshot:()=>({deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:stock.slice(0,5),offstage:stock.slice(5),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:MAPS[level%3].tier,tierParameters:TIERS[MAPS[level%3].tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
+window.kindling={snapshot:()=>({deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:stock.slice(0,5),offstage:stock.slice(5),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:MAPS[level%3].tier,tierParameters:TIERS[MAPS[level%3].tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
 /** Start only after both owned art sources decode, then reuse all existing game rules. */
 Promise.all([loadPainted(),loadCastleArt()]).then(()=>{load();requestAnimationFrame(frame);}).catch(error=>window.KindlingBoot.fail(error.message));
 </script></body></html>
