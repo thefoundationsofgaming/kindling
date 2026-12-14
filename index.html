@@ -638,7 +638,7 @@ function restartFresh(){
  Object.keys(memoryStore).filter(key=>key.startsWith('kindling-')).forEach(key=>delete memoryStore[key]);
  level=0;speed=1;elapsed=0;last=0;lifeState={count:10,at:Date.now()};
  Object.keys(metrics).forEach(key=>metrics[key]=0);
- $('speed').textContent='▸ 1X';$('speed').setAttribute('aria-pressed','false');
+ $('speed').setAttribute('aria-pressed','false');
  load();announce('A fresh beginning. Level one. Ten lives.');
 }
 $('restart').onclick=()=>{closePanel($('prefs'));openPanel($('restart-confirm'));};
