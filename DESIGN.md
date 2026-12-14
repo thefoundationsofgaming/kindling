@@ -114,3 +114,9 @@ No chip has a white outline or near white edging on its top, left, right or bott
 
 - Owner ruling: eaten pixels reveal warm lighter wood, not black, a void or bright white. This is a screen-level treatment shared by castle, dragon and boba.
 - Cache a quiet light warm wood fill with subtle grain once, limited to the picture rectangle. Draw it behind the transparent mosaic before remaining tiles. Erasing a consumed tile reveals this wood without altering actual pixel ownership or exposure. Keep face-derived pigment inks, readable beveled tile edges, painted fireplace and all game rules unchanged.
+
+## December 14, 2026: pigment alone chooses what a chip can eat
+
+- Owner clarification supersedes all earlier chip-to-chunk binding language: a chip may consume any exposed picture pixel of its pigment. Color and actual open-edge exposure are the only targeting gates. No chip or swarm reserves, owns or is appointed to a particular picture piece.
+- Queue chips are independent pigment and number-budget tokens. Picture chunks retain cardinal connectivity, one pigment and exclusive pixel ownership for art validation only. A chip may cross picture chunk boundaries, and multiple chips of one pigment may consume different exposed parts of the same picture chunk.
+- Check live pigment exposure at dispatch, while waiting, on arrival and before every bite. Decrement only the chosen chip budget after a legal matching-pigment bite. Keep five slots including kiln returns, independent column advancement, loss, lives, warm wood reveal and face-derived visual twin colors. Assert per-pigment chip supply equals picture pixel supply at startup.
