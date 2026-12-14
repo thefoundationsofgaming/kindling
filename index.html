@@ -554,30 +554,34 @@ function renderBank(changedColumn){
  });
 }
 
-/** Plan a solvable color-budget sequence without reserving any picture pixels. */
+/** Construct minimum-ten budgets from a legal exposed-edge witness.
+ * Only an entire exact pigment supply below ten may use one smaller chip.
+ * @param {number} seed Reproducible scramble identity.
+ * @returns {number[]} Chip ids in their verified winning order.
+ */
 function attemptPigmentPlan(seed){
- const pending=chips.slice(),cleared=new Set(),order=[];
+ const cleared=new Set(),order=[],built=[];
  let state=seed>>>0||0x9e3779b9;
  const random=()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return (state>>>0)/4294967296;};
- // Seeded Fisher-Yates changes token priority without reserving picture targets.
- for(let i=pending.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[pending[i],pending[j]]=[pending[j],pending[i]];}
- while(pending.length){
-  const capacity=new Map();
-  const reachable=color=>{
-   if(capacity.has(color))return capacity.get(color);
-   const todo=pigmentPixels[color].filter(p=>!cleared.has(p)&&p.neighbors.some(n=>!n||cleared.has(n))),seen=new Set(todo);
+ while(cleared.size<pixels.length){
+  const viable=[];
+  pigmentPixels.forEach((pool,color)=>{
+   const left=pool.filter(p=>!cleared.has(p));if(!left.length)return;
+   const todo=left.filter(p=>p.neighbors.some(n=>!n||cleared.has(n))),seen=new Set(todo);
    for(let i=0;i<todo.length;i++)for(const n of todo[i].neighbors)if(n&&n.color===color&&!cleared.has(n)&&!seen.has(n)){seen.add(n);todo.push(n);}
-   capacity.set(color,seen.size);return seen.size;
-  };
-  // Randomize among complete exposed budgets, never invent a color or a bite.
-  const viable=pending.filter(c=>reachable(c.color)>=c.count);
-  const first=viable[Math.floor(random()*viable.length)];
-  if(!first)throw new Error('Pigment queue has no complete exposed budget.');
-  const chip=first;
-  for(let i=0;i<chip.count;i++){const p=pigmentPixels[chip.color].find(p=>!cleared.has(p)&&p.neighbors.some(n=>!n||cleared.has(n)));if(!p)throw new Error('Pigment queue exposure simulation failed.');cleared.add(p);}
-  order.push(chip.id);pending.splice(pending.indexOf(chip),1);
+   const minimum=pool.length<10?pool.length:10;
+   let count=Math.min(30,seen.size,left.length);
+   // Reserve a complete final budget, never strand a one-to-nine tail.
+   if(left.length>count&&left.length-count<minimum)count=left.length-minimum;
+   if(count>=minimum)viable.push({color,count,base:pool[0].base});
+  });
+  const choice=viable[Math.floor(random()*viable.length)];
+  if(!choice)throw new Error('No complete minimum pigment budget is exposed.');
+  // Use the runtime first-exposed ordering; no hidden target is reserved.
+  for(let i=0;i<choice.count;i++){const p=pigmentPixels[choice.color].find(p=>!cleared.has(p)&&p.neighbors.some(n=>!n||cleared.has(n)));if(!p)throw new Error('Minimum budget exposure failed.');cleared.add(p);}
+  const id=built.length;built.push({id,...choice,committed:false});order.push(id);
  }
- if(cleared.size!==pixels.length)throw new Error('Pigment queue supply did not cover the picture.');
+ chips=built;
  return order;
 }
 
@@ -603,6 +607,9 @@ function visiblePigmentRun(stock){return stock.slice(0,5);}
 /** Replay a winning line through the real four-column front rule and open-edge color rule. */
 function solveDeal(order){
  if(order.length!==chips.length||new Set(order).size!==chips.length)return false;
+ // Audit every chip, including deep stock and the final remainder of each ink.
+ if(chips.some(c=>!Number.isInteger(c.count)||c.count<1||c.count>30||(c.count<10&&pigmentPixels[c.color].length!==c.count)))return false;
+ if(pigmentPixels.some((pool,color)=>chips.filter(c=>c.color===color).reduce((n,c)=>n+c.count,0)!==pool.length))return false;
  const stock=arrangePigmentColumns(order),cleared=new Set();
  for(const id of order){
   const col=stock.find(c=>c[0]===id),chip=chips[id];if(!col||!chip)return false;col.shift();
