@@ -57,3 +57,16 @@ The chip bank is four big chips wide, not a strip of tiny chips. Only the front 
 ## December 13, 2026: chunky warm chip canon
 
 Chips are big rounded three dimensional blocks with a darker bottom bevel and a subtle shadow, using the kiln fire palette and the warm wooden shell feel. Numbers are large, bold, centered and placed toward the upper part of the face. The live front row is brighter, with a white outline and big white numbers outlined dark. Waiting rows are duller, with no outline and lighter numbers in the chip color that look embossed. The difference between ready and waiting must be unmistakable.
+
+
+## December 13, 2026: standing exposure law reaffirmed
+
+Only an exposed picture chunk may launch and be eaten. Exposed means at least one of its remaining pixels touches already cleared space or the picture outer border. A buried committed chunk waits in its slot without consuming pixels until another swarm opens a real path. Queue position and planned queue order never count as exposure. Check the actual picture at commitment, while waiting and again before eating begins. Start with an open edge rather than a buried mouthful when the chunk has an open edge.
+
+## December 13, 2026: independent vertical column queues
+
+The bank is four side by side columns, each its own queue and off stage stock. Only each column top chip is live. Taking that chip brings the chip directly below it straight up in the same column. Deeper chips in that column rise and its own off stage stock feeds the bottom of its five visible positions. Other columns stay exactly where they are. Chips never slide sideways, and an empty column never borrows chips from another column. Respect reduced motion and keep every screen within the zero scrolling fit law.
+
+## December 13, 2026: gentle raised blocks and picture chunks
+
+Bank blocks and picture chunks should carry a gentle three dimensional raised quality, never feel flat, and match the reference dimensional feel. Warm chip blocks have soft top highlights, a gentle shaded face, a deeper lower bevel and a subtle shadow. Ready tops remain brighter than waiting chips. The picture mosaic has tasteful light top and left edges and darker bottom and right edges, with true colors and recognizable artwork. Cleared cells remain clearly open, with no leftover bevel. Precompute shading where possible so a phone is not doing heavy decorative work every frame.
