@@ -96,9 +96,9 @@ footer button{width:18%;height:65px;padding:8px}
 .settings-actions{display:grid;gap:10px}#prefs,#restart-confirm{max-height:calc(100svh - 24px);overflow:auto}#restart-confirm h2{margin:0 0 10px}#restart-confirm p{margin:8px 0 14px}
 
 /** Approved banner keeps its native ratio and leaves both side rails free. */
-#hearth-banner{position:absolute;left:60px;top:var(--hearth-top);width:360px;height:120.05859375px;pointer-events:none}
-#slots{left:0;width:480px;top:var(--hearth-top);height:120.05859375px;display:block}
-.slot{position:absolute;top:80.859375px;width:28.4765625px;height:24.609375px;border-radius:6px;font-size:14px;background:transparent}
+#hearth-banner{position:absolute;left:0;top:var(--hearth-top);width:480px;height:160.078125px;pointer-events:none}
+#slots{left:0;width:480px;top:var(--hearth-top);height:160.078125px;display:block}
+.slot{position:absolute;top:114.84375px;width:36.09375px;height:29.0625px;border-radius:6px;font-size:14px;background:transparent}
 .slot.busy{background-color:transparent;background-size:100% 100%;box-shadow:none;text-shadow:0 1px 2px #32150d;color:#fff1cf}
 </style></head><body style="background:#21120f;color:#ffedcd"><section id="boot-notice" role="alert" style="position:relative;z-index:100;display:block;margin:12px auto;padding:16px;max-width:440px;background:#54251c;color:#fff0ce;border:2px solid #eab25c;border-radius:12px;font:16px Georgia,serif"><strong id="boot-title">Warming the kiln...</strong><p id="boot-detail">The board should appear in a moment. If this message stays, reload the page.</p><button onclick="location.reload()" style="padding:10px 16px;background:#8b351f;color:#fff0ce;border:1px solid #eab25c;border-radius:10px">Reload game</button></section><noscript><p style="padding:20px;background:#54251c;color:#fff0ce">Kindling needs JavaScript to play. Enable JavaScript in Safari settings, then reload this page.</p></noscript><script>
 /** Install an independent, old-syntax error surface before parsing the game script. */
@@ -319,8 +319,8 @@ function fit(){
  const width=view?view.width:window.innerWidth,height=view?view.height:window.innerHeight;
  const scale=Math.min(1,width/480,height/720),logicalHeight=Math.max(720,height/scale);
  const pictureHeight=Math.min(340,Math.max(240,logicalHeight*.31)),hearthTop=77.76+pictureHeight;
- // Reserve a real fire band before the holders, then fit only the bank below it.
- const bankTop=hearthTop+130,available=logicalHeight-bankTop-140,bankScale=Math.min(1,available/295);
+ // Reserve the full uncropped wall and ten logical pixels before the chip bank.
+ const bankTop=hearthTop+174,available=logicalHeight-bankTop-140,bankScale=Math.min(1,available/295);
  game.style.setProperty('--picture-height',pictureHeight+'px');
  game.style.setProperty('--hearth-top',(hearthTop+4)+'px');
  game.style.setProperty('--stage-height',logicalHeight+'px');
@@ -427,7 +427,7 @@ function paintShell(height){
  g.drawImage(image,32,125,960,530,15,58,450,hearthTop-58);
  // Quiet owned wood clears the retired thin strip behind the new painting.
  g.drawImage(image,80,1040,864,16,0,hearthTop,480,130);
- painted.hearth={top:hearthTop+4,bottom:hearthTop+124.05859375,banner:{x:60,y:hearthTop+4,w:360,h:120.05859375},socketSource:[[500,460,162,140],[724,460,162,140],[946,460,162,140],[1168,460,162,140],[1390,460,162,140]],sourceWidth:2048,sourceHeight:683};
+ painted.hearth={top:hearthTop+4,bottom:hearthTop+164.078125,banner:{x:0,y:hearthTop+4,w:480,h:160.078125},socketSource:[[492,490,154,124],[720,490,154,124],[945,490,154,124],[1170,490,154,124],[1398,490,154,124]],sourceWidth:2048,sourceHeight:683};
  $('game').style.backgroundImage='url('+c.toDataURL()+')';
  painted.shellHeight=target;painted.shellPaints++;
 }
@@ -435,7 +435,7 @@ function paintShell(height){
 /** Decode the owner-approved painting once. Resize only repositions this cached image. */
 async function loadHearthBanner(){
  const image=new Image();image.id='hearth-banner';image.alt='Painted workshop hearth with five parchment sockets';
- image.src='assets/photo-2f907c46.jpg';await image.decode();
+ image.src='photo-e3254afc.jpg';await image.decode();
  // Insert behind holders and keep decorative art out of the input path.
  $('game').insertBefore(image,$('slots'));painted.bannerLoads=1;
 }
@@ -642,7 +642,7 @@ function load(){
 /** UI mirrors the model. Busy slots include returning swarms until they enter the kiln. */
 function update(){
  document.querySelectorAll('.stack').forEach(b=>{const c=chips[Number(b.dataset.chip)],live=columns.some(stock=>stock[0]===c.id);b.disabled=!live||won||lost||locked;b.setAttribute('aria-label',(live?'Ready: ':'Queued: ')+NAMES[c.color]+', '+c.count+' pixels');});
- document.querySelectorAll('.slot').forEach((slot,i)=>{const s=swarms.find(s=>s.slot===i);slot.classList.toggle('busy',!!s);slot.style.setProperty('--ember',s?COLORS[s.color]:'#fff');slot.style.left=(60+[500,724,946,1168,1390][i]*360/2048)+'px';slot.style.backgroundImage=s?'url('+painted.tiles[chips[s.chip].base]+')':'none';slot.textContent=s?String(s.remaining):'';slot.dataset.phase=s?s.phase:'empty';slot.setAttribute('aria-label','Slot '+(i+1)+(s?' '+s.phase+' '+NAMES[s.color]+' '+s.remaining+' pixels':' empty'));});
+ document.querySelectorAll('.slot').forEach((slot,i)=>{const s=swarms.find(s=>s.slot===i);slot.classList.toggle('busy',!!s);slot.style.setProperty('--ember',s?COLORS[s.color]:'#fff');slot.style.left=([492,720,945,1170,1398][i]*480/2048)+'px';slot.style.backgroundImage=s?'url('+painted.tiles[chips[s.chip].base]+')':'none';slot.textContent=s?String(s.remaining):'';slot.dataset.phase=s?s.phase:'empty';slot.setAttribute('aria-label','Slot '+(i+1)+(s?' '+s.phase+' '+NAMES[s.color]+' '+s.remaining+' pixels':' empty'));});
 }
 /** A commitment is a pigment-wide number budget until its return through the kiln. */
 function dispatch(id){
