@@ -642,7 +642,7 @@ function load(){
 /** UI mirrors the model. Busy slots include returning swarms until they enter the kiln. */
 function update(){
  document.querySelectorAll('.stack').forEach(b=>{const c=chips[Number(b.dataset.chip)],live=columns.some(stock=>stock[0]===c.id);b.disabled=!live||won||lost||locked;b.setAttribute('aria-label',(live?'Ready: ':'Queued: ')+NAMES[c.color]+', '+c.count+' pixels');});
- document.querySelectorAll('.slot').forEach((slot,i)=>{const s=swarms.find(s=>s.slot===i);slot.classList.toggle('busy',!!s);slot.style.setProperty('--ember',s?COLORS[s.color]:'#fff');slot.style.left=(60+[500,724,946,1168,1390][i]*360/2048)+'px';slot.style.backgroundImage=s?'url('+painted.tiles[s.color]+')':'none';slot.textContent=s?String(s.remaining):'';slot.dataset.phase=s?s.phase:'empty';slot.setAttribute('aria-label','Slot '+(i+1)+(s?' '+s.phase+' '+NAMES[s.color]+' '+s.remaining+' pixels':' empty'));});
+ document.querySelectorAll('.slot').forEach((slot,i)=>{const s=swarms.find(s=>s.slot===i);slot.classList.toggle('busy',!!s);slot.style.setProperty('--ember',s?COLORS[s.color]:'#fff');slot.style.left=(60+[500,724,946,1168,1390][i]*360/2048)+'px';slot.style.backgroundImage=s?'url('+painted.tiles[chips[s.chip].base]+')':'none';slot.textContent=s?String(s.remaining):'';slot.dataset.phase=s?s.phase:'empty';slot.setAttribute('aria-label','Slot '+(i+1)+(s?' '+s.phase+' '+NAMES[s.color]+' '+s.remaining+' pixels':' empty'));});
 }
 /** A commitment is a pigment-wide number budget until its return through the kiln. */
 function dispatch(id){
