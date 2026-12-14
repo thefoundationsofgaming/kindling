@@ -898,7 +898,9 @@ function forgePalette(rank){
 function forgePicture(number){
  if(forgeCache.has(number)){forgeStats.hits++;return forgeCache.get(number);}
  const start=performance.now(),grand=(number-1)%3===0,w=grand?75:38,h=grand?50:25;
- let rank=((number-4)*7919)%3265920;
+ // Count within each class so all twelve subjects appear in both rhythms.
+ const offset=number-4,ordinal=grand?Math.floor(offset/3):Math.floor(offset/3)*2+offset%3-1;
+ let rank=(ordinal*7919)%3265920;
  const take=n=>{const v=rank%n;rank=Math.floor(rank/n);return v;};
  const subject=take(12),position=take(9),mirror=!!take(2),paletteRank=take(5040),background=take(3);
  const palette=forgePalette(paletteRank),art=FORGE_SUBJECTS[subject];
