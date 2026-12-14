@@ -324,7 +324,7 @@ function draw(){
  for(let i=0;i<12;i++){const a=elapsed/700+i*2;ember(230+(i*37)%141,414-Math.abs(Math.sin(a))*20,0,2);}
  swarms.forEach(s=>{
   if(s.phase==='wait')return;
-  const target=s.targets.find(p=>!p.eaten)||s.point;
+  const target=s.targets.find(pixelExposed)||s.targets.find(p=>!p.eaten)||s.point;
   const out=Math.min(1,s.age/550),back=Math.min(1,s.returnAge/700);
   const x=s.phase==='return'?s.point.x+(300-s.point.x)*back:300+(target.x-300)*out;
   const y=s.phase==='return'?s.point.y+(410-s.point.y)*back:410+(target.y-410)*out;
