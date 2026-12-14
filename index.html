@@ -96,23 +96,24 @@ footer button{width:18%;height:65px;padding:8px}
 .settings-actions{display:grid;gap:10px}#prefs,#restart-confirm{max-height:calc(100svh - 24px);overflow:auto}#restart-confirm h2{margin:0 0 10px}#restart-confirm p{margin:8px 0 14px}
 
 /** Frameless wall spans the shell edge to edge at its native uncropped ratio. */
-#hearth-banner{position:absolute;left:0;top:var(--hearth-top);width:480px;height:160.078125px;pointer-events:none}
 #slots{left:0;width:480px;top:var(--hearth-top);height:160.078125px;display:block}
 .slot{position:absolute;top:114.84375px;width:36.09375px;height:29.0625px;border-radius:6px;font-size:14px;background:transparent}
 .slot.busy{background-color:transparent;background-size:100% 100%;box-shadow:none;text-shadow:0 1px 2px #32150d;color:#fff1cf}
 
-/** One continuous wall: flat sampled wood, never a procedural plank imitation. */
+/** One decoded painting covers the viewport. The color is loading fallback only. */
 :root{--wall-tone:#712304}
-html,body,#game{background-color:var(--wall-tone)!important;background-image:none!important}
+html,body{background-color:var(--wall-tone)!important;background-image:none!important}
+#game{background:transparent!important;overflow:visible;z-index:1}
+#hearth-wall{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none;z-index:0}
+#slots{top:0;height:100%;overflow:visible;pointer-events:none}
+.slot{translate:0 0}
 #game{box-shadow:none}
-/* Feather only the outer paint edge so a rectangular band cannot cut the wall. */
-#hearth-banner{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 92%,transparent)}
+/* No mask, extra strip or procedural texture is applied to the painting. */
 /* Equal control rails put the level pill on the same axis as the mosaic. */
 #game header{left:50%;transform:translateX(-50%);display:grid;grid-template-columns:65px minmax(0,1fr) 65px}
 #settings{justify-self:start}#speed{justify-self:end}#banner{width:100%;min-width:0;height:40px;line-height:22px;padding:5px 0}
 #board,#hint,#game footer{left:50%;transform:translateX(-50%)}
-/* The painted wells differ by two source pixels in their outer margins. */
-.slot{translate:.46875px 0}
+
 </style></head><body style="background:#21120f;color:#ffedcd"><section id="boot-notice" role="alert" style="position:relative;z-index:100;display:block;margin:12px auto;padding:16px;max-width:440px;background:#54251c;color:#fff0ce;border:2px solid #eab25c;border-radius:12px;font:16px Georgia,serif"><strong id="boot-title">Warming the kiln...</strong><p id="boot-detail">The board should appear in a moment. If this message stays, reload the page.</p><button onclick="location.reload()" style="padding:10px 16px;background:#8b351f;color:#fff0ce;border:1px solid #eab25c;border-radius:10px">Reload game</button></section><noscript><p style="padding:20px;background:#54251c;color:#fff0ce">Kindling needs JavaScript to play. Enable JavaScript in Safari settings, then reload this page.</p></noscript><script>
 /** Install an independent, old-syntax error surface before parsing the game script. */
 (function(){
@@ -425,38 +426,25 @@ async function loadCastleArt(){
  castleArt={...castleArt,width:96,height:64,ready:true,sourceWidth:image.naturalWidth,sourceHeight:image.naturalHeight,palette:CASTLE_PALETTE.slice()};
 }
 
-/** Refresh hearth geometry without painting or rebuilding the flat wall background. */
+/** Map manually measured parchment interiors through the centered cover transform. */
 function paintShell(height){
- // Layout metadata stays available to read-only audits. No shell bitmap is rebuilt.
- const hearthTop=77.76+Math.min(340,Math.max(240,height*.31));
- painted.hearth={top:hearthTop+4,bottom:hearthTop+164.078125,banner:{x:0,y:hearthTop+4,w:480,h:160.078125},socketSource:[[492,490,154,124],[720,490,154,124],[945,490,154,124],[1170,490,154,124],[1398,490,154,124]],sourceWidth:2048,sourceHeight:683};
+ const view=window.visualViewport,w=view?view.width:innerWidth,h=view?view.height:innerHeight;
+ const scale=Math.min(1,w/480,h/720),left=Math.max(0,(w-480*scale)/2);
+ const cover=Math.max(w/863,h/1823),x=(w-863*cover)/2,y=(h-1823*cover)/2;
+ // Conservative rectangles exclude copper rims and rounded parchment corners.
+ const sockets=[151,270,389,508,627].map(sx=>[sx,983,85,81]);
+ painted.hearth={background:{x,y,w:863*cover,h:1823*cover,scale:cover},socketSource:sockets,sourceWidth:863,sourceHeight:1823};
+ document.querySelectorAll('.slot').forEach((slot,i)=>{
+  const r=sockets[i];slot.style.left=((x+(r[0]+r[2]/2)*cover-left)/scale-18.046875)+'px';
+  slot.style.top=((y+(r[1]+r[3]/2)*cover)/scale-14.53125)+'px';
+ });
  painted.shellHeight=Math.ceil(height);
 }
-
-/** Decode the owner-approved painting once. Resize only repositions this cached image. */
-/** Sample the approved paint once at startup, then use only a flat CSS wall color. */
-function sampleWallTone(image){
- const c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;
- const g=c.getContext('2d');g.drawImage(image,0,0);
- const mean=(x,y,w,h)=>{
-  const data=g.getImageData(x,y,w,h).data,sum=[0,0,0];
-  for(let i=0;i<data.length;i+=4)for(let j=0;j<3;j++)sum[j]+=data[i+j];
-  return sum.map(value=>value/(w*h));
- };
- const top=mean(0,0,c.width,1),bottom=mean(0,c.height-1,c.width,1);
- // The upper seventy source rows are the broad plank field, above the hearth props.
- const planks=mean(0,0,c.width,70),overall=mean(0,0,c.width,c.height);
- const rgb=top.map((value,i)=>Math.round((value+bottom[i]+planks[i])/3));
- const hex='#'+rgb.map(value=>value.toString(16).padStart(2,'0')).join('');
- document.documentElement.style.setProperty('--wall-tone',hex);
- painted.wallTone={top,bottom,planks,overall,rgb,hex,samples:1};
-}
+/** Decode the full wall once at startup. Resizes only change cover geometry. */
 async function loadHearthBanner(){
- const image=new Image();image.id='hearth-banner';image.alt='Painted workshop hearth with five parchment sockets';
- image.src='photo-e3254afc.jpg';await image.decode();
- sampleWallTone(image);
- // Insert behind holders and keep decorative art out of the input path.
- $('game').insertBefore(image,$('slots'));painted.bannerLoads=1;
+ const image=new Image();image.id='hearth-wall';image.alt='';image.src='photo-e75e630b.jpg';
+ await image.decode();document.body.insertBefore(image,$('game'));painted.bannerLoads=1;
+ painted.wallTone={hex:'#712304',samples:0};
 }
 
 /** Key the approved six-pose sheet once, retaining ladders and tile colors. */
@@ -661,7 +649,8 @@ function load(){
 /** UI mirrors the model. Busy slots include returning swarms until they enter the kiln. */
 function update(){
  document.querySelectorAll('.stack').forEach(b=>{const c=chips[Number(b.dataset.chip)],live=columns.some(stock=>stock[0]===c.id);b.disabled=!live||won||lost||locked;b.setAttribute('aria-label',(live?'Ready: ':'Queued: ')+NAMES[c.color]+', '+c.count+' pixels');});
- document.querySelectorAll('.slot').forEach((slot,i)=>{const s=swarms.find(s=>s.slot===i);slot.classList.toggle('busy',!!s);slot.style.setProperty('--ember',s?COLORS[s.color]:'#fff');slot.style.left=([492,720,945,1170,1398][i]*480/2048)+'px';slot.style.backgroundImage=s?'url('+painted.tiles[chips[s.chip].base]+')':'none';slot.textContent=s?String(s.remaining):'';slot.dataset.phase=s?s.phase:'empty';slot.setAttribute('aria-label','Slot '+(i+1)+(s?' '+s.phase+' '+NAMES[s.color]+' '+s.remaining+' pixels':' empty'));});
+ document.querySelectorAll('.slot').forEach((slot,i)=>{const s=swarms.find(s=>s.slot===i);slot.classList.toggle('busy',!!s);slot.style.setProperty('--ember',s?COLORS[s.color]:'#fff');slot.style.backgroundImage=s?'url('+painted.tiles[chips[s.chip].base]+')':'none';slot.textContent=s?String(s.remaining):'';slot.dataset.phase=s?s.phase:'empty';slot.setAttribute('aria-label','Slot '+(i+1)+(s?' '+s.phase+' '+NAMES[s.color]+' '+s.remaining+' pixels':' empty'));});
+ paintShell(painted.shellHeight||720);
 }
 /** A commitment is a pigment-wide number budget until its return through the kiln. */
 function dispatch(id){
