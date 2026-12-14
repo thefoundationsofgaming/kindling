@@ -145,3 +145,12 @@ Fresh deals use a seeded shuffle of pigment-budget priorities. Before play, a so
 - Replace busy exposed grain with quiet honey maple, #d2ae7c. Clear one pixel gutters separate the cached raised pigment blocks. Pigment derived face cores and warm bevels retain chip color families with no white rims.
 - Cache seven shaded block sprites once at startup. Frame and lowered hearth reuse only the approved shell. The waving and carrying poses decorate the outer side ledges without entering picture, queues or holders. No new painted assets or poses are invented.
 - Top bar, hearts, tools, studio credit, pigment targeting, lives, restart and seeded winning deal mechanics remain unchanged. Phone Safari physical appearance and performance still require the owner retest.
+
+
+## December 14, 2026: visible fire and six approved ledge embers
+
+- Owner correction: reserve a full painted hearth strip between picture and five holders. Copy the complete existing arch, burning fire and ledge from the approved shell, not its stone crown alone. The hearth stays below the picture with fire above holder tops.
+- Picture height follows 31 percent of logical screen height within 240 to 340 logical pixels. Its width is 76 percent to reserve safe side rails for the approved creatures. This supersedes the earlier 88 percent width. All picture grids and connected ownership remain unchanged.
+- The owner approved photo-eb4ec2bd.jpg, a six-pose, three by two sheet. Preserve its two rustic ladders and cream and red carried tiles, violet, teal and blue sitters, and empty-handed wave. Key its actual corner average, RGB 252,14,250, with a compressed-edge feather once at startup. Cache six transparent slices. No invented art or per-frame image processing.
+- Replace the two clipped creatures. Keep ladder poses on opposite side rails, sitters at frame corners and the wave beside the hearth. Full sprite rectangles must stay inside the viewport and outside picture, queues, holders and controls.
+- Pigment investigation is measurement only. The existing planner favors the first reachable seeded-priority pigment, then the largest eligible chip in that pigment, which can create long runs. Fifty castle seeds produced six single-hue opening windows and 24 opening windows with at most two hues. This is a tuning question, not permission to rebalance. Face selection remains indexed by actual chip base pigment. No generation or game-rule changes in this pass.
