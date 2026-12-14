@@ -59,7 +59,7 @@ const metrics={dispatches:0,rejected:0,eaten:0,returns:0,maxActive:0,wins:0};
 const saved=Number(readSaved(STORAGE));if(Number.isSafeInteger(saved)&&saved>=0)level=Math.min(saved,999999);
 
 /** Tier bands and spatial depth are deliberately modest playtest tuning knobs. */
-const TIERS={beginner:{plentiful:[20,24],accent:[5,8],depth:0},easy:{plentiful:[20,26],accent:[5,9],depth:.1},medium:{plentiful:[22,28],accent:[6,10],depth:.2},high:{plentiful:[24,30],accent:[7,10],depth:.3},extreme:{plentiful:[25,30],accent:[8,10],depth:.4}};
+const TIERS={beginner:{plentiful:[20,30],accent:[5,8],depth:0},easy:{plentiful:[21,30],accent:[5,9],depth:.1},medium:{plentiful:[22,30],accent:[6,10],depth:.2},high:{plentiful:[24,30],accent:[7,10],depth:.3},extreme:{plentiful:[25,30],accent:[8,10],depth:.4}};
 const LIFE_MS=300000,LIFE_KEY='kindling-lives';
 let lifeState;
 try{lifeState=JSON.parse(readSaved(LIFE_KEY));}catch(error){lifeState=null;}
@@ -135,7 +135,7 @@ function pigment(color,x,y,dense){
  return shades[color][(x*7+y*11+Math.floor(x/3))%3];
 }
 
-/** Count only uneaten pixels. A color has at most one swarm, so ownership never overlaps. */
+/** Count only uneaten pixels. A chunk has at most one swarm, so ownership never overlaps. */
 function remaining(color){return pixels.filter(p=>!p.eaten&&(color===undefined||p.color===color)).length;}
 /** Announce discrete events without flooding the live region on each animation frame. */
 function announce(message){$('status').textContent=message;}
@@ -149,10 +149,11 @@ function buildChunks(){
  const tier=TIERS[MAPS[level%MAPS.length].tier];
  COLORS.forEach((_,color)=>{
   const group=pixels.filter(p=>p.color===color);
-  const band=group.length>=40?tier.plentiful:tier.accent;
+  const plentiful=group.length>=40&&Math.ceil(group.length/tier.plentiful[1])<=Math.floor(group.length/tier.plentiful[0]);
+  const band=plentiful?tier.plentiful:tier.accent;
   // Balanced spatial slices keep every plentiful portion inside its size band.
   group.sort((a,b)=>{const depth=p=>Math.min(p.gx,47-p.gx,p.gy,31-p.gy);return tier.depth*(depth(b)-depth(a))||a.gy-b.gy||a.gx-b.gx;});
-  const count=Math.max(1,Math.ceil(group.length/band[1]));
+  const count=Math.max(1,Math.min(Math.floor(group.length/band[0])||1,Math.ceil(group.length/band[1])));
   for(let i=0;i<count;i++){
    const part=group.slice(Math.floor(i*group.length/count),Math.floor((i+1)*group.length/count)),id=chunks.length;
    part.forEach(p=>p.chunk=id);chunks.push({id,color,pixels:part,band:band.slice(),committed:false});
@@ -198,7 +199,7 @@ function load(){
  $('stacks').style.gridTemplateColumns='repeat('+Math.ceil(bank.length/5)+',minmax(0,1fr))';
  $('stacks').innerHTML=bank.map(c=>'<button class="stack" data-chunk="'+c.id+'" style="--ember:'+COLORS[c.color]+'"><span class="count">'+c.pixels.length+'</span></button>').join('');
  document.querySelectorAll('.stack').forEach(b=>b.addEventListener('click',()=>dispatch(Number(b.dataset.chunk))));
- fit();update();announce('Level '+(level+1)+'. '+map.title+'. Tap a colored stack.');
+ fit();update();announce('Level '+(level+1)+'. '+map.title+'. Commit a chunk.');
 }
 /** UI mirrors the model. Busy slots include returning swarms until they enter the kiln. */
 function update(){
