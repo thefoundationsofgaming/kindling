@@ -75,3 +75,12 @@ Bank blocks and picture chunks should carry a gentle three dimensional raised qu
 ## December 13, 2026: one crafted shell button family
 
 The shell buttons share the same gentle raised dimensional quality as the chips, one crafted family. Keep the warm bevels, soft highlights, lower lips and subtle shadows consistent across boosters, green plus badges, top controls and dialog buttons. Preserve their layout and the zero scrolling fit law; boosters remain coming soon stubs.
+
+
+## December 13, 2026: connected pieces and airtight edge eating
+
+A chunk is one cardinal connected piece of one real pigment. Scattered pixels never share a chunk. Only pieces touching cleared space or the picture border can be eaten. A buried commitment consumes nothing and waits until its real connected blob is exposed. Check the live grid on commit, on arrival and before every bite, with no interior pixel fallback. Assert connectivity, pigment ownership and complete pixel coverage at startup, and fail loudly if they are broken. Build the pigment variation as connected pieces rather than scattered confetti. Large connected regions split to the tier bands; beginner plentiful pieces target 20 to 30 pixels and accents 5 to 10. Native art islands smaller than the accent minimum stay small and separate, never joined across gaps merely to hit a count.
+
+## December 13, 2026: detailed fired glass chips without white outlines
+
+No chip has a white outline or near white edging on its top, left, right or bottom. Mark the live row by richer saturated light, warm lit bold numbers and a restrained warm glow, not a white frame. Keep queued rows dim and embossed with subtle pigment colored rims. Chip faces carry rich fired glass or glazed ceramic detail, refined bevels, deliberate vertical grooves and warm color depth, all within the existing one screen fit law.
