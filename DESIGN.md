@@ -132,3 +132,7 @@ The reveal now reuses actual workshop plank grain, cached with a warm readable g
 
 ### Confirmed restart, December 14, 2026
 Settings includes Restart from level one with a separate warm confirmation and a keep-progress cancel. Confirm removes only Kindling-owned persisted and fallback state, resets progress to the first picture and ten lives, and clears active play. Cancel preserves the save. Other games on the same host are never cleared.
+
+
+### Scrambled but winnable deals, December 14, 2026
+Fresh deals use a seeded shuffle of pigment-budget priorities. Before play, a solver replays a full clearing line through four column fronts and cardinal open-edge color checks. Failed candidates are discarded and retried with a new seed, never dealt. Supplying a seed reproduces a deal for regression checks. A winning line always exists in every accepted deal; player choices may still cause the canonical five-waiting-slot loss. No chip reserves a picture piece.
