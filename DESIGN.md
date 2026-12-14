@@ -109,3 +109,8 @@ No chip has a white outline or near white edging on its top, left, right or bott
 
 - Owner ruling: the color tapped must be the color eaten, including blue sky pixels and isolated cream stars. Classification anchors must not double as display inks when they make the picture appear nearly black beside its brighter chip.
 - Keep the approved seven-pigment castle membership and all ownership and exposure laws unchanged. Sample each actual cached painted chip face core once at load; use that sampled pigment ink for its picture pixels and flying spark effects. Deep night blue therefore reads as the same blue family as its painted chip, and cream and amber remain distinct face-derived inks. No per-frame pixel sampling is allowed.
+
+## December 14, 2026: warm wood reveal behind every picture
+
+- Owner ruling: eaten pixels reveal warm lighter wood, not black, a void or bright white. This is a screen-level treatment shared by castle, dragon and boba.
+- Cache a quiet light warm wood fill with subtle grain once, limited to the picture rectangle. Draw it behind the transparent mosaic before remaining tiles. Erasing a consumed tile reveals this wood without altering actual pixel ownership or exposure. Keep face-derived pigment inks, readable beveled tile edges, painted fireplace and all game rules unchanged.
