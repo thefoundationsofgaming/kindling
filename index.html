@@ -81,6 +81,17 @@ footer button{width:18%;height:65px;padding:8px}
 .stack,.stack.live{border:0;background:var(--painted-tile,var(--ember)) center/100% 100% no-repeat;box-shadow:none;border-radius:13px;padding:0}
 .stack:before,.stack:after{display:none}.stack .count,.stack.live .count{background:none;border:0;box-shadow:none;color:#fff4cf;font:900 25px/45px system-ui,sans-serif;text-shadow:0 2px 3px #341307,1px 0 #341307,-1px 0 #341307}
 .stack.live{filter:saturate(1.08) brightness(1.08)}.stack.queued{filter:saturate(.6) brightness(.65)}
+
+/** Extend only a quiet queue-wall strip so the approved artwork keeps its proportions. */
+#game{height:var(--stage-height,720px);background-size:100% 100%}
+#game header{top:0;height:43px}#lives{top:44px}#chapter{top:57px}
+#board{top:77.76px;height:280.8px}#slots{top:378.72px;height:38.88px}
+#stacks{top:var(--bank-top,435px);width:calc(80% / var(--bank-scale,.49));transform:scale(var(--bank-scale,.49))}
+#hint{top:auto;bottom:96px;left:9%;width:82%;margin:0;padding:3px 7px;border-radius:8px;background:#34150dde;color:#fff0ca;text-shadow:0 1px 2px #160800;font:13px/16px Georgia,serif;min-height:0}
+#game footer{top:auto;bottom:8px;height:80px}
+#speed{width:65px;white-space:nowrap;font-size:12px}
+/** Preserve each glaze identity in waiting rows, including the warm cream tile. */
+.stack.queued{filter:saturate(.94) brightness(.82)}
 </style></head><body style="background:#21120f;color:#ffedcd"><section id="boot-notice" role="alert" style="position:relative;z-index:100;display:block;margin:12px auto;padding:16px;max-width:440px;background:#54251c;color:#fff0ce;border:2px solid #eab25c;border-radius:12px;font:16px Georgia,serif"><strong id="boot-title">Warming the kiln...</strong><p id="boot-detail">The board should appear in a moment. If this message stays, reload the page.</p><button onclick="location.reload()" style="padding:10px 16px;background:#8b351f;color:#fff0ce;border:1px solid #eab25c;border-radius:10px">Reload game</button></section><noscript><p style="padding:20px;background:#54251c;color:#fff0ce">Kindling needs JavaScript to play. Enable JavaScript in Safari settings, then reload this page.</p></noscript><script>
 /** Install an independent, old-syntax error surface before parsing the game script. */
 (function(){
@@ -263,7 +274,7 @@ function buildChunks(){
   const plentiful=region.length>=40&&Math.ceil(region.length/tier.plentiful[1])<=Math.floor(region.length/tier.plentiful[0]);
   const band=plentiful?tier.plentiful:tier.accent;
   for(const part of partitionRegion(region,band)){
-   const anchor=part[Math.floor(part.length/2)],fill=pigment(anchor.base,anchor.gx,anchor.gy,anchor.dense);
+   const anchor=part[Math.floor(part.length/2)],fill=anchor.painted?CASTLE_PALETTE[anchor.base]:pigment(anchor.base,anchor.gx,anchor.gy,anchor.dense);
    let color=COLORS.indexOf(fill);
    if(color<0){color=COLORS.length;COLORS.push(fill);NAMES.push(BASE_NAMES[anchor.base]+' glaze '+(color+1));}
    const id=chunks.length;
@@ -294,17 +305,49 @@ function arrive(s){
 function fit(){
  const game=$('game'),view=window.visualViewport;
  const width=view?view.width:window.innerWidth,height=view?view.height:window.innerHeight;
- const scale=Math.min(1,width/480,height/game.offsetHeight);
+ const scale=Math.min(1,width/480,height/720),logicalHeight=Math.max(720,height/scale);
+ const available=logicalHeight-575,bankScale=Math.min(1,available/295);
+ game.style.setProperty('--stage-height',logicalHeight+'px');
+ game.style.setProperty('--bank-scale',bankScale);
+ game.style.setProperty('--bank-top',(435+(available-295*bankScale)/2)+'px');
  game.style.transform='scale('+scale+')';
- game.style.left=Math.max(0,(width-480*scale)/2)+'px';
- game.style.top=Math.max(0,(height-game.offsetHeight*scale)/2)+'px';
+ game.style.left=Math.max(0,(width-480*scale)/2)+'px';game.style.top='0px';
+ if(painted.shellSource)paintShell(logicalHeight);
 }
 window.addEventListener('resize',fit);
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
 
 
+/** Quantize the approved castle painting once into the existing six material pigments. */
+const CASTLE_PALETTE=['#f6a52a','#a63740','#278779','#181b47','#ef819f','#ffe3a5'];
+let castleArt={ready:false,source:'photo-5acc99d6.jpg',width:48,height:32};
+async function loadCastleArt(){
+ const image=new Image();image.src=castleArt.source;await image.decode();
+ const c=document.createElement('canvas');c.width=48;c.height=32;const g=c.getContext('2d');g.drawImage(image,0,0,48,32);
+ const data=g.getImageData(0,0,48,32).data,palette=CASTLE_PALETTE.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)));
+ const rows=Array.from({length:32},(_,y)=>Array.from({length:48},(_,x)=>{
+  const i=(y*48+x)*4;let best=0,distance=Infinity;
+  palette.forEach((rgb,n)=>{const d=rgb.reduce((sum,v,j)=>sum+(data[i+j]-v)**2,0);if(d<distance){distance=d;best=n;}});return String(best);
+ }).join(''));
+ MAPS[0]={title:'A moonlit castle beneath painted aurora',rows,dense:true,painted:true,tier:'beginner'};
+ castleArt={...castleArt,ready:true,sourceWidth:image.naturalWidth,sourceHeight:image.naturalHeight,palette:CASTLE_PALETTE.slice()};
+}
+
+/** Repeat a quiet wooden wall strip only at resize, retaining every original decoration. */
+function paintShell(height){
+ const target=Math.ceil(height);if(painted.shellHeight===target)return;
+ const image=painted.shellSource,c=document.createElement('canvas');c.width=480;c.height=target;
+ const g=c.getContext('2d'),ratio=480/image.naturalWidth,seam=1040,top=seam*ratio,extra=target-720;
+ // The seam is within the queue walls, below the rod jar and above the lower pots and books.
+ g.drawImage(image,0,0,1024,seam,0,0,480,top);
+ for(let y=top;y<top+extra;y+=16*ratio){const h=Math.min(16*ratio,top+extra-y);g.drawImage(image,0,seam,1024,h/ratio,0,y,480,h);}
+ g.drawImage(image,0,seam,1024,1536-seam,0,top+extra,480,(1536-seam)*ratio);
+ $('game').style.backgroundImage='url('+c.toDataURL()+')';
+ painted.shellHeight=target;painted.shellPaints++;
+}
+
 /** Decode committed artwork once, then cache masked tiles and keyed ember poses. */
-const painted={ready:false,tiles:[],poses:[],draws:{carry:0,empty:0},sources:[],keys:[]};
+const painted={shellSource:null,shellHeight:0,shellPaints:0,ready:false,tiles:[],poses:[],draws:{carry:0,empty:0},sources:[],keys:[]};
 async function loadPainted(){
  const images=await Promise.all(['photo-9485735a.jpg','photo-50064e6c.png','photo-4c193ca9.png'].map(async name=>{
   const image=new Image();image.src=name;await image.decode();painted.sources.push({name,width:image.naturalWidth,height:image.naturalHeight});return image;
@@ -323,7 +366,7 @@ async function loadPainted(){
  for(let i=0;i<d.length;i+=4){if(keys.some(k=>k[3]>0&&Math.hypot(d[i]-k[0],d[i+1]-k[1],d[i+2]-k[2])<40))d[i+3]=0;}
  g.putImageData(frame,0,0);
  painted.poses=[[180,75,570,680],[910,100,630,650]].map(([x,y,w,h])=>{const c=document.createElement('canvas');c.width=126;c.height=140;c.getContext('2d').drawImage(keyed,x,y,w,h,0,0,126,140);return c;});
- painted.ready=true;renderBank();update();
+ painted.shellSource=images[0];painted.ready=true;fit();renderBank();update();
 }
 
 /** Four independent columns own their stock. Empty columns never borrow sideways. */
@@ -359,7 +402,7 @@ function load(){
  map.rows.forEach((row,y)=>[...row].forEach((c,x)=>{
   if(c==='.')return;
   const base=Number(c);
-  pixels.push({gx:x,gy:y,x:24+x*cell,y:8+y*height,w:cell,h:height,base,dense:!!map.dense,material:materialKey(base,x,y,map.dense),eaten:false});
+  pixels.push({gx:x,gy:y,x:24+x*cell,y:8+y*height,w:cell,h:height,base,dense:!!map.dense,material:map.painted?base+':painted':materialKey(base,x,y,map.dense),painted:!!map.painted,eaten:false});
  }));
  buildChunks();
  $('chapter').textContent=map.title;$('banner').textContent='Level '+(level+1)+' · '+original.tier;
@@ -479,6 +522,7 @@ $('speed').onclick=()=>{speed=speed===1?3:1;$('speed').setAttribute('aria-presse
 $('next').onclick=()=>{level++;if(!writeSaved(STORAGE,level))toast('Playing without saved progress.');closePanel($('win'));load();};
  document.querySelectorAll('footer button').forEach(b=>b.onclick=()=>toast('coming soon'));
 /** Read-only instrumentation supports live checks without granting a solve or state mutation shortcut. */
-window.kindling={snapshot:()=>({art:{ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:stock.slice(0,5),offstage:stock.slice(5),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:MAPS[level%3].tier,tierParameters:TIERS[MAPS[level%3].tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,committed:c.committed,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chunkIds:[...new Set(s.targets.map(p=>p.chunk))],remaining:s.targets.filter(p=>!p.eaten).length}))})};
-try{load();loadPainted().catch(error=>window.KindlingBoot.fail(error.message));requestAnimationFrame(frame);}catch(error){window.KindlingBoot.fail(error.message);}
+window.kindling={snapshot:()=>({castleArt:{...castleArt},art:{shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:stock.slice(0,5),offstage:stock.slice(5),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:MAPS[level%3].tier,tierParameters:TIERS[MAPS[level%3].tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,committed:c.committed,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chunkIds:[...new Set(s.targets.map(p=>p.chunk))],remaining:s.targets.filter(p=>!p.eaten).length}))})};
+/** Start only after both owned art sources decode, then reuse all existing game rules. */
+Promise.all([loadPainted(),loadCastleArt()]).then(()=>{load();requestAnimationFrame(frame);}).catch(error=>window.KindlingBoot.fail(error.message));
 </script></body></html>
