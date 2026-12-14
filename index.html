@@ -444,7 +444,10 @@ async function loadPainted(){
  for(let i=0;i<d.length;i+=4){if(keys.some(k=>k[3]>0&&Math.hypot(d[i]-k[0],d[i+1]-k[1],d[i+2]-k[2])<40))d[i+3]=0;}
  g.putImageData(frame,0,0);
  painted.poses=[[180,75,570,680],[910,100,630,650]].map(([x,y,w,h])=>{const c=document.createElement('canvas');c.width=126;c.height=140;c.getContext('2d').drawImage(keyed,x,y,w,h,0,0,126,140);return c;});
- painted.shellSource=images[0];painted.ready=true;fit();renderBank();update();
+ painted.shellSource=images[0];cacheWood(images[0]);
+ // Cache miniature glossy faces once; picture rendering only copies these owned sprites.
+ painted.faces.forEach(face=>{const c=document.createElement('canvas');c.width=24;c.height=24;c.getContext('2d').drawImage(face,0,0,24,24);miniFaces.push(c);});
+ painted.ready=true;fit();renderBank();update();
 }
 
 /** Four independent columns own their stock. Empty columns never borrow sideways. */
@@ -499,11 +502,11 @@ function load(){
  const original=MAPS[level%MAPS.length];
  // Upsample the smaller drawings without changing their silhouette or proportions.
  const map=original.dense?original:{...original,rows:original.rows.flatMap(row=>{const wide=[...row].map(c=>c+c).join('');return [wide,wide];})};
- const cell=552/map.rows[0].length,height=350/map.rows.length;
+ const cell=PICTURE.w/map.rows[0].length,height=PICTURE.h/map.rows.length;
  map.rows.forEach((row,y)=>[...row].forEach((c,x)=>{
   if(c==='.')return;
   const base=Number(c);
-  pixels.push({gx:x,gy:y,x:24+x*cell,y:8+y*height,w:cell,h:height,base,dense:!!map.dense,material:map.painted?base+':painted':materialKey(base,x,y,map.dense),painted:!!map.painted,eaten:false});
+  pixels.push({gx:x,gy:y,x:PICTURE.x+x*cell,y:PICTURE.y+y*height,w:cell,h:height,base,dense:!!map.dense,material:map.painted?base+':painted':materialKey(base,x,y,map.dense),painted:!!map.painted,eaten:false});
  }));
  buildChunks();
  // Copy pigment supply into independent tokens, with no pixel or chunk reference.
@@ -573,13 +576,16 @@ function ember(x,y,color,r=5){
 }
 /** Cache glossy mosaic tiles once per load, then erase only consumed cells. */
 /** A quiet warm wood reveal is cached once and shared by every picture. */
-const woodReveal=document.createElement('canvas');woodReveal.width=552;woodReveal.height=350;
-const woodStats={tone:'#d2ae7c',paints:1,draws:0,bounds:[24,8,552,350]};
-{
- const g=woodReveal.getContext('2d');g.fillStyle=woodStats.tone;g.fillRect(0,0,552,350);
- // Low contrast horizontal grain leaves open edges and remaining pigment tiles easy to read.
- g.lineWidth=1;
- for(let y=12;y<350;y+=17){g.strokeStyle='#95623122';g.beginPath();g.moveTo(0,y);g.bezierCurveTo(140,y-3,380,y+3,552,y);g.stroke();}
+/** One shared rectangle aligns the grid and cached wood inside the painted recess. */
+const PICTURE={x:12,y:0,w:576,h:350};
+const miniFaces=[];
+const woodReveal=document.createElement('canvas');woodReveal.width=PICTURE.w;woodReveal.height=PICTURE.h;
+const woodStats={tone:'#d2ae7c',paints:0,draws:0,bounds:[PICTURE.x,PICTURE.y,PICTURE.w,PICTURE.h],source:'painted workshop plank'};
+/** Reuse real painted plank grain, with a warm glaze for readable exposed edges. */
+function cacheWood(image){
+ const g=woodReveal.getContext('2d');
+ g.drawImage(image,325,950,140,260,0,0,PICTURE.w,PICTURE.h);
+ g.fillStyle='#edc58a77';g.fillRect(0,0,PICTURE.w,PICTURE.h);woodStats.paints++;
 }
 const mosaic=document.createElement('canvas');mosaic.width=600;mosaic.height=450;
 const tileContext=mosaic.getContext('2d');
@@ -590,11 +596,8 @@ function paintMosaic(){
  pixels.forEach(p=>{
   const x=Math.floor(p.x),y=Math.floor(p.y),w=Math.floor(p.x+p.w)-x,h=Math.floor(p.y+p.h)-y;
   p.tile={x,y,w,h};
-  tileContext.fillStyle=p.fill;tileContext.fillRect(x,y,w-1,h-1);
-  tileContext.fillStyle='#ffffff30';tileContext.fillRect(x,y,w-1,1);
-  tileContext.fillStyle='#ffffff18';tileContext.fillRect(x,y+1,1,h-2);
-  tileContext.fillStyle='#00000038';tileContext.fillRect(x,y+h-2,w-1,1);
-  tileContext.fillStyle='#00000024';tileContext.fillRect(x+w-2,y+1,1,h-2);
+  // Each picture block is a tiny twin of its painted queue face, never a dark substitute.
+  tileContext.drawImage(miniFaces[p.base],x,y,Math.max(1,w-1),Math.max(1,h-1));
   mosaicStats.painted++;mosaicStats.bevelEdges+=4;
  });
 }
@@ -604,7 +607,7 @@ function eraseTile(p){const t=p.tile;tileContext.clearRect(t.x,t.y,t.w,t.h);mosa
 /** Render is pure with respect to game state. Cleared pixels reveal the wooden board. */
 function draw(){
  ctx.clearRect(0,0,600,480);
- ctx.drawImage(woodReveal,24,8);woodStats.draws++;
+ ctx.drawImage(woodReveal,PICTURE.x,PICTURE.y);woodStats.draws++;
  ctx.drawImage(mosaic,0,0);
  // The painted fireplace supplies the kiln backdrop. Paths still meet at the same point.
  swarms.forEach(s=>{
