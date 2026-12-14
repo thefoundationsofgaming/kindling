@@ -230,3 +230,8 @@ Synthetic five-waiting-slot deadlock testing temporarily forced no exposed pigme
 Exactly one new banner request and one complete2048x683 decode were observed. Banner load count1,shell paint count1,and35 existing depth-tile cache entries remained unchanged through the full castle clear. The35 count includes the existing empty cache entry; no cache generation code was changed. Source diff preserves startup-only decoding and all existing per-frame rendering; no per-frame image decoding,slicing or pixel processing was introduced. All tests were browser-only instrumentation and did not add a solve shortcut to the shipped game. The first combined synchronous test exceeded the tool time limit and reloaded; only the subsequent completed asynchronous run is reported as the gameplay result.
 
 Not verified:subjective frameless composition,socket comfort or appearance on the owner's phone,physical iPhone12ProMax Safari,browser chrome and safe areas,or device frame rate. Owner phone retest remains the visual judge. No screenshot of a black canvas was used as evidence.
+
+
+### Cache count clarification for the frameless wall pass
+
+The 35 depth-tile cache entries above are seven original base faces plus 28 cached depth variants, not an empty cache entry. The live fadeBuilds counter is 28. The earlier empty-entry explanation was incorrect; the measured before and after total of 35 remains correct. No cache construction or gameplay code changed.
