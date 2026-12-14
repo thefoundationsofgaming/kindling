@@ -15,14 +15,15 @@ html,body{width:100%;height:100vh;height:100svh;overflow:hidden;overscroll-behav
 #game{position:absolute;width:480px;max-width:none;min-height:0;margin:0;transform-origin:top left}
 footer{padding:9px 18px max(12px,env(safe-area-inset-bottom))}
 footer button{width:19%;flex:none}
-/** Compact numbered pigment chips leave the picture as the visual focus. */
-#stacks{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:6px 22px 10px}
-.stack{height:32px;min-height:32px;min-width:0;border:2px solid #ffe3ad66;border-radius:7px;background:var(--ember);box-shadow:inset 0 1px 2px #fff5,0 2px 3px #210d0b;padding:0;overflow:hidden}
-.stack .count{display:block;border:0;background:none;box-shadow:none;border-radius:0;font:700 15px/28px system-ui,sans-serif;padding:0;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000}
-.stack .faces{display:none}
-/** The bank always reserves five rows, including emptied chip positions. */
-#stacks{grid-template-rows:repeat(5,28px);grid-auto-flow:row;gap:3px;padding:6px 12px 10px}
-.stack{height:28px;min-height:28px;border-width:1px;border-radius:4px}.stack .count{font-size:12px;line-height:24px}.slot.busy:after{display:none}.slot[data-phase=wait]{animation:breathe 1s infinite alternate}
+/** Four wide queue: fixed tracks preserve the shell as stock runs out. */
+#stacks{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,49px);gap:7px 9px;padding:8px 24px 14px}
+.stack{height:49px;min-height:49px;min-width:0;border:2px solid transparent;border-bottom:7px solid #0005;border-radius:13px;background:linear-gradient(160deg,#ffffff18,#00000016),var(--ember);box-shadow:inset 0 2px 1px #ffffff35,0 3px 4px #210d0b88;padding:0 0 3px;overflow:hidden;transition:filter .18s,box-shadow .18s;opacity:1}
+.stack .count{font:900 25px/34px system-ui,sans-serif;color:var(--ink);text-shadow:0 1px 0 #ffffff26,0 -1px 1px #0009}
+.stack.queued{filter:saturate(.65) brightness(.72);cursor:default}
+.stack.live{border:2px solid #fff7e7;border-bottom:7px solid #0005;box-shadow:inset 0 2px 2px #ffffff66,0 3px 5px #210d0baa,0 0 7px #ffd48144;filter:brightness(1.15)}
+.stack.live .count{color:#fff;text-shadow:1px 1px 1px #271512,-1px -1px 1px #271512,1px -1px 1px #271512,-1px 1px 1px #271512}
+.stack:disabled{opacity:1;cursor:default}.stack.live:active{transform:translateY(2px)}
+.slot.busy:after{display:none}.slot[data-phase=wait]{animation:breathe 1s infinite alternate}
 #lives{text-align:center;margin:0;font:13px system-ui,sans-serif;color:#ffe3ad}
 </style></head><body style="background:#21120f;color:#ffedcd"><section id="boot-notice" role="alert" style="position:relative;z-index:100;display:block;margin:12px auto;padding:16px;max-width:440px;background:#54251c;color:#fff0ce;border:2px solid #eab25c;border-radius:12px;font:16px Georgia,serif"><strong id="boot-title">Warming the kiln...</strong><p id="boot-detail">The board should appear in a moment. If this message stays, reload the page.</p><button onclick="location.reload()" style="padding:10px 16px;background:#8b351f;color:#fff0ce;border:1px solid #eab25c;border-radius:10px">Reload game</button></section><noscript><p style="padding:20px;background:#54251c;color:#fff0ce">Kindling needs JavaScript to play. Enable JavaScript in Safari settings, then reload this page.</p></noscript><script>
 /** Install an independent, old-syntax error surface before parsing the game script. */
@@ -35,7 +36,7 @@ footer button{width:19%;flex:none}
  window.addEventListener('unhandledrejection',function(event){var reason=event.reason;fail(reason&&reason.message?reason.message:reason||'An asynchronous game error occurred.');});
  window.setTimeout(function(){if(!window.KindlingBoot.ready&&!failed)fail('Startup did not finish. Reload once to request a fresh copy.');},10000);
 })();
-</script><dialog id="loss"><h2>A little room to rekindle</h2><p>Five embers are waiting for a path. One life spent.</p><button id="retry">Try a fresh picture</button></dialog><dialog id="rest"><h2>Let your embers rest</h2><p id="life-wait"></p><p>A fresh life returns every five minutes.</p></dialog><main id="game"><header><button id="settings" aria-label="Settings">⚙</button><div id="banner">Level 1</div><button id="speed" aria-label="Triple speed" aria-pressed="false">▸▸ 3x</button></header><p id="lives" aria-live="polite"></p><p id="chapter"></p><canvas id="board" width="600" height="450" role="img" aria-label="Pixel picture and glowing ember swarms"></canvas><section id="slots" aria-label="Five swarm slots"></section><section id="stacks" aria-label="Five rows of mixed chunk chips"></section><p id="hint">Choose a chunk. Five commitments. Open a path.</p><footer aria-label="Boosters"><button aria-label="Bellows"><svg viewBox="0 0 64 64"><defs><linearGradient id="leather" x2="1" y2="1"><stop stop-color="#c07940"/><stop offset="1" stop-color="#643017"/></linearGradient></defs><path fill="url(#leather)" d="M9 41Q2 24 21 16Q32 12 44 31L24 53Q14 52 9 41Z"/><path fill="#aa7542" d="M23 53L46 33 56 31 57 26 44 27 29 17 22 20 37 32 15 48Z"/><path fill="none" stroke="#efb477" stroke-width="1" d="M11 34Q14 19 25 20M13 40L31 24M17 45L35 29"/><g fill="#e0ad5b" stroke="none"><circle cx="13" cy="31" r="1.5"/><circle cx="14" cy="39" r="1.5"/><circle cx="20" cy="45" r="1.5"/><circle cx="25" cy="21" r="1.5"/></g></svg><b>+</b></button><button aria-label="Iron tong"><svg viewBox="0 0 64 64"><defs><linearGradient id="iron"><stop stop-color="#201b1c"/><stop offset=".5" stop-color="#b7a18b"/><stop offset="1" stop-color="#352b2a"/></linearGradient></defs><path fill="none" stroke="url(#iron)" stroke-width="6" d="M14 57L36 28Q19 24 25 12Q28 6 34 8M25 58L42 30Q57 25 50 12L46 8"/><circle cx="36" cy="30" r="4" fill="#473b31"/><circle cx="36" cy="30" r="1.3" fill="#cab694"/></svg><b>+</b></button><button aria-label="Hammer"><svg viewBox="0 0 64 64"><defs><linearGradient id="steel"><stop stop-color="#b19b8b"/><stop offset=".45" stop-color="#6a554c"/><stop offset="1" stop-color="#342c29"/></linearGradient></defs><path fill="#9b592e" d="M12 55L33 26 41 32 22 60Z"/><path fill="none" stroke="#d19b5e" stroke-width="1.5" d="M17 54L36 29"/><path fill="url(#steel)" d="M20 10L28 4 56 23 47 37 36 29 32 24 24 23 17 17Z"/><path fill="none" stroke="#dec4a3" stroke-width="1" d="M22 11L48 29M30 7L53 23"/></svg><b>+</b></button><button aria-label="Glowing lantern"><svg viewBox="0 0 64 64"><defs><radialGradient id="lantern"><stop stop-color="#fff8a7"/><stop offset=".4" stop-color="#ffc027"/><stop offset="1" stop-color="#df5613"/></radialGradient><linearGradient id="brass"><stop stop-color="#4d3223"/><stop offset=".5" stop-color="#ad7441"/><stop offset="1" stop-color="#41291f"/></linearGradient></defs><path fill="none" stroke="#705139" stroke-width="3" d="M24 14Q17 1 32 2Q46 2 40 14"/><path fill="url(#lantern)" d="M18 21H46L49 51H15Z"/><path fill="url(#brass)" d="M13 17L20 12H44L51 17 47 23H17ZM14 51H50L53 58H11Z"/><path fill="none" stroke="#715033" stroke-width="3" d="M18 23L45 51M46 23L19 51M18 23L15 51M46 23L49 51"/><path fill="none" stroke="#ffd65a" stroke-width="1" d="M21 14H43M16 55H48"/></svg><b>+</b></button></footer><div id="status" role="status" aria-live="polite"></div></main><div id="toast" role="status"></div><dialog id="prefs"><h1>By the hearth</h1><p>Sound: coming soon</p><p>Designed and Made by Relic &amp; Ember Studios</p><button id="close">Back to the fire</button></dialog><dialog id="win"><div style="font-size:45px">✦</div><h1>A lovely feast!</h1><p>The embers are full.<br>Another little wonder is waiting.</p><button id="next">Next picture</button></dialog><script>
+</script><dialog id="loss"><h2>A little room to rekindle</h2><p>Five embers are waiting for a path. One life spent.</p><button id="retry">Try a fresh picture</button></dialog><dialog id="rest"><h2>Let your embers rest</h2><p id="life-wait"></p><p>A fresh life returns every five minutes.</p></dialog><main id="game"><header><button id="settings" aria-label="Settings">⚙</button><div id="banner">Level 1</div><button id="speed" aria-label="Triple speed" aria-pressed="false">▸▸ 3x</button></header><p id="lives" aria-live="polite"></p><p id="chapter"></p><canvas id="board" width="600" height="450" role="img" aria-label="Pixel picture and glowing ember swarms"></canvas><section id="slots" aria-label="Five swarm slots"></section><section id="stacks" aria-label="Four ready chips and four queued rows"></section><p id="hint">Choose a chunk. Five commitments. Open a path.</p><footer aria-label="Boosters"><button aria-label="Bellows"><svg viewBox="0 0 64 64"><defs><linearGradient id="leather" x2="1" y2="1"><stop stop-color="#c07940"/><stop offset="1" stop-color="#643017"/></linearGradient></defs><path fill="url(#leather)" d="M9 41Q2 24 21 16Q32 12 44 31L24 53Q14 52 9 41Z"/><path fill="#aa7542" d="M23 53L46 33 56 31 57 26 44 27 29 17 22 20 37 32 15 48Z"/><path fill="none" stroke="#efb477" stroke-width="1" d="M11 34Q14 19 25 20M13 40L31 24M17 45L35 29"/><g fill="#e0ad5b" stroke="none"><circle cx="13" cy="31" r="1.5"/><circle cx="14" cy="39" r="1.5"/><circle cx="20" cy="45" r="1.5"/><circle cx="25" cy="21" r="1.5"/></g></svg><b>+</b></button><button aria-label="Iron tong"><svg viewBox="0 0 64 64"><defs><linearGradient id="iron"><stop stop-color="#201b1c"/><stop offset=".5" stop-color="#b7a18b"/><stop offset="1" stop-color="#352b2a"/></linearGradient></defs><path fill="none" stroke="url(#iron)" stroke-width="6" d="M14 57L36 28Q19 24 25 12Q28 6 34 8M25 58L42 30Q57 25 50 12L46 8"/><circle cx="36" cy="30" r="4" fill="#473b31"/><circle cx="36" cy="30" r="1.3" fill="#cab694"/></svg><b>+</b></button><button aria-label="Hammer"><svg viewBox="0 0 64 64"><defs><linearGradient id="steel"><stop stop-color="#b19b8b"/><stop offset=".45" stop-color="#6a554c"/><stop offset="1" stop-color="#342c29"/></linearGradient></defs><path fill="#9b592e" d="M12 55L33 26 41 32 22 60Z"/><path fill="none" stroke="#d19b5e" stroke-width="1.5" d="M17 54L36 29"/><path fill="url(#steel)" d="M20 10L28 4 56 23 47 37 36 29 32 24 24 23 17 17Z"/><path fill="none" stroke="#dec4a3" stroke-width="1" d="M22 11L48 29M30 7L53 23"/></svg><b>+</b></button><button aria-label="Glowing lantern"><svg viewBox="0 0 64 64"><defs><radialGradient id="lantern"><stop stop-color="#fff8a7"/><stop offset=".4" stop-color="#ffc027"/><stop offset="1" stop-color="#df5613"/></radialGradient><linearGradient id="brass"><stop stop-color="#4d3223"/><stop offset=".5" stop-color="#ad7441"/><stop offset="1" stop-color="#41291f"/></linearGradient></defs><path fill="none" stroke="#705139" stroke-width="3" d="M24 14Q17 1 32 2Q46 2 40 14"/><path fill="url(#lantern)" d="M18 21H46L49 51H15Z"/><path fill="url(#brass)" d="M13 17L20 12H44L51 17 47 23H17ZM14 51H50L53 58H11Z"/><path fill="none" stroke="#715033" stroke-width="3" d="M18 23L45 51M46 23L19 51M18 23L15 51M46 23L49 51"/><path fill="none" stroke="#ffd65a" stroke-width="1" d="M21 14H43M16 55H48"/></svg><b>+</b></button></footer><div id="status" role="status" aria-live="polite"></div></main><div id="toast" role="status"></div><dialog id="prefs"><h1>By the hearth</h1><p>Sound: coming soon</p><p>Designed and Made by Relic &amp; Ember Studios</p><button id="close">Back to the fire</button></dialog><dialog id="win"><div style="font-size:45px">✦</div><h1>A lovely feast!</h1><p>The embers are full.<br>Another little wonder is waiting.</p><button id="next">Next picture</button></dialog><script>
 /** Kindling: a dependency-free Ember Feast. Keep simulation state separate from drawing. */
 'use strict';
 const COLORS=['#f6a52a','#a63740','#35bdaf','#8052bd','#ef819f','#ffe3a5'];
@@ -175,6 +176,20 @@ window.addEventListener('resize',fit);
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
 
 /** Rebuild a level from its immutable map. Only completed-level progress is persisted. */
+let bank=[];
+
+/** Rebuild the visible window only on commitment, never on an animation tick. */
+function renderBank(){
+ $('stacks').innerHTML=bank.slice(0,20).map((id,i)=>{
+  const c=chunks[id],live=i<4;
+  const ink=COLORS[c.color].replace('#','');
+  const light='#'+[0,2,4].map(n=>Math.round(parseInt(ink.slice(n,n+2),16)*.45+255*.55).toString(16).padStart(2,'0')).join('');
+  return '<button class="stack '+(live?'live':'queued')+'" data-chunk="'+id+'" data-row="'+Math.floor(i/4)+'" style="--ember:'+COLORS[c.color]+';--ink:'+light+'"'+(live?'':' disabled')+'><span class="count">'+c.pixels.length+'</span></button>';
+ }).join('');
+ document.querySelectorAll('.stack').forEach(b=>b.addEventListener('click',()=>dispatch(Number(b.dataset.chunk))));
+}
+
+/** Reset the picture and queue while keeping persisted lives and progress. */
 function load(){
  pixels=[];swarms=[];pops=[];won=false;lost=false;locked=refreshLives()===0; if(locked)openPanel($('rest'));
  const original=MAPS[level%MAPS.length];
@@ -194,25 +209,32 @@ function load(){
  $('chapter').textContent=map.title;$('banner').textContent='Level '+(level+1)+' · '+original.tier;
  canvas.setAttribute('aria-label',map.title+' pixel picture');
  $('slots').innerHTML=Array.from({length:5},(_,i)=>'<div class="slot" aria-label="Slot '+(i+1)+' empty"></div>').join('');
- // Interleave colors deterministically so the bank is a mixed five row mosaic.
- const bank=chunks.slice().sort((a,b)=>((a.id*53)%chunks.length)-((b.id*53)%chunks.length));
- $('stacks').style.gridTemplateColumns='repeat('+Math.ceil(bank.length/5)+',minmax(0,1fr))';
- $('stacks').innerHTML=bank.map(c=>'<button class="stack" data-chunk="'+c.id+'" style="--ember:'+COLORS[c.color]+'"><span class="count">'+c.pixels.length+'</span></button>').join('');
- document.querySelectorAll('.stack').forEach(b=>b.addEventListener('click',()=>dispatch(Number(b.dataset.chunk))));
+ // Build a peelable queue without changing chunk membership or real exposure.
+ const mixed=chunks.slice().sort((a,b)=>((a.id*53)%chunks.length)-((b.id*53)%chunks.length));
+ const peeled=new Set();bank=[];
+ while(mixed.length){
+  const index=mixed.findIndex(c=>c.pixels.some(p=>p.neighbors.some(n=>!n||peeled.has(n.chunk))));
+  // The outer boundary guarantees a next chunk in every nonempty picture.
+  if(index<0)throw new Error('The chunk queue has no path to the picture.');
+  const c=mixed.splice(index,1)[0];bank.push(c.id);peeled.add(c.id);
+ }
+ renderBank();
  fit();update();announce('Level '+(level+1)+'. '+map.title+'. Commit a chunk.');
 }
 /** UI mirrors the model. Busy slots include returning swarms until they enter the kiln. */
 function update(){
- document.querySelectorAll('.stack').forEach(b=>{const c=chunks[Number(b.dataset.chunk)];b.disabled=c.committed||!c.pixels.some(p=>!p.eaten);b.style.visibility=b.disabled?'hidden':'visible';b.setAttribute('aria-label',NAMES[c.color]+', chunk '+c.id+', '+c.pixels.length+' pixels');});
+ document.querySelectorAll('.stack').forEach(b=>{const c=chunks[Number(b.dataset.chunk)];const live=bank.indexOf(c.id)<4;b.disabled=!live||won||lost||locked;b.setAttribute('aria-label',(live?'Ready: ':'Queued: ')+NAMES[c.color]+', chunk '+c.id+', '+c.pixels.length+' pixels');});
  document.querySelectorAll('.slot').forEach((slot,i)=>{const s=swarms.find(s=>s.slot===i);slot.classList.toggle('busy',!!s);slot.style.setProperty('--ember',s?COLORS[s.color]:'#fff');slot.textContent=s?String(s.targets.filter(p=>!p.eaten).length):'';slot.dataset.phase=s?s.phase:'empty';slot.setAttribute('aria-label','Slot '+(i+1)+(s?' '+s.phase+' chunk '+s.chunk:' empty'));});
 }
 /** Each commitment owns exactly one chunk until the return through the kiln finishes. */
 function dispatch(id){
  if(won||lost||locked||refreshLives()===0)return;
- const chunk=chunks[id];if(!chunk||chunk.committed)return;
+ const chunk=chunks[id];if(!chunk||chunk.committed||!bank.slice(0,4).includes(id))return;
  if(swarms.length>=5){metrics.rejected++;toast('Five commitments. Let the embers find their path.');return;}
  const slot=[0,1,2,3,4].find(i=>!swarms.some(s=>s.slot===i));
  chunk.committed=true;
+ // Exactly one successful commitment removes one queue item. Rejections never advance it.
+ bank.splice(bank.indexOf(id),1);renderBank();
  swarms.push({chunk:id,color:chunk.color,slot,targets:chunk.pixels,age:0,phase:exposed(chunk)?'out':'wait',bite:0,returnAge:0,point:{x:300,y:410}});
  metrics.dispatches++;metrics.maxActive=Math.max(metrics.maxActive,swarms.length);settle();update();
 }
@@ -273,6 +295,6 @@ $('speed').onclick=()=>{speed=speed===1?3:1;$('speed').setAttribute('aria-presse
 $('next').onclick=()=>{level++;if(!writeSaved(STORAGE,level))toast('Playing without saved progress.');closePanel($('win'));load();};
  document.querySelectorAll('footer button').forEach(b=>b.onclick=()=>toast('coming soon'));
 /** Read-only instrumentation supports live checks without granting a solve or state mutation shortcut. */
-window.kindling={snapshot:()=>({level,lost,locked,lives:{...lifeState},tier:MAPS[level%3].tier,tierParameters:TIERS[MAPS[level%3].tier],storageAvailable,remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,committed:c.committed,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chunkIds:[...new Set(s.targets.map(p=>p.chunk))],remaining:s.targets.filter(p=>!p.eaten).length}))})};
+window.kindling={snapshot:()=>({level,lost,locked,queue:{front:bank.slice(0,4),visible:bank.slice(0,20),offstage:bank.slice(20),total:bank.length},lives:{...lifeState},tier:MAPS[level%3].tier,tierParameters:TIERS[MAPS[level%3].tier],storageAvailable,remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,committed:c.committed,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chunkIds:[...new Set(s.targets.map(p=>p.chunk))],remaining:s.targets.filter(p=>!p.eaten).length}))})};
 try{load();requestAnimationFrame(frame);}catch(error){window.KindlingBoot.fail(error.message);}
 </script></body></html>
