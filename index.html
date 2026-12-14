@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" style="background:#21120f;color:#ffedcd"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#632819"><title>Kindling | Ember Feast</title><style>
-/* Board shell: all artwork is procedural and all sizes follow the portrait board. */
+/** Board shell follows the portrait composition and retains procedural fallbacks. */
 *{box-sizing:border-box}html{background:#21120f;color:#ffedcd;font-family:Georgia,serif}body{margin:0;touch-action:manipulation}button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid #58e1d5;outline-offset:3px}#game{position:relative;max-width:480px;margin:auto;min-height:100vh;min-height:100svh;overflow:hidden;border-inline:5px solid #3a1b12;background:repeating-linear-gradient(2deg,transparent 0 5px,#3a160c44 6px,transparent 8px),repeating-linear-gradient(0deg,#70341c 0,#8c4726 48px,#4c2316 50px,#ad6334 53px,#6b301b 56px);box-shadow:0 0 70px #000}header{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 8px;gap:8px}button{color:#ffedcc;border:2px solid #edb05d;box-shadow:inset 0 2px 4px #fff6,0 3px 4px #210a0b99}#settings{border-radius:50%;width:52px;height:52px;font-size:33px;background:radial-gradient(circle at 40% 25%,#ffc04b,#b65a05 65%,#68300c)}#banner{flex:1;text-align:center;border:3px ridge #ffcc75;border-radius:40px;background:linear-gradient(#ab2c29,#680e17);font-size:25px;font-weight:bold;padding:8px;box-shadow:0 3px 6px #210a0b}#speed{border-radius:23px;background:linear-gradient(#85867e,#42433f);font-size:18px;height:44px;width:66px}#speed[aria-pressed=true]{border-color:#57dbc5}#chapter{text-align:center;margin:4px 0 0;font-size:15px;color:#ffdc9e;letter-spacing:1px}canvas{display:block;width:100%;aspect-ratio:5/4}#slots{display:flex;gap:8px;justify-content:center;padding:0 26px 14px}.slot{width:18%;aspect-ratio:1.08;border-radius:13px;border:3px ridge #e6bd98;background:linear-gradient(135deg,#fffaf0,#ffe5ce);box-shadow:0 3px 5px #2a0b08;text-align:center;display:grid;place-items:center;font-size:25px}.slot.busy{background:radial-gradient(circle,#fff5cd,var(--ember));text-shadow:0 0 8px var(--ember);color:#522714}.slot.busy:after{content:'✦';animation:breathe 1s infinite alternate}#stacks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 14px;padding:8px 28px 20px}.stack{position:relative;min-height:79px;border:2px ridge var(--ember);border-radius:14px 14px 8px 8px;background:linear-gradient(135deg,var(--ember),#311819);color:white;text-shadow:0 2px 2px #522314;font-family:system-ui,sans-serif;font-weight:800;font-size:24px;box-shadow:0 5px 7px #30130e}.faces{display:block;font-size:24px;line-height:29px;letter-spacing:-5px;padding-right:5px;color:#fff1bb;text-shadow:0 0 8px var(--ember)}.stack small{font-size:10px;display:block;font-weight:500;letter-spacing:1px}.stack[data-busy=true]{filter:saturate(.65)}.stack:disabled{opacity:.35;cursor:default}#hint{text-align:center;margin:0 12px 14px;color:#ffdfac;font:13px system-ui,sans-serif;min-height:17px}footer{display:flex;justify-content:space-evenly;gap:12px;padding:17px 16px max(17px,env(safe-area-inset-bottom));background:linear-gradient(#a62929,#6c101b);border-top:4px ridge #efad55}footer button{position:relative;border:4px ridge #ffbc55;border-radius:50%;width:20%;aspect-ratio:1;background:radial-gradient(circle at 35% 25%,#fffdf7,#ffe4c3);color:#62311c;padding:10px}footer svg{width:100%;height:100%;stroke:#6e3a21;fill:#a65f32;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}footer b{position:absolute;bottom:-2px;right:-4px;border:2px ridge #f4c65a;border-radius:50%;background:#5b9128;color:white;font:700 19px system-ui;width:25px;height:25px}dialog{color:#ffeac5;background:radial-gradient(ellipse at top,#a35427,#461919);border:3px ridge #f6bd65;border-radius:24px;max-width:330px;width:87%;text-align:center;padding:28px 22px;box-shadow:0 0 60px #ef8d3444}dialog::backdrop{background:#160a0bc9}dialog h1{font-size:32px;color:#ffd88b;margin:8px 0}dialog p{line-height:1.5}dialog button{padding:11px 24px;border-radius:25px;background:linear-gradient(#c85927,#8a241c);font-weight:bold}#toast{position:fixed;left:50%;bottom:125px;transform:translateX(-50%);background:#562b1e;color:#ffe3ad;padding:13px 22px;border:1px solid #d9a052;border-radius:30px;font:14px system-ui;box-shadow:0 4px 20px #160900;pointer-events:none;z-index:5;opacity:0}#toast.show{opacity:1}#status{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.wiggle{animation:wiggle .3s}@keyframes wiggle{25%,75%{transform:translateX(-5px)}50%{transform:translateX(5px)}}@keyframes breathe{to{transform:scale(1.3)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 
 /* Canon pass: polished brass, layered timber grain, cream insets and ember pyramids. */
@@ -63,6 +63,24 @@ dialog button,#boot-notice button{border-radius:16px;color:#fff0ce}
 .stack.live .count{color:#ffe3a5;text-shadow:0 1px 2px #1d0d09,1px 0 1px #28100c,-1px 0 1px #28100c,0 0 4px #b3642626;font-weight:900}
 .stack.queued{filter:saturate(.6) brightness(.7)}
 .stack:focus-visible{outline:2px solid #b66c2a;outline-offset:2px}
+
+/** Painted stage uses the approved portrait without stretching its brushwork. */
+#game{width:480px;height:720px;border:0;background:#32150d url('photo-9485735a.jpg') center/contain no-repeat;box-shadow:0 0 60px #000}
+#game header{position:absolute;left:2%;top:0;width:96%;height:43px;padding:3px 8px;gap:8px}
+#settings{width:35px;height:35px;font-size:23px}#speed{width:55px;height:32px;font-size:14px}#banner{font-size:16px;padding:5px}
+#lives{position:absolute;top:44px;width:100%;font-size:10px}#chapter{position:absolute;top:57px;width:100%;font-size:10px;margin:0}
+#board{position:absolute;left:8%;top:10.8%;width:84%;height:39%;aspect-ratio:auto}
+#slots{position:absolute;left:23%;top:52.6%;width:54%;height:5.4%;padding:0;gap:7px}
+.slot{width:20%;height:100%;border:0;background:transparent;box-shadow:none;border-radius:8px;font-size:16px}
+.slot.busy{background:radial-gradient(circle,#fff3b9aa,var(--ember));box-shadow:0 0 8px var(--ember)}
+#stacks{position:absolute;left:10%;top:59%;width:133.333%;padding:8px 0 14px;transform:scale(.6);transform-origin:top left;column-gap:22px}
+#hint{position:absolute;top:81%;width:100%;margin:0;font-size:9px}
+#game footer{position:absolute;top:85%;left:7%;width:86%;height:13%;background:transparent;border:0;box-shadow:none;padding:8px 10px;gap:20px}
+footer button{width:18%;height:65px;padding:8px}
+/** Cached masked tile images replace CSS grain, while text remains selectable code. */
+.stack,.stack.live{border:0;background:var(--painted-tile,var(--ember)) center/100% 100% no-repeat;box-shadow:none;border-radius:13px;padding:0}
+.stack:before,.stack:after{display:none}.stack .count,.stack.live .count{background:none;border:0;box-shadow:none;color:#fff4cf;font:900 25px/45px system-ui,sans-serif;text-shadow:0 2px 3px #341307,1px 0 #341307,-1px 0 #341307}
+.stack.live{filter:saturate(1.08) brightness(1.08)}.stack.queued{filter:saturate(.6) brightness(.65)}
 </style></head><body style="background:#21120f;color:#ffedcd"><section id="boot-notice" role="alert" style="position:relative;z-index:100;display:block;margin:12px auto;padding:16px;max-width:440px;background:#54251c;color:#fff0ce;border:2px solid #eab25c;border-radius:12px;font:16px Georgia,serif"><strong id="boot-title">Warming the kiln...</strong><p id="boot-detail">The board should appear in a moment. If this message stays, reload the page.</p><button onclick="location.reload()" style="padding:10px 16px;background:#8b351f;color:#fff0ce;border:1px solid #eab25c;border-radius:10px">Reload game</button></section><noscript><p style="padding:20px;background:#54251c;color:#fff0ce">Kindling needs JavaScript to play. Enable JavaScript in Safari settings, then reload this page.</p></noscript><script>
 /** Install an independent, old-syntax error surface before parsing the game script. */
 (function(){
@@ -284,6 +302,30 @@ function fit(){
 window.addEventListener('resize',fit);
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
 
+
+/** Decode committed artwork once, then cache masked tiles and keyed ember poses. */
+const painted={ready:false,tiles:[],poses:[],draws:{carry:0,empty:0},sources:[],keys:[]};
+async function loadPainted(){
+ const images=await Promise.all(['photo-9485735a.jpg','photo-50064e6c.png','photo-4c193ca9.png'].map(async name=>{
+  const image=new Image();image.src=name;await image.decode();painted.sources.push({name,width:image.naturalWidth,height:image.naturalHeight});return image;
+ }));
+ // The tile sheet has colored glows rather than a flat key, so use clean rounded masks.
+ const cuts=[[40,148,460,344],[533,148,470,344],[1030,148,468,344],[40,530,460,344],[533,530,470,344],[1030,530,468,344]];
+ painted.tiles=cuts.map(([x,y,w,h])=>{
+  const c=document.createElement('canvas');c.width=180;c.height=130;const g=c.getContext('2d');
+  g.beginPath();g.moveTo(30,0);g.arcTo(180,0,180,130,30);g.arcTo(180,130,0,130,30);g.arcTo(0,130,0,0,30);g.arcTo(0,0,180,0,30);g.closePath();g.clip();g.drawImage(images[1],x,y,w,h,0,0,180,130);return c.toDataURL();
+ });
+ // Read actual corner pixels, preserving existing alpha when the sheet is transparent.
+ const sheet=images[2],keyed=document.createElement('canvas');keyed.width=sheet.width;keyed.height=sheet.height;
+ const g=keyed.getContext('2d');g.drawImage(sheet,0,0);const frame=g.getImageData(0,0,keyed.width,keyed.height),d=frame.data;
+ const corners=[0,(keyed.width-1)*4,(keyed.height-1)*keyed.width*4,(keyed.width*keyed.height-1)*4];
+ const keys=corners.map(i=>Array.from(d.slice(i,i+4)));painted.keys=keys;
+ for(let i=0;i<d.length;i+=4){if(keys.some(k=>k[3]>0&&Math.hypot(d[i]-k[0],d[i+1]-k[1],d[i+2]-k[2])<40))d[i+3]=0;}
+ g.putImageData(frame,0,0);
+ painted.poses=[[180,75,570,680],[910,100,630,650]].map(([x,y,w,h])=>{const c=document.createElement('canvas');c.width=126;c.height=140;c.getContext('2d').drawImage(keyed,x,y,w,h,0,0,126,140);return c;});
+ painted.ready=true;renderBank();update();
+}
+
 /** Four independent columns own their stock. Empty columns never borrow sideways. */
 let columns=[[],[],[],[]];
 
@@ -295,7 +337,7 @@ function renderBank(changedColumn){
   const ink=COLORS[c.color].replace('#','');
   const rim='#'+[0,2,4].map(n=>Math.round(parseInt(ink.slice(n,n+2),16)*.38).toString(16).padStart(2,'0')).join('');
   const light='#'+[0,2,4].map(n=>Math.round(parseInt(ink.slice(n,n+2),16)*.45+255*.55).toString(16).padStart(2,'0')).join('');
-  return '<button class="stack '+(live?'live':'queued')+'" data-chunk="'+id+'" data-column="'+col+'" data-row="'+row+'" style="grid-column:'+(col+1)+';grid-row:'+(row+1)+';--ember:'+COLORS[c.color]+';--rim:'+rim+';--ink:'+light+'"'+(live?'':' disabled')+'><span class="count">'+c.pixels.length+'</span></button>';
+  return '<button class="stack '+(live?'live':'queued')+'" data-chunk="'+id+'" data-column="'+col+'" data-row="'+row+'" style="grid-column:'+(col+1)+';grid-row:'+(row+1)+';--painted-tile:'+(painted.tiles[c.color]?'url('+painted.tiles[c.color]+')':'none')+';--ember:'+COLORS[c.color]+';--rim:'+rim+';--ink:'+light+'"'+(live?'':' disabled')+'><span class="count">'+c.pixels.length+'</span></button>';
  }).join('')).join('');
  document.querySelectorAll('.stack').forEach(b=>{
   b.addEventListener('click',()=>dispatch(Number(b.dataset.chunk)));
@@ -414,18 +456,17 @@ function eraseTile(p){const t=p.tile;tileContext.clearRect(t.x,t.y,t.w,t.h);mosa
 function draw(){
  ctx.clearRect(0,0,600,480);
  ctx.drawImage(mosaic,0,0);
- const fire=ctx.createRadialGradient(300,410,4,300,410,105);fire.addColorStop(0,'#fabe32');fire.addColorStop(.35,'#9b310e');fire.addColorStop(1,'#130c10');
- ctx.fillStyle=fire;ctx.strokeStyle='#bc6c31';ctx.lineWidth=12;ctx.beginPath();ctx.ellipse(300,410,123,28,0,0,Math.PI*2);ctx.fill();ctx.stroke();
- // Individual rim bricks make the kiln a hole in the timber, not a flat button.
- for(let i=0;i<18;i++){const a=i*Math.PI*2/18,b=(i+.84)*Math.PI*2/18;ctx.strokeStyle=i<9?'#8f3e1c':'#df8537';ctx.lineWidth=12;ctx.beginPath();ctx.ellipse(300,410,126,31,0,a,b);ctx.stroke();ctx.strokeStyle='#f3a24b77';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(300,408,132,34,0,a,b);ctx.stroke();}
- for(let i=0;i<12;i++){const a=elapsed/700+i*2;ember(230+(i*37)%141,414-Math.abs(Math.sin(a))*20,0,2);}
+ // The painted fireplace supplies the kiln backdrop. Paths still meet at the same point.
  swarms.forEach(s=>{
   if(s.phase==='wait')return;
   const target=s.targets.find(pixelExposed)||s.point;
   const out=Math.min(1,s.age/550),back=Math.min(1,s.returnAge/700);
   const x=s.phase==='return'?s.point.x+(300-s.point.x)*back:300+(target.x-300)*out;
   const y=s.phase==='return'?s.point.y+(410-s.point.y)*back:410+(target.y-410)*out;
-  for(let j=0;j<9;j++){const a=elapsed/160+j*2.4;ember(x+Math.sin(a)*16,y+Math.cos(a*1.3)*13+j*2,s.color,4+j%3);}
+  if(painted.ready){const carrying=s.phase!=='return',pose=painted.poses[carrying?1:0];
+   const bob=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.sin(elapsed/180+s.slot)*3;
+   ctx.drawImage(pose,x-18,y-28+bob,36,40);painted.draws[carrying?'carry':'empty']++;
+  }else ember(x,y,s.color,7);
  });
  pops.forEach(p=>{const t=p.age/450;ctx.strokeStyle=COLORS[p.color];ctx.globalAlpha=1-t;ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,5+t*24,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;});
 }
@@ -438,6 +479,6 @@ $('speed').onclick=()=>{speed=speed===1?3:1;$('speed').setAttribute('aria-presse
 $('next').onclick=()=>{level++;if(!writeSaved(STORAGE,level))toast('Playing without saved progress.');closePanel($('win'));load();};
  document.querySelectorAll('footer button').forEach(b=>b.onclick=()=>toast('coming soon'));
 /** Read-only instrumentation supports live checks without granting a solve or state mutation shortcut. */
-window.kindling={snapshot:()=>({level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:stock.slice(0,5),offstage:stock.slice(5),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:MAPS[level%3].tier,tierParameters:TIERS[MAPS[level%3].tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,committed:c.committed,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chunkIds:[...new Set(s.targets.map(p=>p.chunk))],remaining:s.targets.filter(p=>!p.eaten).length}))})};
-try{load();requestAnimationFrame(frame);}catch(error){window.KindlingBoot.fail(error.message);}
+window.kindling={snapshot:()=>({art:{ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:stock.slice(0,5),offstage:stock.slice(5),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:MAPS[level%3].tier,tierParameters:TIERS[MAPS[level%3].tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,committed:c.committed,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chunkIds:[...new Set(s.targets.map(p=>p.chunk))],remaining:s.targets.filter(p=>!p.eaten).length}))})};
+try{load();loadPainted().catch(error=>window.KindlingBoot.fail(error.message));requestAnimationFrame(frame);}catch(error){window.KindlingBoot.fail(error.message);}
 </script></body></html>
