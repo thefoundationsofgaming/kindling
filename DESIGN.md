@@ -120,3 +120,7 @@ No chip has a white outline or near white edging on its top, left, right or bott
 - Owner clarification supersedes all earlier chip-to-chunk binding language: a chip may consume any exposed picture pixel of its pigment. Color and actual open-edge exposure are the only targeting gates. No chip or swarm reserves, owns or is appointed to a particular picture piece.
 - Queue chips are independent pigment and number-budget tokens. Picture chunks retain cardinal connectivity, one pigment and exclusive pixel ownership for art validation only. A chip may cross picture chunk boundaries, and multiple chips of one pigment may consume different exposed parts of the same picture chunk.
 - Check live pigment exposure at dispatch, while waiting, on arrival and before every bite. Decrement only the chosen chip budget after a legal matching-pigment bite. Keep five slots including kiln returns, independent column advancement, loss, lives, warm wood reveal and face-derived visual twin colors. Assert per-pigment chip supply equals picture pixel supply at startup.
+
+
+### Pigment-wide queue planning, December 14, 2026
+Queue ordering now simulates exposed color budgets so a complete legal sequence exists under the pigment-wide rule. This generation-only simulation reserves no pixels or pieces. Every runtime chip still eats any exposed pixel of its color, checked at commitment, arrival, and every bite.
