@@ -337,7 +337,7 @@ function renderBank(changedColumn){
   const ink=COLORS[c.color].replace('#','');
   const rim='#'+[0,2,4].map(n=>Math.round(parseInt(ink.slice(n,n+2),16)*.38).toString(16).padStart(2,'0')).join('');
   const light='#'+[0,2,4].map(n=>Math.round(parseInt(ink.slice(n,n+2),16)*.45+255*.55).toString(16).padStart(2,'0')).join('');
-  return '<button class="stack '+(live?'live':'queued')+'" data-chunk="'+id+'" data-column="'+col+'" data-row="'+row+'" style="grid-column:'+(col+1)+';grid-row:'+(row+1)+';--painted-tile:'+(painted.tiles[c.color]?'url('+painted.tiles[c.color]+')':'none')+';--ember:'+COLORS[c.color]+';--rim:'+rim+';--ink:'+light+'"'+(live?'':' disabled')+'><span class="count">'+c.pixels.length+'</span></button>';
+  return '<button class="stack '+(live?'live':'queued')+'" data-chunk="'+id+'" data-column="'+col+'" data-row="'+row+'" style="grid-column:'+(col+1)+';grid-row:'+(row+1)+';--painted-tile:'+(painted.tiles[c.pixels[0].base]?'url('+painted.tiles[c.pixels[0].base]+')':'none')+';--ember:'+COLORS[c.color]+';--rim:'+rim+';--ink:'+light+'"'+(live?'':' disabled')+'><span class="count">'+c.pixels.length+'</span></button>';
  }).join('')).join('');
  document.querySelectorAll('.stack').forEach(b=>{
   b.addEventListener('click',()=>dispatch(Number(b.dataset.chunk)));
