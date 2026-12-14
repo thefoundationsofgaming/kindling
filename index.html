@@ -272,8 +272,11 @@ function buildChunks(){
   const seed=unseen.values().next().value,region=[seed];unseen.delete(seed);
   for(let i=0;i<region.length;i++)for(const n of region[i].neighbors)if(n&&unseen.has(n)&&n.material===seed.material){unseen.delete(n);region.push(n);}
   const plentiful=region.length>=40&&Math.ceil(region.length/tier.plentiful[1])<=Math.floor(region.length/tier.plentiful[0]);
-  const band=plentiful?tier.plentiful:tier.accent;
-  for(const part of partitionRegion(region,band)){
+  let band=plentiful?tier.plentiful:tier.accent;
+  let parts=partitionRegion(region,band);
+  // Thin painted roof and aurora shapes use the existing accent band, never an undersized plentiful cut.
+  if(seed.painted&&parts.some(part=>part.length<band[0]&&region.length>=band[0])){band=tier.accent;parts=partitionRegion(region,band);}
+  for(const part of parts){
    const anchor=part[Math.floor(part.length/2)],fill=anchor.painted?CASTLE_PALETTE[anchor.base]:pigment(anchor.base,anchor.gx,anchor.gy,anchor.dense);
    let color=COLORS.indexOf(fill);
    if(color<0){color=COLORS.length;COLORS.push(fill);NAMES.push(BASE_NAMES[anchor.base]+' glaze '+(color+1));}
@@ -323,12 +326,8 @@ const CASTLE_PALETTE=['#f6a52a','#a63740','#278779','#181b47','#ef819f','#ffe3a5
 let castleArt={ready:false,source:'photo-5acc99d6.jpg',width:48,height:32};
 async function loadCastleArt(){
  const image=new Image();image.src=castleArt.source;await image.decode();
- const c=document.createElement('canvas');c.width=48;c.height=32;const g=c.getContext('2d');g.drawImage(image,0,0,48,32);
- const data=g.getImageData(0,0,48,32).data,palette=CASTLE_PALETTE.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)));
- const rows=Array.from({length:32},(_,y)=>Array.from({length:48},(_,x)=>{
-  const i=(y*48+x)*4;let best=0,distance=Infinity;
-  palette.forEach((rgb,n)=>{const d=rgb.reduce((sum,v,j)=>sum+(data[i+j]-v)**2,0);if(d<distance){distance=d;best=n;}});return String(best);
- }).join(''));
+ // Frozen quantization keeps identical ownership and native-island counts across Safari and desktop.
+ const rows=["333333333333333333333332232333333333333333333333","333333333333331331333222223333333333314413333333","333333333133314314332222333333333333155554333233","333333331433444142222223333333333333505005133333","333333144431413322222333331111333331055555433333","311331413322223222222333333313333331055555433133","314414133222222222333333313333333333440555133441","333144233222333333333333311333331133155551314413","333222222233333333333333311133111141331133144333","333322222223323233333333144133133333333314413333","333333322222223333333131114233333333331441333333","333242333332222333333111100133133331141333243333","344244233322233333333111100111133113333332544223","422244442333223331133000145111133133333244442442","232234221424244231113000110010033132244424122322","333333112442222411433400111110031114442211332222","232222322224223230011111140144511022221122222233","331332222222223334510014000414400013222222333333","333333332222333311011111000011111431322233333333","324433333333333413333314000011333331333333333413","333333333223332333331441101141443333332222222333","333122122242233331411311111311131111222222221133","331333333233333132313331111133111111314412333333","224423333222233333333333000133233233245423131442","333313312222222233133131000011013033215422131333","333333333332222231031011000011013033324122333333","333144331333332231133111000031033133324131331333","333333133223333333133133100133133333321211333144","244333244144223333333333100133133322224433331423","244442421414112223333333110133332441441333542123","333114443333322223333333111333321333144444444122","333333331133322222333333311333333332333111333333"];
  MAPS[0]={title:'A moonlit castle beneath painted aurora',rows,dense:true,painted:true,tier:'beginner'};
  castleArt={...castleArt,ready:true,sourceWidth:image.naturalWidth,sourceHeight:image.naturalHeight,palette:CASTLE_PALETTE.slice()};
 }
