@@ -553,6 +553,15 @@ function ember(x,y,color,r=5){
  ctx.fillStyle='#442020';ctx.fillRect(x-2,y-1,1,2);ctx.fillRect(x+2,y-1,1,2);ctx.fillStyle='#fff2b5';ctx.fillRect(x,y-r-4,2,3);
 }
 /** Cache glossy mosaic tiles once per load, then erase only consumed cells. */
+/** A quiet warm wood reveal is cached once and shared by every picture. */
+const woodReveal=document.createElement('canvas');woodReveal.width=552;woodReveal.height=350;
+const woodStats={tone:'#d2ae7c',paints:1,draws:0,bounds:[24,8,552,350]};
+{
+ const g=woodReveal.getContext('2d');g.fillStyle=woodStats.tone;g.fillRect(0,0,552,350);
+ // Low contrast horizontal grain leaves open edges and remaining pigment tiles easy to read.
+ g.lineWidth=1;
+ for(let y=12;y<350;y+=17){g.strokeStyle='#95623122';g.beginPath();g.moveTo(0,y);g.bezierCurveTo(140,y-3,380,y+3,552,y);g.stroke();}
+}
 const mosaic=document.createElement('canvas');mosaic.width=600;mosaic.height=450;
 const tileContext=mosaic.getContext('2d');
 let mosaicStats={painted:0,erased:0,bevelEdges:0};
@@ -576,6 +585,7 @@ function eraseTile(p){const t=p.tile;tileContext.clearRect(t.x,t.y,t.w,t.h);mosa
 /** Render is pure with respect to game state. Cleared pixels reveal the wooden board. */
 function draw(){
  ctx.clearRect(0,0,600,480);
+ ctx.drawImage(woodReveal,24,8);woodStats.draws++;
  ctx.drawImage(mosaic,0,0);
  // The painted fireplace supplies the kiln backdrop. Paths still meet at the same point.
  swarms.forEach(s=>{
@@ -600,7 +610,7 @@ $('speed').onclick=()=>{speed=speed===1?3:1;$('speed').setAttribute('aria-presse
 $('next').onclick=()=>{level++;if(!writeSaved(STORAGE,level))toast('Playing without saved progress.');closePanel($('win'));load();};
  document.querySelectorAll('footer button').forEach(b=>b.onclick=()=>toast('coming soon'));
 /** Read-only instrumentation supports live checks without granting a solve or state mutation shortcut. */
-window.kindling={snapshot:()=>({castleArt:{...castleArt},art:{inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:stock.slice(0,5),offstage:stock.slice(5),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:MAPS[level%3].tier,tierParameters:TIERS[MAPS[level%3].tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,committed:c.committed,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chunkIds:[...new Set(s.targets.map(p=>p.chunk))],remaining:s.targets.filter(p=>!p.eaten).length}))})};
+window.kindling={snapshot:()=>({woodReveal:{...woodStats},castleArt:{...castleArt},art:{inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:stock.slice(0,5),offstage:stock.slice(5),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:MAPS[level%3].tier,tierParameters:TIERS[MAPS[level%3].tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,committed:c.committed,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chunkIds:[...new Set(s.targets.map(p=>p.chunk))],remaining:s.targets.filter(p=>!p.eaten).length}))})};
 /** Start only after both owned art sources decode, then reuse all existing game rules. */
 Promise.all([loadPainted(),loadCastleArt()]).then(()=>{load();requestAnimationFrame(frame);}).catch(error=>window.KindlingBoot.fail(error.message));
 </script></body></html>
