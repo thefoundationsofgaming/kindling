@@ -272,7 +272,7 @@ function buildChunks(){
  const grid=new Map(pixels.map(p=>[p.gx+','+p.gy,p]));
  pixels.forEach(p=>{p.neighbors=[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>grid.get((p.gx+x)+','+(p.gy+y)));});
  chunks=[];COLORS.length=0;NAMES.length=0;
- const tier=TIERS[MAPS[level%MAPS.length].tier];
+ const tier=TIERS[pictureForLevel(level).tier];
  const depth=p=>Math.min(p.gx,47-p.gx,p.gy,31-p.gy);
  // Higher tier depth still biases region seeds inward without breaking connected ownership.
  const unseen=new Set(pixels.slice().sort((a,b)=>tier.depth*(depth(b)-depth(a))||a.gy-b.gy||a.gx-b.gx));
@@ -284,7 +284,7 @@ function buildChunks(){
   let parts=partitionRegion(region,band);
   // The owner permits one-pixel minima for painted detail; all original assertions still run.
   for(const part of parts){
-   const anchor=part[Math.floor(part.length/2)],fill=anchor.painted?painted.inks[anchor.base]:pigment(anchor.base,anchor.gx,anchor.gy,anchor.dense);
+   const anchor=part[Math.floor(part.length/2)],fill=anchor.forged?FORGE_INKS[anchor.base]:anchor.painted?painted.inks[anchor.base]:pigment(anchor.base,anchor.gx,anchor.gy,anchor.dense);
    let color=COLORS.indexOf(fill);
    if(color<0){color=COLORS.length;COLORS.push(fill);NAMES.push(BASE_NAMES[anchor.base]+' glaze '+(color+1));}
    const id=chunks.length;
@@ -637,6 +637,7 @@ function planPigmentQueue(seed){
  * @returns {object} A coarser drawing in the same full painted window.
  */
 function coarsePicture(original){
+ if(original.forged)return original; // Forge already emits the exact gameplay grid.
  const width=original.painted?75:38,height=original.painted?50:25;
  const sourceWidth=original.rows[0].length,sourceHeight=original.rows.length;
  // Sample each original cell center instead of blending pigment identities.
@@ -647,16 +648,301 @@ function coarsePicture(original){
  return {...original,rows};
 }
 
+/** Picture forge: authored 16 by 14 masters, center-sampled at two sizes.
+ * Local indices 1,2,3 are outline, body and detail; dots reveal supporting ink.
+ * Edit these rows by hand. No random dots, external assets or image decoding.
+ */
+const FORGE_SUBJECTS=[
+ {
+  "name": "Bird",
+  "rows": [
+   "................",
+   "......1111......",
+   ".....122221.....",
+   "....12233211....",
+   "...1222333221...",
+   "..112222222211..",
+   "...122222222221.",
+   "....12223333321.",
+   ".....122333321..",
+   "......1222221...",
+   ".......11111....",
+   ".......1..1.....",
+   "......11..11....",
+   "................"
+  ]
+ },
+ {
+  "name": "Fish",
+  "rows": [
+   "................",
+   "......11111.....",
+   "....112222211...",
+   "...12223332221..",
+   "..1222333332221.",
+   "111222333332221.",
+   "122122233322221.",
+   "122122222222221.",
+   "111222233322221.",
+   "..122233333221..",
+   "...1222333221...",
+   "....11222211....",
+   "......1111......",
+   "................"
+  ]
+ },
+ {
+  "name": "Butterfly",
+  "rows": [
+   "................",
+   ".1111......1111.",
+   "122221....122221",
+   "1233321..1233321",
+   "1233322112233321",
+   "1222222112222221",
+   ".12222211222221.",
+   "..111221122111..",
+   ".12222211222221.",
+   "1233322112233321",
+   "1233321..1233321",
+   ".12221....12221.",
+   "..111......111..",
+   "................"
+  ]
+ },
+ {
+  "name": "Flower",
+  "rows": [
+   "......1111......",
+   ".....122221.....",
+   "..111223322111..",
+   ".12222333322221.",
+   ".12333333333321.",
+   "..122233332221..",
+   "...112333211....",
+   ".....122221.....",
+   "......1111......",
+   ".......11.......",
+   "..111..11..111..",
+   ".12221.11.12221.",
+   "..122211112221..",
+   "...1111111111..."
+  ]
+ },
+ {
+  "name": "Tree",
+  "rows": [
+   "......1111......",
+   ".....122221.....",
+   "....12233221....",
+   "...1223333221...",
+   "..122223322221..",
+   ".12222222222221.",
+   "1222332222332221",
+   "1223333223333221",
+   ".12233222233221.",
+   "..111111111111..",
+   "......1331......",
+   "......1331......",
+   ".....133331.....",
+   "....11111111...."
+  ]
+ },
+ {
+  "name": "Mushroom",
+  "rows": [
+   ".....111111.....",
+   "...1122222211...",
+   "..122233332221..",
+   ".12223333332221.",
+   "1222223333222221",
+   "1223322222233221",
+   "1233332222333321",
+   "1223322222233221",
+   ".1111111111111..",
+   ".....133331.....",
+   ".....133331.....",
+   "....13333331....",
+   "....13333331....",
+   ".....111111....."
+  ]
+ },
+ {
+  "name": "Lantern",
+  "rows": [
+   ".....111111.....",
+   "....12222221....",
+   "....12111121....",
+   "....121..121....",
+   "...1111111111...",
+   "..122222222221..",
+   "..123333333321..",
+   "..123333333321..",
+   "..123333333321..",
+   "..123333333321..",
+   "..122222222221..",
+   "...1111111111...",
+   "....12222221....",
+   ".....111111....."
+  ]
+ },
+ {
+  "name": "Key",
+  "rows": [
+   "....111111......",
+   "...12222221.....",
+   "..1223333221....",
+   "..1233113321....",
+   "..1233113321....",
+   "..1223333221....",
+   "...12222221.....",
+   "....111211......",
+   "......1221......",
+   "......1221111...",
+   "......12222221..",
+   "......12211221..",
+   "......12211221..",
+   ".......111111..."
+  ]
+ },
+ {
+  "name": "Boat",
+  "rows": [
+   "........11......",
+   ".......1221.....",
+   "......123321....",
+   ".....1233321....",
+   "....12333321....",
+   "...123333321....",
+   "..1233333321....",
+   ".11111111111....",
+   "........11......",
+   "1111111111111111",
+   "1222222222222221",
+   ".12223333332221.",
+   "..122222222221..",
+   "...1111111111..."
+  ]
+ },
+ {
+  "name": "House",
+  "rows": [
+   ".......11.......",
+   "......1221......",
+   ".....122221.....",
+   "....12233221....",
+   "...1223333221...",
+   "..122222222221..",
+   ".11111111111111.",
+   "..122222222221..",
+   "..123332233321..",
+   "..123332233321..",
+   "..122221122221..",
+   "..122231132221..",
+   "..122231132221..",
+   "..111111111111.."
+  ]
+ },
+ {
+  "name": "Moon",
+  "rows": [
+   "......111111....",
+   "....112222221...",
+   "...12223332221..",
+   "..12223332211...",
+   ".1222333211.....",
+   ".122233321......",
+   "1222333321......",
+   "1222333321......",
+   ".122233321......",
+   ".12223333211....",
+   "..122233332211..",
+   "...12222222221..",
+   "....112222211...",
+   "......11111....."
+  ]
+ },
+ {
+  "name": "Gem",
+  "rows": [
+   "....11111111....",
+   "...1222222221...",
+   "..123333333321..",
+   ".12333333333321.",
+   "1223333333333221",
+   "1222333333332221",
+   ".12223333332221.",
+   "..122233332221..",
+   "...1222332221...",
+   "....12222221....",
+   ".....122221.....",
+   "......1221......",
+   ".......11.......",
+   "................"
+  ]
+ }
+];
+const FORGE_INKS=['#fcbe08','#f1281e','#17dabb','#d83ef7','#f87c97','#fbe0aa','#027def'];
+const forgeCache=new Map();
+const forgeStats={generations:0,hits:0,lastMs:0,maxMs:0};
+/** Decode an integer into a permutation, without device-dependent random state. */
+function forgePalette(rank){
+ const pool=[0,1,2,3,4,5,6],out=[];
+ for(let n=7;n>0;n--){let f=1;for(let j=2;j<n;j++)f*=j;const i=Math.floor(rank/f);out.push(pool.splice(i,1)[0]);rank%=f;}
+ return out;
+}
+/** Stable mixed-radix composition has 3,265,920 identities per size class.
+ * Multiplication by 7919 permutes that space. Every radix affects actual cells.
+ * The bounded cache retains recent levels only, never regenerates during draw.
+ */
+function forgePicture(number){
+ if(forgeCache.has(number)){forgeStats.hits++;return forgeCache.get(number);}
+ const start=performance.now(),grand=(number-1)%3===0,w=grand?75:38,h=grand?50:25;
+ let rank=((number-4)*7919)%3265920;
+ const take=n=>{const v=rank%n;rank=Math.floor(rank/n);return v;};
+ const subject=take(12),position=take(9),mirror=!!take(2),paletteRank=take(5040),background=take(3);
+ const palette=forgePalette(paletteRank),art=FORGE_SUBJECTS[subject];
+ const sw=grand?48:24,sh=grand?40:20;
+ const x=[2,Math.floor((w-sw)/2),w-sw-2][position%3];
+ const y=[1,Math.floor((h-sh)/2),h-sh-1][Math.floor(position/3)];
+ // Broad, authored stepped horizons support the silhouette without texture noise.
+ const profiles=[[0,0,1,1,0,-1,-1,0],[1,0,-1,-1,0,1,1,0],[-1,-1,0,1,1,0,0,-1]];
+ const grid=Array.from({length:h},(_,gy)=>Array.from({length:w},(_,gx)=>{
+  const step=profiles[background][Math.min(7,Math.floor(gx*8/w))];
+  const band=gy<Math.floor(h*.18)?0:gy<Math.floor(h*.62)+step?1:gy<Math.floor(h*.84)?2:3;
+  return String(palette[band]);
+ }));
+ let occupied=0;
+ // Nearest-neighbor center sampling preserves the master's discrete authored edges.
+ for(let j=0;j<sh;j++)for(let i=0;i<sw;i++){
+  const sx=Math.min(15,Math.floor((i+.5)*16/sw)),sy=Math.min(13,Math.floor((j+.5)*14/sh));
+  const c=art.rows[sy][mirror?15-sx:sx];
+  if(c!=='.'){grid[y+j][x+i]=String(palette[Number(c)+3]);occupied++;}
+ }
+ const rows=grid.map(row=>row.join('')),supply=Array(7).fill(0);
+ rows.forEach(row=>{for(const c of row)supply[Number(c)]++;});
+ const signature=JSON.stringify([grand?'grand':'quick',subject,x,y,mirror,palette,background]);
+ const map={title:art.name+' at the ember atelier',rows,forged:true,painted:true,tier:MAPS[(number-1)%3].tier,
+  forge:{number,subject:art.name,size:grand?'grand':'quick',x,y,mirror,palette:palette.slice(),background,signature,occupied,fraction:occupied/(w*h),supply}};
+ forgeStats.lastMs=performance.now()-start;forgeStats.maxMs=Math.max(forgeStats.maxMs,forgeStats.lastMs);forgeStats.generations++;
+ if(forgeCache.size>=12)forgeCache.delete(forgeCache.keys().next().value);
+ forgeCache.set(number,map);return map;
+}
+/** Preserve the opening heroes and the existing grand, quick, quick rhythm.
+ * The fifty-level genre arc remains future work, not a new forged rotation.
+ */
+function pictureForLevel(index){return index<3?MAPS[index]:forgePicture(index+1);}
+
 function load(){
  pixels=[];swarms=[];pops=[];won=false;lost=false;locked=refreshLives()===0; if(locked)openPanel($('rest'));
- const original=MAPS[level%MAPS.length];
+ const original=pictureForLevel(level);
  // Fewer, larger cells keep the window fixed and source drawings easy to edit.
  const map=coarsePicture(original);
  const cell=PICTURE.w/map.rows[0].length,height=PICTURE.h/map.rows.length;
  map.rows.forEach((row,y)=>[...row].forEach((c,x)=>{
   if(c==='.')return;
   const base=Number(c);
-  pixels.push({gx:x,gy:y,x:PICTURE.x+x*cell,y:PICTURE.y+y*height,w:cell,h:height,base,dense:!!map.dense,material:map.painted?base+':painted':materialKey(base,x,y,map.dense),painted:!!map.painted,eaten:false});
+  pixels.push({gx:x,gy:y,x:PICTURE.x+x*cell,y:PICTURE.y+y*height,w:cell,h:height,base,forged:!!map.forged,dense:!!map.dense,material:map.painted?base+':painted':materialKey(base,x,y,map.dense),painted:!!map.painted,eaten:false});
  }));
  buildChunks();
  // Copy pigment supply into independent tokens, with no pixel or chunk reference.
@@ -825,7 +1111,7 @@ $('speed').onclick=()=>{speed=speed===1?3:1;$('speed').setAttribute('aria-presse
 $('next').onclick=()=>{level++;if(!writeSaved(STORAGE,level))toast('Playing without saved progress.');closePanel($('win'));load();};
  document.querySelectorAll('footer button').forEach(b=>b.onclick=()=>toast('coming soon'));
 /** Read-only instrumentation supports live checks without granting a solve or state mutation shortcut. */
-window.kindling={snapshot:()=>({deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:visiblePigmentRun(stock),offstage:stock.slice(visiblePigmentRun(stock).length),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:MAPS[level%3].tier,tierParameters:TIERS[MAPS[level%3].tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
+window.kindling={snapshot:()=>({forge:{...forgeStats,current:pictureForLevel(level).forge||null},deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:visiblePigmentRun(stock),offstage:stock.slice(visiblePigmentRun(stock).length),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:pictureForLevel(level).tier,tierParameters:TIERS[pictureForLevel(level).tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:pictureForLevel(level).title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
 /** Start only after both owned art sources decode, then reuse all existing game rules. */
 Promise.all([loadPainted(),loadCastleArt()]).then(()=>{load();requestAnimationFrame(frame);}).catch(error=>window.KindlingBoot.fail(error.message));
 </script></body></html>
