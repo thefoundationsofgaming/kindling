@@ -623,11 +623,28 @@ function planPigmentQueue(seed){
 }
 
 /** Reset the picture and queue while keeping persisted lives and progress. */
+/** Resample palette cells at their centers, keeping real inks and transparent wood.
+ * The painted castle uses 75 by 50 cells; the two small drawings use 38 by 25.
+ * Nearest sampling keeps crisp silhouettes and never invents unmatched pigments.
+ * @param {object} original Source palette drawing, untouched for hand editing.
+ * @returns {object} A coarser drawing in the same full painted window.
+ */
+function coarsePicture(original){
+ const width=original.painted?75:38,height=original.painted?50:25;
+ const sourceWidth=original.rows[0].length,sourceHeight=original.rows.length;
+ // Sample each original cell center instead of blending pigment identities.
+ const rows=Array.from({length:height},(_,y)=>{
+  const row=original.rows[Math.min(sourceHeight-1,Math.floor((y+.5)*sourceHeight/height))];
+  return Array.from({length:width},(_,x)=>row[Math.min(sourceWidth-1,Math.floor((x+.5)*sourceWidth/width))]||'.').join('');
+ });
+ return {...original,rows};
+}
+
 function load(){
  pixels=[];swarms=[];pops=[];won=false;lost=false;locked=refreshLives()===0; if(locked)openPanel($('rest'));
  const original=MAPS[level%MAPS.length];
- // Upsample the smaller drawings without changing their silhouette or proportions.
- const map=original.dense?original:{...original,rows:original.rows.flatMap(row=>{const wide=[...row].map(c=>c+c).join('');return [wide,wide];})};
+ // Fewer, larger cells keep the window fixed and source drawings easy to edit.
+ const map=coarsePicture(original);
  const cell=PICTURE.w/map.rows[0].length,height=PICTURE.h/map.rows.length;
  map.rows.forEach((row,y)=>[...row].forEach((c,x)=>{
   if(c==='.')return;
