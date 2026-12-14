@@ -136,3 +136,12 @@ Settings includes Restart from level one with a separate warm confirmation and a
 
 ### Scrambled but winnable deals, December 14, 2026
 Fresh deals use a seeded shuffle of pigment-budget priorities. Before play, a solver replays a full clearing line through four column fronts and cardinal open-edge color checks. Failed candidates are discarded and retried with a new seed, never dealt. Supplying a seed reproduces a deal for regression checks. A winning line always exists in every accepted deal; player choices may still cause the canonical five-waiting-slot loss. No chip reserves a picture piece.
+
+
+## December 14, 2026: readable raised mosaic and lowered hearth
+
+- Owner correction supersedes the earlier fireplace placement: the existing glowing hearth sits behind the five holders, with waiting chips in front of its firelight. The space above belongs to the enlarged picture window.
+- Keep all picture subjects and grids intact. Enlarge the displayed window from 84 percent width and 280.8 logical pixels high to 88 percent width and 320 high. The mosaic uses 390 of 450 canvas rows instead of 350, so blocks grow without changing connected ownership or the one to thirty pixel band.
+- Replace busy exposed grain with quiet honey maple, #d2ae7c. Clear one pixel gutters separate the cached raised pigment blocks. Pigment derived face cores and warm bevels retain chip color families with no white rims.
+- Cache seven shaded block sprites once at startup. Frame and lowered hearth reuse only the approved shell. The waving and carrying poses decorate the outer side ledges without entering picture, queues or holders. No new painted assets or poses are invented.
+- Top bar, hearts, tools, studio credit, pigment targeting, lives, restart and seeded winning deal mechanics remain unchanged. Phone Safari physical appearance and performance still require the owner retest.
