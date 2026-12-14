@@ -514,7 +514,7 @@ async function loadPainted(){
  for(let i=0;i<d.length;i+=4){if(keys.some(k=>k[3]>0&&Math.hypot(d[i]-k[0],d[i+1]-k[1],d[i+2]-k[2])<40))d[i+3]=0;}
  g.putImageData(frame,0,0);
  painted.poses=[[180,75,570,680],[910,100,630,650]].map(([x,y,w,h])=>{const c=document.createElement('canvas');c.width=126;c.height=140;c.getContext('2d').drawImage(keyed,x,y,w,h,0,0,126,140);return c;});
- painted.shellSource=images[0];cacheWood(images[0]);
+ painted.shellSource=images[0];cacheWood();
  // Cache miniature glossy faces once; picture rendering only copies these owned sprites.
  painted.faces.forEach((face,index)=>{const c=document.createElement('canvas');c.width=48;c.height=48;const g=c.getContext('2d');
   // Pigment-derived bevels never use white rims. The core remains the exact chip ink.
@@ -734,12 +734,37 @@ function ember(x,y,color,r=5){
 const PICTURE={x:0,y:0,w:600,h:450};
 const miniFaces=[];
 const woodReveal=document.createElement('canvas');woodReveal.width=PICTURE.w;woodReveal.height=PICTURE.h;
-const woodStats={tone:'#d2ae7c',paints:0,draws:0,bounds:[PICTURE.x,PICTURE.y,PICTURE.w,PICTURE.h],source:'quiet honey maple',luminanceRange:0};
-/** Reuse real painted plank grain, with a warm glaze for readable exposed edges. */
-function cacheWood(image){
- const g=woodReveal.getContext('2d');
- // A solid honey maple ground removes grain contrast so the pigments carry all detail.
- g.fillStyle='#d2ae7c';g.fillRect(0,0,PICTURE.w,PICTURE.h);woodStats.paints++;
+const woodStats={tone:'#88512c',palette:['#64391f','#88512c','#965e34'],paints:0,draws:0,bounds:[PICTURE.x,PICTURE.y,PICTURE.w,PICTURE.h],source:'seeded vertical amber heartwood',seed:732,grain:'vertical',luminanceRange:0};
+/** Paint calm heartwood once, independent of photos, levels, animation and viewport.
+ * Broad unequal boards and bending growth fibers suggest carved interior timber.
+ * @returns {void} The opaque logical-size cache is reused by draw().
+ */
+function cacheWood(){
+ if(woodStats.paints)return; // Resizes and repeated art setup must never rebuild this cache.
+ const g=woodReveal.getContext('2d'),w=PICTURE.w,h=PICTURE.h;
+ const image=g.createImageData(w,h),data=image.data;
+ let seed=woodStats.seed;
+ const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const boards=[0,113,247,374,493,600],phases=boards.map(()=>random()*Math.PI*2);
+ const knots=[{x:182,y:294},{x:451,y:112}];let low=255,high=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const board=boards.findIndex((edge,i)=>i<boards.length-1&&x>=edge&&x<boards[i+1]);
+  const phase=phases[board],drift=3.4*Math.sin(y/137+phase)+1.6*Math.sin(y/59+phase);
+  let bend=0,knotShade=0;
+  // Long soft knots bend the same fibers rather than stamping rings over them.
+  knots.forEach(k=>{const dy=(y-k.y)/48,dx=x-k.x;const influence=Math.exp(-dx*dx/1100-dy*dy);bend+=9*influence*Math.sin(dy);knotShade+=2.4*influence;});
+  const fiber=x+drift+bend;
+  const growth=Math.sin(fiber*.17+1.1*Math.sin(fiber*.039+phase));
+  const fine=Math.sin(fiber*.61+Math.sin(y/103+phase));
+  const seam=Math.min(x-boards[board],boards[board+1]-x);
+  const edge=Math.min(x,w-1-x,y,h-1-y);
+  // A soft inner-edge falloff meets the existing rounded carved frame without a hard border.
+  const shade=2.1*growth+.65*fine+1.9*Math.sin(fiber*.026+phase)-2.8*Math.exp(-seam*seam/3)-4*Math.exp(-edge/14)-knotShade;
+  const i=(y*w+x)*4;
+  data[i]=Math.round(136+shade*1.15);data[i+1]=Math.round(81+shade*.86);data[i+2]=Math.round(44+shade*.55);data[i+3]=255;
+  const l=.2126*data[i]+.7152*data[i+1]+.0722*data[i+2];low=Math.min(low,l);high=Math.max(high,l);
+ }
+ g.putImageData(image,0,0);woodStats.luminanceRange=+(high-low).toFixed(3);woodStats.paints++;
 }
 const mosaic=document.createElement('canvas');mosaic.width=600;mosaic.height=450;
 const tileContext=mosaic.getContext('2d');
