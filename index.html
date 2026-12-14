@@ -74,7 +74,7 @@ function refreshLives(now=Date.now()){
  const timer=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
  $('lives').textContent='♥ '+lifeState.count+'/10'+(lifeState.count<10?' · '+timer:'');
  $('life-wait').textContent='A new spark in '+timer+'.';
- if(locked&&lifeState.count>0){locked=false;closePanel($('rest'));}
+ if(locked&&lifeState.count>0){locked=false;closePanel($('rest'));update();}
  return lifeState.count;
 }
 /** Deadlock is checked only after every waiting swarm has a chance to launch. */
@@ -180,13 +180,21 @@ let bank=[];
 
 /** Rebuild the visible window only on commitment, never on an animation tick. */
 function renderBank(){
+ const previous=new Map([...document.querySelectorAll('.stack')].map(b=>[b.dataset.chunk,{x:b.offsetLeft,y:b.offsetTop}]));
  $('stacks').innerHTML=bank.slice(0,20).map((id,i)=>{
   const c=chunks[id],live=i<4;
   const ink=COLORS[c.color].replace('#','');
   const light='#'+[0,2,4].map(n=>Math.round(parseInt(ink.slice(n,n+2),16)*.45+255*.55).toString(16).padStart(2,'0')).join('');
   return '<button class="stack '+(live?'live':'queued')+'" data-chunk="'+id+'" data-row="'+Math.floor(i/4)+'" style="--ember:'+COLORS[c.color]+';--ink:'+light+'"'+(live?'':' disabled')+'><span class="count">'+c.pixels.length+'</span></button>';
  }).join('');
- document.querySelectorAll('.stack').forEach(b=>b.addEventListener('click',()=>dispatch(Number(b.dataset.chunk))));
+ document.querySelectorAll('.stack').forEach(b=>{
+  b.addEventListener('click',()=>dispatch(Number(b.dataset.chunk)));
+  // Movement is cosmetic. The model advances synchronously exactly once per tap.
+  if(b.animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const old=previous.get(b.dataset.chunk);
+   b.animate(old?[{transform:'translate('+(old.x-b.offsetLeft)+'px,'+(old.y-b.offsetTop)+'px)'},{transform:'translate(0,0)'}]:[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:180,easing:'ease-out'});
+  }
+ });
 }
 
 /** Reset the picture and queue while keeping persisted lives and progress. */
