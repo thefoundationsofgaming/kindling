@@ -85,7 +85,7 @@ footer button{width:18%;height:65px;padding:8px}
 /** Extend only a quiet queue-wall strip so the approved artwork keeps its proportions. */
 #game{height:var(--stage-height,720px);background-size:100% 100%}
 #game header{top:0;height:43px}#lives{top:44px}#chapter{top:57px}
-#board{top:77.76px;height:280.8px}#slots{top:378.72px;height:38.88px}
+#board{left:6%;width:88%;top:77.76px;height:320px}#slots{top:378.72px;height:38.88px}
 #stacks{top:var(--bank-top,435px);width:calc(80% / var(--bank-scale,.49));transform:scale(var(--bank-scale,.49))}
 #hint{top:auto;bottom:96px;left:9%;width:82%;margin:0;padding:3px 7px;border-radius:8px;background:#34150dde;color:#fff0ca;text-shadow:0 1px 2px #160800;font:13px/16px Georgia,serif;min-height:0}
 #game footer{top:auto;bottom:8px;height:80px}
@@ -409,6 +409,10 @@ function paintShell(height){
  g.drawImage(image,0,0,1024,seam,0,0,480,top);
  for(let y=top;y<top+extra;y+=16*ratio){const h=Math.min(16*ratio,top+extra-y);g.drawImage(image,0,seam,1024,h/ratio,0,y,480,h);}
  g.drawImage(image,0,seam,1024,1536-seam,0,top+extra,480,(1536-seam)*ratio);
+ // Lower the existing hearth behind the holders, then extend the owned frame into its old space.
+ g.drawImage(image,320,650,390,170,150,355,183,80);
+ g.drawImage(image,32,125,960,530,15,58,450,304);
+ g.drawImage(image,234,800,556,95,109.7,375,260.6,44.5);
  $('game').style.backgroundImage='url('+c.toDataURL()+')';
  painted.shellHeight=target;painted.shellPaints++;
 }
@@ -448,7 +452,15 @@ async function loadPainted(){
  painted.poses=[[180,75,570,680],[910,100,630,650]].map(([x,y,w,h])=>{const c=document.createElement('canvas');c.width=126;c.height=140;c.getContext('2d').drawImage(keyed,x,y,w,h,0,0,126,140);return c;});
  painted.shellSource=images[0];cacheWood(images[0]);
  // Cache miniature glossy faces once; picture rendering only copies these owned sprites.
- painted.faces.forEach(face=>{const c=document.createElement('canvas');c.width=24;c.height=24;c.getContext('2d').drawImage(face,0,0,24,24);miniFaces.push(c);});
+ painted.faces.forEach((face,index)=>{const c=document.createElement('canvas');c.width=48;c.height=48;const g=c.getContext('2d');
+  // Pigment-derived bevels never use white rims. The core remains the exact chip ink.
+  g.fillStyle='#482b2099';g.fillRect(3,4,45,44);g.drawImage(face,0,0,45,44);
+  g.fillStyle=painted.inks[index];g.fillRect(7,7,31,30);
+  g.fillStyle='#edac4933';g.fillRect(3,2,40,3);g.fillStyle='#351b1855';g.fillRect(3,40,42,4);
+  miniFaces.push(c);});
+ const decorations=[{pose:0,x:1,y:180,w:25,h:28},{pose:1,x:454,y:292,w:25,h:28}];
+ decorations.forEach(d=>{const c=document.createElement('canvas');c.width=d.w;c.height=d.h;c.getContext('2d').drawImage(painted.poses[d.pose],0,0,d.w,d.h);const img=document.createElement('img');img.src=c.toDataURL();img.alt='';img.setAttribute('aria-hidden','true');img.style.cssText='position:absolute;pointer-events:none;left:'+d.x+'px;top:'+d.y+'px;width:'+d.w+'px;height:'+d.h+'px';img.className='frame-ember';$('game').appendChild(img);});
+ painted.decorations=decorations;
  painted.ready=true;fit();renderBank();update();
 }
 
@@ -605,15 +617,15 @@ function ember(x,y,color,r=5){
 /** Cache glossy mosaic tiles once per load, then erase only consumed cells. */
 /** A quiet warm wood reveal is cached once and shared by every picture. */
 /** One shared rectangle aligns the grid and cached wood inside the painted recess. */
-const PICTURE={x:12,y:0,w:576,h:350};
+const PICTURE={x:12,y:0,w:576,h:390};
 const miniFaces=[];
 const woodReveal=document.createElement('canvas');woodReveal.width=PICTURE.w;woodReveal.height=PICTURE.h;
-const woodStats={tone:'#d2ae7c',paints:0,draws:0,bounds:[PICTURE.x,PICTURE.y,PICTURE.w,PICTURE.h],source:'painted workshop plank'};
+const woodStats={tone:'#d2ae7c',paints:0,draws:0,bounds:[PICTURE.x,PICTURE.y,PICTURE.w,PICTURE.h],source:'quiet honey maple',luminanceRange:0};
 /** Reuse real painted plank grain, with a warm glaze for readable exposed edges. */
 function cacheWood(image){
  const g=woodReveal.getContext('2d');
- g.drawImage(image,325,950,140,260,0,0,PICTURE.w,PICTURE.h);
- g.fillStyle='#edc58a77';g.fillRect(0,0,PICTURE.w,PICTURE.h);woodStats.paints++;
+ // A solid honey maple ground removes grain contrast so the pigments carry all detail.
+ g.fillStyle='#d2ae7c';g.fillRect(0,0,PICTURE.w,PICTURE.h);woodStats.paints++;
 }
 const mosaic=document.createElement('canvas');mosaic.width=600;mosaic.height=450;
 const tileContext=mosaic.getContext('2d');
@@ -674,7 +686,7 @@ $('speed').onclick=()=>{speed=speed===1?3:1;$('speed').setAttribute('aria-presse
 $('next').onclick=()=>{level++;if(!writeSaved(STORAGE,level))toast('Playing without saved progress.');closePanel($('win'));load();};
  document.querySelectorAll('footer button').forEach(b=>b.onclick=()=>toast('coming soon'));
 /** Read-only instrumentation supports live checks without granting a solve or state mutation shortcut. */
-window.kindling={snapshot:()=>({deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:stock.slice(0,5),offstage:stock.slice(5),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:MAPS[level%3].tier,tierParameters:TIERS[MAPS[level%3].tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
+window.kindling={snapshot:()=>({deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:stock.slice(0,5),offstage:stock.slice(5),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:MAPS[level%3].tier,tierParameters:TIERS[MAPS[level%3].tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:MAPS[level%3].title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
 /** Start only after both owned art sources decode, then reuse all existing game rules. */
 Promise.all([loadPainted(),loadCastleArt()]).then(()=>{load();requestAnimationFrame(frame);}).catch(error=>window.KindlingBoot.fail(error.message));
 </script></body></html>
