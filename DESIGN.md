@@ -181,3 +181,8 @@ Computed fit passed 390x844, 320x568, 375x667, 430x932, 768x1024, 1280x800 and 8
 All 28 queued variants, four per each of seven original painted faces, are generated during loadPainted only. Top faces keep their existing warm treatment. One hundred live draw and bank-rebuild calls left the 28-build count, cached URLs, original face identities, wood paint count and shell paint count unchanged. No new per-frame image processing or external dependency was introduced.
 
 Not verified: physical iPhone 12 Pro Max Safari appearance, safe-area/browser chrome behavior, subjective fade and composition approval, or on-device frame rate. Live browser instrumentation cannot certify these. Owner retest remains the visual judge.
+
+
+## December 14, 2026: one warm hearth wall
+
+Owner reference supersedes the thin fire strip and plain slot row. The whole band below the mosaic is one orange-brown horizontal plank wall with recessed central panel and top beam. The existing approved shell supplies the stone arch, brick opening, logs and flame. Five parchment panels have glossy copper bevels, stems and a wooden rail with side posts. Shelves, pots, colorful rods and corner vines are cached procedural paint. The supplied reference is visual guidance only and is not committed. All approved six-sprite mascots remain in safe side rails. Mosaic proportions and every pigment-pure column, deal, bite, slot, life, restart and difficulty law remain unchanged. New wall paint is built once at startup; resize composition copies that cache. Visual acceptance requires owner eyes on the deployed page.
