@@ -137,6 +137,20 @@ let lost=false,locked=false;
 let level=0,speed=1,pixels=[],chunks=[],swarms=[],pops=[],last=0,elapsed=0,won=false;
 const metrics={dispatches:0,rejected:0,eaten:0,returns:0,maxActive:0,wins:0};
 const saved=Number(readSaved(STORAGE));if(Number.isSafeInteger(saved)&&saved>=0)level=Math.min(saved,999999);
+/** Read a displayed playtest level once, leaving invalid links on the saved level.
+ * @returns {number|null} A zero-based level, or null when no valid jump is present.
+ */
+function startupLevel(){
+ const params=new URLSearchParams(window.location.search),raw=params.get('level')??params.get('lvl');
+ // Require a whole decimal level. Do not turn garbage or out-of-range links into a jump.
+ if(raw===null||!/^\d+$/.test(raw))return null;
+ const value=Number(raw);
+ return Number.isSafeInteger(value)&&value>=1&&value<=50?Math.min(50,Math.max(1,value))-1:null;
+}
+const jumpLevel=startupLevel();
+// Reuse normal progression and saving after this one-time startup override.
+if(jumpLevel!==null)level=jumpLevel;
+
 
 /** Tier bands and spatial depth are deliberately modest playtest tuning knobs. */
 const TIERS={beginner:{plentiful:[20,30],accent:[5,10],depth:0},easy:{plentiful:[21,30],accent:[5,9],depth:.1},medium:{plentiful:[22,30],accent:[6,10],depth:.2},high:{plentiful:[24,30],accent:[7,10],depth:.3},extreme:{plentiful:[25,30],accent:[8,10],depth:.4}};
