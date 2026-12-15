@@ -1356,7 +1356,7 @@ function seekScene(n){if(seekCache.has(n)){seekStats.hits++;return seekCache.get
 async function seekLoad(){
  const n=level+1,ticket=++seekLoadTicket;seekTokenStats.error=null;seek=null;chips=[];chunks=[];columns=[[],[],[],[]];
  $('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Treasures in the atelier';$('banner').textContent='Level '+n+' · beginner';
- $('hint').textContent='Warming the atelier. The timer waits for the painting.';$('seek-ui').textContent='Warming this atelier... '+SEEK_BUILD;
+ $('hint').textContent='Warming the atelier. The timer waits for the painting.';$('seek-ui').textContent='Warming this atelier...';
  canvas.setAttribute('aria-label','The atelier painting is loading. No time or slips are spent.');canvas.removeAttribute('tabindex');fit();
  try{
   await Promise.all([loadSeekPainting(n),loadSeekTokens()]);
@@ -1365,7 +1365,7 @@ async function seekLoad(){
  }catch(error){
   if(mode!=='seek'||level+1!==n||ticket!==seekLoadTicket)return;
   seekTokenStats.error=String(error.message||error);
-  $('seek-ui').textContent='Atelier paused. '+SEEK_BUILD+'. '+seekTokenStats.error+'. Use Seek again to retry. No time or life spent.';
+  $('seek-ui').textContent='Atelier paused. '+seekTokenStats.error+'. Use Seek again to retry. No time or life spent.';
   $('hint').textContent='No life spent. Look afresh will request the painting again.';announce('The painting could not load. No life spent.');
  }
 }
