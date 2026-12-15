@@ -1230,8 +1230,21 @@ function seekLuma(hex){const c=hex.match(/\w\w/g).map(v=>parseInt(v,16)/255).map
 const seekLum=M3_INKS.map(seekLuma);
 function seekContrast(a,b){return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);}
 /** Seek-only painted cutouts. RGB key core 60, feather 60, occupied alpha 128. */
-const SEEK_TOKEN_FILES=['99c3ccd8','0e8b6007','26186c3d','5a7a14e3','687c1f5e','9faa46d7','4fd66f3e','138b35b3','1151a328','3968097a','9e43c32e','3e89577b'];
+const SEEK_TOKEN_FILES=['9faa46d7','4fd66f3e','138b35b3','1151a328','3968097a','0e8b6007','99c3ccd8','5a7a14e3','9e43c32e','687c1f5e','26186c3d','3e89577b'];
 const seekTokens=new Map(),seekTokenStats={decodes:0,builds:0,validation:[]};let seekTokenLoad=null;
+/** Compare keyed topology to source key-color holes, preserving painted interiors. */
+function seekCutoutTopology(d,dist,w,h){
+ const seen=new Uint8Array(w*h),queue=new Int32Array(w*h);let components=0,largest=0,filled=0,holes=0,unexpectedHoles=0;
+ for(let p=0;p<w*h;p++){if(seen[p])continue;const solid=d[p*4+3]>=128;let head=0,tail=1,border=false,core=false;queue[0]=p;seen[p]=1;
+  while(head<tail){const q=queue[head++],x=q%w,y=Math.floor(q/w);border=border||x===0||y===0||x===w-1||y===h-1;core=core||dist[q]<=60;
+   for(let yy=-1;yy<=1;yy++)for(let xx=-1;xx<=1;xx++){if(!solid&&Math.abs(xx)+Math.abs(yy)!==1)continue;if(!xx&&!yy)continue;const nx=x+xx,ny=y+yy,k=ny*w+nx;if(nx<0||ny<0||nx>=w||ny>=h||seen[k]||(d[k*4+3]>=128)!==solid)continue;seen[k]=1;queue[tail++]=k;}
+  }
+  if(solid){components++;filled+=tail;largest=Math.max(largest,tail);}else if(!border){holes++;if(!core)unexpectedHoles++;}
+ }
+ return {components,mainFraction:largest/filled,holes,unexpectedHoles};
+}
+/** A failed cutout keeps the authored forge silhouette instead of damaged paint. */
+function seekFallbackToken(subject){const c=document.createElement('canvas');c.width=16;c.height=14;const ac=c.getContext('2d');FORGE_SUBJECTS[subject].rows.forEach((row,y)=>[...row].forEach((v,x)=>{if(v!=='.'){ac.fillStyle=M3_INKS[[5,0,6][Number(v)-1]];ac.fillRect(x,y,1,1);}}));return c;}
 /** Decode once on first seek entry, never during nonseek startup. */
 function loadSeekTokens(){if(seekTokenLoad)return seekTokenLoad;seekTokenLoad=Promise.all(SEEK_TOKEN_FILES.map(async(file,subject)=>{
  const image=new Image();image.src='assets/seek/token-sources/photo-'+file+'.jpg';await image.decode();seekTokenStats.decodes++;
@@ -1247,8 +1260,8 @@ function loadSeekTokens(){if(seekTokenLoad)return seekTokenLoad;seekTokenLoad=Pr
   if(alpha>32&&Math.hypot(255-d[i],d[i+1],255-d[i+2])<=60)nearMagenta++;
   if(alpha>=128){occupied++;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
  }
- const audit={subject:FORGE_SUBJECTS[subject].name,occupied,nearMagenta,interior,interiorLost,violet,violetSurviving};seekTokenStats.validation.push(audit);
- if(nearMagenta||interiorLost||!occupied)throw new Error('Unsafe cutout '+audit.subject);
+ const audit={subject:FORGE_SUBJECTS[subject].name,occupied,nearMagenta,interior,interiorLost,violet,violetSurviving,...seekCutoutTopology(d,dist,c.width,c.height)};seekTokenStats.validation.push(audit);
+ audit.fallback=!!(nearMagenta||interiorLost||!occupied||audit.unexpectedHoles||audit.mainFraction<.98);if(audit.fallback){seekTokens.set(subject,seekFallbackToken(subject));seekTokenStats.builds++;return;}
  cx.putImageData(im,0,0);const out=document.createElement('canvas');out.width=x1-x0+3;out.height=y1-y0+3;out.getContext('2d').drawImage(c,x0-1,y0-1,out.width,out.height,0,0,out.width,out.height);seekTokens.set(subject,out);seekTokenStats.builds++;
 }));seekTokenLoad.catch(()=>{seekTokenLoad=null;});return seekTokenLoad;}
 /** Rasterize the scaled alpha once per placement. Cells are occupied logical pixels. */
@@ -1289,7 +1302,7 @@ function seekGenerate(n){
  const art=document.createElement('canvas');art.width=600;art.height=450;const ac=art.getContext('2d',{willReadFrequently:true});
  if(!seekPaintings.has(n))throw new Error('Painted seek scene is not ready');ac.drawImage(seekPaintings.get(n),0,0);
  const subjects=Array.from({length:12},(_,i)=>i);for(let i=11;i>0;i--){const j=Math.floor(rng()*(i+1));[subjects[i],subjects[j]]=[subjects[j],subjects[i]];}
- const wanted=subjects.slice(0,def.count),other=subjects.slice(def.count);
+ const wanted=subjects.slice(0,def.count).sort((a,b)=>[2,8,4,11,7,9,6,0,1,3,5,10].indexOf(a)-[2,8,4,11,7,9,6,0,1,3,5,10].indexOf(b)),other=subjects.slice(def.count);
  function paint(o){o.id=objects.length+1;for(const c of o.cells)for(let y=c.y;y<c.y+c.h;y++)for(let x=c.x;x<c.x+c.w;x++)owners[y*600+x]=o.id;seekToken(ac,o);objects.push(o);}
  // Distractors share precisely the same crafted material and authored silhouettes.
  for(let i=0;i<46;i++){const size=2+Math.floor(rng()*4),o={subject:other[Math.floor(rng()*other.length)],size,x:Math.floor(rng()*(600-16*size)),y:Math.floor(rng()*(450-14*size)),palette:[0,0,0].map(()=>Math.floor(rng()*7))};o.cells=seekCells(o);paint(o);}
@@ -1297,8 +1310,8 @@ function seekGenerate(n){
  // Nonoverlapping target regions prevent later shadows from corrupting an earlier audit.
  for(let i=0;i<wanted.length;i++){
   let accepted=false;
-  for(let attempt=0;attempt<500&&!accepted;attempt++){
-   const slot=slots[i],size=3+Math.floor(rng()*2),o={subject:wanted[i],size,x:Math.floor(rng()*(600-16*size)),y:Math.floor(rng()*(450-14*size)),palette:[],under:{},target:true,attempts:attempt+1};o.cells=seekCells(o);
+  for(let attempt=0;attempt<5000&&!accepted;attempt++){
+   const slot=slots[i],size=2+Math.floor(rng()*3),o={subject:wanted[i],size,x:Math.floor(rng()*(600-16*size)),y:Math.floor(rng()*(450-14*size)),palette:[],under:{},target:true,attempts:attempt+1};o.cells=seekCells(o);
    if(targets.some(t=>o.x<t.x+16*t.size+12&&o.x+16*size+12>t.x&&o.y<t.y+14*t.size+12&&o.y+14*size+12>t.y))continue;
    const before=ac.getImageData(0,0,600,450),data=before.data;
    seekToken(ac,o);const rendered=ac.getImageData(0,0,600,450).data;let qualified=0,total=0,minContrast=Infinity;
