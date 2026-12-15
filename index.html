@@ -191,6 +191,15 @@ body.at-home #game{visibility:hidden;pointer-events:none}
 #home-level{grid-column:1/3;grid-row:2;width:min(100%,300px);min-height:118px;padding:12px;border:5px ridge var(--ink);border-radius:48% 48% 38% 38%;background:radial-gradient(ellipse at 42% 12%,#ffedcd44,transparent 55%),linear-gradient(#854822,#442219);box-shadow:inset 0 3px 9px #fff5,0 7px 10px #21120fbb;color:var(--ink);font-size:21px;text-shadow:0 2px 3px #21120f}#home-level strong{display:block;font-size:34px}#home-level span{display:block;color:#fbe0aa;font-size:16px}#home-credit{text-align:center;margin:0;font-size:12px;flex-shrink:0}
 #home-daily #daily-card{position:static;width:100%;height:auto;min-height:110px;grid-template-columns:minmax(0,1fr) 84px}#home-daily #daily-enter{min-height:96px}#home-daily-close{min-height:44px;width:100%}
 @media(max-height:460px) and (min-width:600px){#home{max-width:900px;gap:3px}.home-title{font-size:26px}.home-subtitle{display:none}.home-table{max-width:760px;min-height:190px;grid-template-columns:minmax(0,1fr) minmax(200px,1.4fr) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:10px 18px}#home-level{grid-column:2;grid-row:1/3;min-height:140px}#home-stats{grid-column:3;grid-row:1}#home-gallery{grid-column:3;grid-row:2}#home-help{grid-column:1;grid-row:2}.home-door{min-height:66px}#home-credit{font-size:11px}}
+
+/** The win itself is the room. Scoped grain leaves the loss card untouched. */
+#win{width:calc(100% - 24px);max-width:410px;padding:16px 18px;background:repeating-linear-gradient(3deg,#0000 0 6px,#32190f38 7px 8px),radial-gradient(ellipse at top,#92512e,#42251d);overflow-wrap:anywhere}
+#win>div:first-child{font-size:26px!important}#win h1{font-size:25px;line-height:1.15;margin:6px 0}#win>p{font-size:13px;margin:6px 0}#win .forged-moment{display:none}
+#win .room-summary{padding:10px;border:1px solid #ba8557;border-radius:12px;background:linear-gradient(135deg,#38211de6,#633b24c9);box-shadow:inset 0 1px 3px #fbe0aa33}
+#win .room-summary p{margin:4px 0;font-size:14px;line-height:1.35}#room-cleared{color:var(--cleared-ink)}#room-up{color:var(--next-ink)}#room-record{color:#fcbe08;font-weight:bold}#room-record[hidden]{display:none}
+#win #next{display:block;width:100%;min-height:48px;margin-top:10px;background:linear-gradient(#b75827,#792b20);border:3px ridge #fcbe08}#win .room-doors{display:flex;gap:8px;margin-top:8px}#win .room-doors button{flex:1;min-width:0;min-height:44px;padding:8px 10px;font-size:14px}
+#win #hearth-gift{margin:8px 0;padding:8px}#win #hearth-gift h2{font-size:17px;margin:4px 0}#win #hearth-gift p{font-size:13px;margin:4px 0}#win #hearth-gift button{min-height:44px}#win #best-record{margin:5px 0}#win .forge-earned{font-size:13px}
+@media(max-height:450px){#win{padding:10px 14px}#win>div:first-child{display:none}#win h1{font-size:21px}#win .room-summary{padding:6px}}
 </style></head><body style="background:#21120f;color:#ffedcd"><section id="boot-notice" role="alert" style="position:relative;z-index:100;display:block;margin:12px auto;padding:16px;max-width:440px;background:#54251c;color:#fff0ce;border:2px solid #eab25c;border-radius:12px;font:16px Georgia,serif"><strong id="boot-title">Warming the kiln...</strong><p id="boot-detail">The board should appear in a moment. If this message stays, reload the page.</p><button onclick="location.reload()" style="padding:10px 16px;background:#8b351f;color:#fff0ce;border:1px solid #eab25c;border-radius:10px">Reload game</button></section><noscript><p style="padding:20px;background:#54251c;color:#fff0ce">Kindling needs JavaScript to play. Enable JavaScript in Safari settings, then reload this page.</p></noscript><script>
 /** Install an independent, old-syntax error surface before parsing the game script. */
 (function(){
@@ -296,7 +305,7 @@ function dailyStart(){
 /** Restore the exact endless level, including a link override. Never persist the daily proxy number. */
 function dailyExit(){
  // Invalidate pending artwork before restoring the ladder and its ordinary life gate.
- if(!daily.active)return;const restore=daily.endlessLevel;daily.active=false;if($('best-record'))$('best-record').hidden=false;seekLoadTicket++;extraTicket++;document.querySelectorAll('dialog[open]').forEach(closePanel);level=restore;load();dailyRefresh();}
+ if(!daily.active)return;const restore=daily.endlessLevel;daily.active=false;if($('best-record'))$('best-record').hidden=false;seekLoadTicket++;extraTicket++;document.querySelectorAll('dialog[open]').forEach(closePanel);level=restore;if(!roomRestore())load();dailyRefresh();}
 /** Readable local history deliberately has no network, accounts or ranking claim. */
 function dailyHistory(){const list=$('daily-list');list.replaceChildren();for(const r of Object.values(dailyRecords).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20)){const p=document.createElement('p');p.textContent=r.date+' · '+DAILY_GENRES[r.genre]+' · '+(r.cleared?'Cleared':'Attempt recorded')+' · '+r.metric.value+' '+r.metric.name;list.append(p);}if(!list.childElementCount)list.textContent='A little history will gather here after a finished attempt.';openPanel($('daily-history'));}
 /** The card shares the existing lower shelf band instead of moving any puzzle geometry. */
@@ -307,7 +316,7 @@ window.addEventListener('storage',event=>{if(event.key===DAILY_KEY){dailyRecords
 function dailyAudit(){return {active:daily.active,date:daily.active?daily.date:dailyDate(),definition:dailyDefinition(),streak:dailyStreak(),records:JSON.parse(JSON.stringify(dailyRecords)),endlessLevel:daily.active?daily.endlessLevel:level};}
 
 /** Native dialog is optional. Older Safari gets a semantic fixed overlay instead. */
-function openPanel(panel){if(panel.id==='win')hearthClear();if(daily.active&&panel.id==='loss'){$('loss').querySelector('p').textContent='A little daily warmth. No life spent. Your first finished attempt stays; replays are for joy.';}if(daily.active&&panel.id==='win'){dailyRecord(true);$('win').querySelector('h1').textContent='A daily wonder rekindled!';$('win').querySelector('p').textContent='Your first finished attempt stays. Replays are for joy. No lives or tools changed.';$('next').textContent='Back to endless';}else if(panel.id==='win'){forgeEarn();polishRecord();polishWin();const n=level+1;$('win').querySelector('h1').textContent=n%60===0?'A whole hearth rekindled!':n%10===0?'A chapter glowing!':'A little wonder rekindled!';$('win').querySelector('p').textContent=n%60===0?'Sixty more little wonders are waiting. There is no last level.':n%10===0?'A new kind of wonder is waiting in the next chapter.':'Another little wonder is waiting.';$('next').textContent='Next level';}if(typeof panel.showModal==='function'){panel.showModal();if(panel.id==='win')hearthCelebrate();}else{panel.setAttribute('open','');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');document.body.classList.add('dialog-open');const button=panel.querySelector('button');if(button)button.focus();if(panel.id==='win')hearthCelebrate();}}
+function openPanel(panel){const roomPrevious=panel.id==='win'?{...polishRecords[String(level+1)]}:null;if(panel.id==='win')hearthClear();if(daily.active&&panel.id==='loss'){$('loss').querySelector('p').textContent='A little daily warmth. No life spent. Your first finished attempt stays; replays are for joy.';}if(daily.active&&panel.id==='win'){dailyRecord(true);$('win').querySelector('h1').textContent='A daily wonder rekindled!';$('win').querySelector('p').textContent='Your first finished attempt stays. Replays are for joy. No lives or tools changed.';$('next').textContent='Back to endless';}else if(panel.id==='win'){forgeEarn();polishRecord();polishWin();const n=level+1;$('win').querySelector('h1').textContent=n%60===0?'A whole hearth rekindled!':n%10===0?'A chapter glowing!':'A little wonder rekindled!';$('win').querySelector('p').textContent=n%60===0?'Sixty more little wonders are waiting. There is no last level.':n%10===0?'A new kind of wonder is waiting in the next chapter.':'Another little wonder is waiting.';$('next').textContent='Next level';}if(panel.id==='win')roomRender(roomPrevious);if(typeof panel.showModal==='function'){panel.showModal();if(panel.id==='win')hearthCelebrate();}else{panel.setAttribute('open','');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');document.body.classList.add('dialog-open');const button=panel.querySelector('button');if(button)button.focus();if(panel.id==='win')hearthCelebrate();}}
 function closePanel(panel){if(typeof panel.close==='function')panel.close();else panel.removeAttribute('open');document.body.classList.remove('dialog-open');}
 if(!ctx)throw new Error('Canvas could not start. Try reloading Safari.');
 let lost=false,locked=false;
@@ -1137,6 +1146,7 @@ function forgePicture(number){
 function pictureForLevel(index){if(daily.active&&daily.genre===0)return {...MAPS[1+daily.seed%2],tier:'easy'};if(index<3)return MAPS[index];const d=endlessDefinition(index+1),base=forgePicture(index+1),tier=Object.keys(TIERS)[Math.min(4,Math.floor(d.k/2)+Math.floor(d.rise/2))];return {...base,tier};}
 
 function load(){
+ roomElapsed=0;
  hubHide();
  hearthWon=false;$('hearth-gift')?.remove();
  onboardingEnter();forgeReset();mode=endlessDefinition(level+1).mode;$('game').dataset.mode=mode;roomAirSync();forgeShelf();modeCopy();polishRoomCard();
@@ -1309,7 +1319,7 @@ function draw(){
  pops.forEach(p=>{const t=p.age/450;polishCrumbs(p,t);if(polish.reduce)return;ctx.strokeStyle=COLORS[p.color];ctx.globalAlpha=1-t;ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,5+t*24,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;});
 }
 /** Clamp wake-up time after a background tab, avoiding a burst of queued bites. */
-function frame(time){if(hubActive){last=time;if(!window.KindlingBoot.ready)window.KindlingBoot.done();requestAnimationFrame(frame);return;}const dt=Math.min(80,time-(last||time))*speed;last=time;step(dt);draw();if(!window.KindlingBoot.ready)window.KindlingBoot.done();requestAnimationFrame(frame);}
+function frame(time){if(hubActive){last=time;if(!window.KindlingBoot.ready)window.KindlingBoot.done();requestAnimationFrame(frame);return;}const dt=Math.min(80,time-(last||time))*speed;if(!won&&!lost&&!locked&&!document.hidden&&!document.querySelector('dialog[open]'))roomElapsed+=Math.max(0,time-(last||time));last=time;step(dt);draw();if(!window.KindlingBoot.ready)window.KindlingBoot.done();requestAnimationFrame(frame);}
 $('retry').onclick=()=>{closePanel($('loss'));load();};
 setInterval(refreshLives,1000);
 $('settings').onclick=()=>openPanel($('prefs'));$('close').onclick=()=>closePanel($('prefs'));
@@ -1948,7 +1958,7 @@ function hubShell(){
  home.innerHTML='<div class="home-top"><p id="home-lives" aria-live="polite"></p><button id="home-settings" aria-label="Settings">⚙</button><button id="home-sound" aria-pressed="true">Sound on</button></div><h1 class="home-title">Kindling</h1><p class="home-subtitle">A little warmth. A world of wonders.</p><nav class="home-table" aria-label="Your hearth"><button id="home-daily-open" class="home-door" style="--ink:#17dabb"><i aria-hidden="true">☀</i>Daily<small id="home-daily-hint"></small></button><button id="home-stats" class="home-door" style="--ink:#d83ef7"><i aria-hidden="true">✦</i>Stats</button><button id="home-level"><strong id="home-number"></strong><b id="home-genre"></b><span>Play</span></button><button id="home-help" class="home-door" style="--ink:#fbe0aa"><i aria-hidden="true">❧</i>How to Play</button><button id="home-gallery" class="home-door" style="--ink:#f87c97"><i aria-hidden="true">▧</i>Gallery</button></nav><p id="home-credit">Designed and Made by Relic &amp; Ember Studios</p>';
  const card=document.createElement('dialog');card.id='home-daily';card.className='onboarding-card';card.innerHTML='<h2>Daily warmth</h2><div id="home-daily-body"></div><button id="home-daily-close">Back to the hearth</button>';
  document.body.append(home,card);
- $('home-level').onclick=()=>load();$('home-settings').onclick=()=>$('settings').click();
+ $('home-level').onclick=()=>{if(!roomRestore())load();};$('home-settings').onclick=()=>$('settings').click();
  $('home-sound').onclick=event=>{$('polish-settings').querySelector('button').onclick(event);hubRefresh();};
  $('home-daily-open').onclick=()=>openPanel(card);$('home-daily-close').onclick=()=>closePanel(card);
  $('home-stats').onclick=()=>$('stats-open').click();$('home-help').onclick=()=>$('learn').click();
@@ -1956,6 +1966,38 @@ function hubShell(){
  const back=document.createElement('button');back.id='home-return';back.textContent='Back to home';back.onclick=hubShow;$('prefs').querySelector('.settings-actions').prepend(back);
  // Reuse sound synchronization even when changed from the inherited settings card.
  new MutationObserver(hubRefresh).observe($('polish-settings'),{subtree:true,childList:true,characterData:true});
+}
+
+
+/** One optional pause, with no new reward rhythm or durable save keys.
+ * Park actual nodes so gift dismissal handlers survive a Daily or Home visit.
+ */
+let roomElapsed=0,roomPending=null;
+const roomNext=$('next').onclick;
+/** Suspend only an endless win. A Daily clear must never overwrite its return room. */
+function roomPark(){if(daily.active||!won||!$('win').open)return;roomPending={level,nodes:[...$('win').childNodes]};closePanel($('win'));$('win').replaceChildren();roomBase();}
+/** Restore presentation without awarding, recording or advancing a second time. */
+function roomRestore(){if(!roomPending)return false;const saved=roomPending;roomPending=null;level=saved.level;load();$('win').replaceChildren(...saved.nodes);roomWire();won=true;hearthWon=true;forgeAwarded=true;roomOpen();return true;}
+/** Reopening a parked win deliberately bypasses all clear hooks. */
+function roomOpen(){const panel=$('win');if(typeof panel.showModal==='function')panel.showModal();else{panel.setAttribute('open','');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');document.body.classList.add('dialog-open');}$('next').focus({preventScroll:true});}
+/** Reuse the shipped Next handler when rebuilding the temporary Daily shell. */
+function roomBase(){const panel=$('win');panel.innerHTML='<div aria-hidden="true">✦</div><h1></h1><p></p><button id="next">Next level</button>';$('next').onclick=roomNext;}
+/** Door listeners are presentation only. The inherited Next function remains authoritative. */
+function roomWire(){$('room-home').onclick=()=>{roomPark();hubShow();};$('room-daily').onclick=()=>{roomPark();dailyStart();};}
+/** Warm facts from the completed attempt, not comparison or pressure. */
+function roomRender(previous){
+ const panel=$('win');let box=$('room-summary');if(!box){box=document.createElement('section');box.id='room-summary';box.className='room-summary';box.setAttribute('aria-label','Between levels');box.innerHTML='<p id="room-cleared"></p><p id="room-time"></p><p id="room-record" hidden></p><p id="room-tools"></p><p id="room-up"></p>';panel.querySelector('p').after(box);}
+ const n=level+1,genre=daily.active?daily.genre:endlessDefinition(n).block,nextNumber=daily.active?daily.endlessLevel+1:n+1,nextGenre=endlessDefinition(nextNumber).block,inks=['#fcbe08','#f1281e','#17dabb','#d83ef7','#f87c97','#027def'];
+ box.style.setProperty('--cleared-ink',inks[genre]);box.style.setProperty('--next-ink',inks[nextGenre]);
+ $('room-cleared').textContent=(daily.active?'Daily cleared':'Level '+n+' cleared')+' · '+DAILY_GENRES[genre];
+ const duration=mode==='seek'&&seek?seek.scene.def.seconds*1000-seek.left:(mode==='memory'||mode==='difference')&&extra?extra.elapsed:roomElapsed;
+ const seconds=Math.max(0,Math.round(duration/1000));$('room-time').textContent='Clear time · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+ const current=polishRecords[String(n)],improved=!daily.active&&previous?.cleared===true&&current&&['time','slips','moves','losses'].some(k=>Number.isFinite(current[k])&&Number.isFinite(previous[k])&&current[k]<previous[k]);
+ $('room-record').hidden=daily.active||(!improved&&previous?.cleared===true);$('room-record').textContent=improved?'✦ A new personal best': '✦ A first keepsake for this level';
+ $('room-tools').textContent=daily.active?'Daily keeps your tools just as they were.':forgeStock.progress+' of 3 clears toward '+FORGE_NAMES[FORGE_ORDER[forgeStock.cursor]]+' · up to 3 charges each';
+ $('room-up').textContent=(daily.active?'Back to ':'Next up · ')+'Level '+nextNumber+' · '+DAILY_GENRES[nextGenre];
+ let doors=$('room-doors');if(!doors){doors=document.createElement('nav');doors.id='room-doors';doors.className='room-doors';doors.setAttribute('aria-label','Room doors');doors.innerHTML='<button id="room-home">Home</button><button id="room-daily">Daily</button>';panel.append(doors);}
+ $('room-daily').hidden=daily.active;roomWire();
 }
 
 forgeShell();dailyShell();onboardingShell();hearthShell();hubShell();
