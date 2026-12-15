@@ -2,43 +2,47 @@
 
 Updated December 14, 2026, America/New_York.
 
-## Current build
+## Current build and authority
 
-Public static Pages game: https://thefoundationsofgaming.github.io/kindling/index.html?level=21
+Public retest: https://thefoundationsofgaming.github.io/kindling/index.html?level=21
 Repository: https://github.com/thefoundationsofgaming/kindling
-Single index.html with inline CSS and JavaScript, zero dependencies. DESIGN.md is append-only authority. This snapshot supersedes earlier snapshot language requiring Bird's sprite or strict first-hole rejection. Earlier gameplay evidence remains historical in canon, not a new device verification.
+Single index.html, inline CSS/JavaScript, zero dependencies, static Pages. DESIGN.md is append-only authority.
 
-## Latest measured policy
+Seek implementation: c10fd79b7e3caf3499be51f5468f5b01faf61de5.
+Owner ruling and deployed evidence canon: a3b8a55847ada1f03f876011cccc34aa3dc2f009.
+Pages run49461764162 succeeded for the implementation; published source matched it exactly. This snapshot has its own commit.
 
-Implementation: 1eb9d69c9664b22dee04549bb5b775fac273ca06.
-Measurement canon: 8e9228bd4610da087b9c40e339e52f147f6c7017.
+## Latest owner rulings
 
-A clean profile measured twelve public source JPEGs before sign-in. Original and in-page JPEG .9/.75/.5 variants yielded 48 full hole distributions. Every probe had zero magenta survivors, zero lost protected interiors and main component fraction 1. Tree gained a one-pixel unexpected hole at .9 and .75, reproducing the brittle first-hole rule. Butterfly's two-pixel unexpected hole is the largest observed. Bird's source has seven holes: two one-pixel authored key-core holes and five one-pixel unexpected holes.
+"Only show the objects that need to be found randomize its location"
+"Also when they click the item that's to be found remove it from the image."
 
-Unexpected enclosed four-connected holes of area <=4 are filled opaque from adjacent occupied RGB, subject to <=32 total repaired pixels per token. Four and 32 are judgment safety bounds informed by measurements, not measured Safari limits. Larger unexpected holes and excessive cumulative repair still reject. Authored holes containing an original RGB-distance <=60 pixel are left alone regardless of area. Large Lantern and Key openings remain transparent. Blanket morphological closing was considered and not applied because legitimate one-pixel key-core detail exists. No exposed silhouette dilation is performed.
+Distractors are retired from seek. Only requested find-list targets are composited over the unchanged room painting. The original per-level rosters and counts remain fixed, five at21 through nine at30. A separate per-level roster RNG preserves them. Fresh crypto entropy drives placement on every entry, retry, Seek again, restart/revisit and saved-level reload. Layouts are no longer identical across attempts. This explicitly supersedes seek placement determinism in earlier snapshot/canon language, not deterministic rules elsewhere. Progress persists; layout does not. Decoded source art remains cached, not generated scenes.
 
-Magenta survivor count and protected interior loss allowances remain zero, main component threshold remains .98, empty masks still reject, key core remains 60, feather remains 60 to120, occupied alpha remains128, longest source side remains256. Repaired RGB is checked again. Every subject's before/after margins, occupied/protected populations and all hole areas are in the dated canon section.
+Each find immediately repaints the clean room with only remaining targets at their existing positions and sizes, removing the found token, shadow and hit ownership. Find-list marks remain; the last find wins. Removed locations are empty, so a wrong tap there spends a slip. Five wrong taps are forgiven; sixth spends exactly one life.
 
-Bird graduates to its painted token. Across probes its silhouette remains one connected component and each unexpected hole is one pixel. All twelve subjects now use paintings; there is no automatic sprite fallback for a rejected subject. A new Bird painting is still an aesthetic option. The authored utility remains inactive.
+## Unchanged painted token policy
 
-## Preserved mechanics and failures
+All twelve subjects use painted cutouts, including Bird. Key core distance<=60, feather60to120, despill, cropped occupied alpha>=128, longest side256, cache, strict zero magenta/protected-interior loss, main component>=.98 and empty-mask rejection remain. Unexpected enclosed holes<=4pixels are repaired from adjacent occupied RGB, capped at32pixels per token. Larger unexpected holes and excessive repair reject with subject and metrics. Authored holes containing original key-core pixels remain transparent. No blanket closing, silhouette dilation or silent sprite fallback. Bird's source repairs five one-pixel unexpected holes. Earlier48probe source/recompression measurements remain historical evidence, not Safari certification.
 
-Mosaic levels1 to10, matching kiln11 to20, seek21 to30, forged mosaics31 to50. No new genre decision for31 to40. Findability remains >=80 percent visible and >=70 percent contrast-qualified at actual raster contrast >=1.5:1. Seek timers remain225,225,260,260,295,295,330,330,365,365 seconds. Five slips forgiven; sixth spends exactly one life. Life capacity10, refill300000ms. Persistence, deterministic scenes, query jumps, fit law and no user-facing version numbers remain unchanged.
+## Preserved mechanics
 
-Seek assets remain lazy. Successful subjects stay cached on retry; loading/fetch/decode/rejection failures use the warm placeholder, inert taps and no time or life spend. Explicit rejection includes subject, unexpected hole count, main fraction, magenta, lost interior and occupied metrics. No other subject silently becomes a sprite.
+Mosaic1to10, matching11to20, seek21to30, forged mosaics31to50. No new genre ruling for31to40. Seek target counts5,5,6,6,7,7,8,8,9,9 and timers225,225,260,260,295,295,330,330,365,365seconds are unchanged. Findability>=80percent visible and>=70percent simultaneously visible/contrast-qualified at actual raster contrast>=1.5:1, with5000placement attempts per subject. Exhaustion uses the paused error state, never relaxed fairness. Life capacity10, regen300000ms, zero-life lock, confirmation, query jumps, fit law, persistence and no user-facing version numbers remain.
 
-## Verification status at snapshot
+## Current deployed instrumentation
 
-Deployed verification canon: c47d081a346d7db1406f11ff0941225b466bc3d5. This replaces the earlier pending-at-snapshot status. Public deployed index.html matches the127919-character repaired implementation. All twelve subjects validate with main1, magenta0, protected-interior loss0 and fallbackfalse; Bird patches five pixels. Fresh native level21 requests only its room and twelve token JPEGs. Native levels1and11 reach ready with zero seek resource requests.
+A clean profile before private sign-in measured32published layouts, five at21 and three at each22to30. All32accepted, every signature distinct within its level, fixed rosters, no distractor objects, visibility1for every target. Worst qualified fraction .7001404494382022, margin .01404494382022percentage points above70percent. Minimum qualifying contrast1.5000315134840752, margin .0000315134840752. Visibility margin20percentage points. Canon stores per-level minima and seeds. A preliminary candidate level27 attempt exhausted placement for subject6 and failed closed; later candidate and deployed sweeps both32/32. Future random placement can still fail safely.
 
-All ten seek levels regenerate twice deterministically, every target-anchor call finds exactly one and every scene wins. All target visibility minima are1. Per-level minimum qualified fractions for21through30 are .7046783626,.7266355140,.7163742690,.7042606516,.7023060797,.7006578947,.7079439252,.7027027027,.7009162304,.7102803738. Timers remain unchanged. Six hundred more draws leave decodes/builds12/12. Five slips keep10lives; sixth leaves9and seventh spends no more. A1000ms tick spends1000ms; settings pauses10000ms completely.
+Five level21 target-anchor taps each found exactly one; found/list counts1to5, fifth won. After each, found occupied pixels exactly matched pristine room and unfound occupied pixels had zero changes; all remaining positions/sizes stayed fixed. Five misses preserved10lives; sixth left9/lost; seventh charged nothing. Controlled zero-life tap found nothing; one regen tick restored one life and unlocked. Seek again confirmation yielded a fresh signature. Restart cancel preserved layout; confirmation reset to1with10lives; revisiting21was fresh. Controlled next handlers traversed20match3to21seek and30seekto31mosaic, not full solves of20/30. Native no-query reload restored saved displayed21 with a new signature, seeds941268500and4116391077.
 
-Fault-injected deployed source rejects a five-pixel Fish hole with explicit subject/metrics and no timer/life spend, and silently patches a four-pixel hole. Actual forced404and simulated decoder exception both display explicit inert error states with unchanged lives and no active timer. Removing faults and retrying reaches ready. Successful subjects remain cached: rejected-hole recovery totals13decodes/12builds, missing/decode recovery12/12. Early failure counts can include still-pending image tasks and are not settled totals.
+Fresh native1and11requested zero seek resources/decodes. Fresh21requested exactly its room and12token-source JPEGs; room decode/paint1/1, token decode/build12/12. Six hundred draws kept12/12and cache size12. All12subjects validated without fallback, Bird patched5. Forced room404, decode rejection and placement exhaustion each produced explicit inert paused UI, no life spend, and recovered on retry after restoring the fault. Gross token topology failure behavior remains unchanged and is documented by the prior deployed regression canon c47d081a346d7db1406f11ff0941225b466bc3d5, not newly relabeled here.
 
-Level21and nine-target level30 fit at exact390x844,320x568,375x667,430x932,768x1024,1280x800,844x390. Document scroll dimensions match each viewport, board/footer stay in bounds, narrowest level30list/footer gap9.614593505859375CSSpx. Numeric probes, resource timing, actual raster audits and computed rectangles were used, never canvas screenshots. The temporary harness used scriptless HTML and one explicit script execution, avoiding duplicate decorative initialization; no harness hooks or faults ship. Persistence and full transitions remain historical regression evidence, not newly repeated tests. Physical Safari remains unverified.
+Seven native game iframe inner sizes390x844,320x568,375x667,430x932,768x1024,1280x800,844x390had matching document scroll dimensions and in-bounds board. Numeric raster audits, resource entries and DOM bounds were used, never canvas screenshots. Temporary instrumentation and forced faults do not ship.
+
+## Timing
+
+Same m3Random(level*3127),100samples each, orientation8to15seconds, search14to28plus1.5tap seconds per target,12percent distraction chance15to30seconds. Levels21,22,23,24,25,26,27,28,29,30each scored100/100within their unchanged timers. Means139.138,137.575,165.561,166.830,187.734,190.685,210.289,214.863,234.574,237.132seconds. All look generous and possibly over-timed on paper. The prescribed model has no object-density parameter, so no simulated recognition speedup is invented. No timer change without the owner. Human success is not guaranteed.
 
 ## Real device check
 
-Owner's iPhone12 Pro Max Safari error was exactly: "Atelier paused. Cutout rejected: Tree holes=1 main=1.00000 magenta=0 interior=0 occupied=30843. Use Seek again to retry. No life spent."
-
-The owner must fresh-load the retest link after deployment and check healthy paintings, Bird recognition, taps, rotation, browser chrome/safe areas, memory and frame pacing. Recompression is only a sensitivity proxy. Do not claim real Safari success until observed. No offline codes from the linked Pixel9a are authorized. Future work should sign in only after all pixel measurements are recorded.
+Fresh-load the public retest link on the physical iPhone. Painted room readability, Bird recognition, touch comfort, removal feedback, randomization feel, rotation, browser chrome/safe areas, memory and frame pacing remain device judgments. No physical Safari success is claimed. The earlier Tree decoder pinhole report remains in canon. No offline codes from the linked Pixel9a are authorized. Pixel measurements must precede private sign-in.
