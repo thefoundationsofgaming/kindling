@@ -1,65 +1,56 @@
 # Kindling working snapshot
 
-December 15, 2026. The between-levels room now wears the levels' existing painted house. Relic asked for the same wood grain, look and feel. Ember's delegated rulings remain his to overrule. Build autonomously and report each result. Physical iPhone pixels remain his visual verdict.
+December 15, 2026. Relic reported that the home still looked like the old one. The hub structure was already correct. This pass dresses that front room in the painted house shared by the levels and the between-levels room. Ember's delegated rulings are Relic's to overrule. Build autonomously and report each result. Physical iPhone pixels remain his visual verdict.
 
 ## Commits and rollback
 
-Rollback: 4c9d6cce70e78af7dc234723c7fb8c0e27a9062e
+Rollback: 57056e85775124ef04e387bb2c1b4e463f85c3e1
 
-1. 78c2184eb4ef2ff6fe86a634ca4102373a76c1f6: share the painted shell cache, existing banner glaze and gilt rim with the room.
-2. bd88491c3b1d7dc05ebdbdb8018715848194ed8e: append delegated rulings, unchanged boundaries and instrumented evidence to DESIGN.md. Its entire prior prefix is preserved byte for byte.
-3. This snapshot is its own final commit. Its SHA belongs in the closeout report.
+1. aae09b7f447b8c9f94ae9c6e94d9d2114fa30c8f: dress the home with the shared painted stage, existing fired-glass glaze and gilt.
+2. a8155f68cae285be308c7ebd8a676ec70d7f1869: append the seven delegated rulings, checks, unchanged scope and isolation incident to DESIGN.md. The full prior prefix was checked byte for byte.
+3. This working snapshot is its own final commit. Its SHA belongs in the closeout report.
 
 Source: https://github.com/thefoundationsofgaming/kindling/blob/main/index.html
 Canon: https://github.com/thefoundationsofgaming/kindling/blob/main/DESIGN.md
-Live: https://thefoundationsofgaming.github.io/kindling/
+Live main screen: https://thefoundationsofgaming.github.io/kindling/
+Retest Mosaic: https://thefoundationsofgaming.github.io/kindling/?level=1
+Retest Atelier seek: https://thefoundationsofgaming.github.io/kindling/?level=21
+Retest Memory pairs: https://thefoundationsofgaming.github.io/kindling/?level=31
 
-## Same house, existing art
+## Seven delegated rulings, each his to overrule
 
-Ember's delegated ruling, Relic's to overrule: the source of truth is the actual painted stage used by all six genres. A shared CSS property initially points to photo-732be0a7.jpg. The existing paintShell resize export updates that property once for both game and room. The original painted wall, arch and hearth are reused as a whole composition within the room bounds. No new crop asset, invented grain, art dependency or procedural stand-in was added. The separate room-only CSS grain is gone.
+1. Same house, front door edition. My delegated ruling, his to overrule: home shares --house-backdrop with game and win. It starts with photo-732be0a7.jpg and uses the existing published painted shell resize cache. The actual wall, arch and hearth painting remains the source. No new procedural grain or painted imitation.
+2. Furniture gets the craft. My delegated ruling, his to overrule: title, top bar, lives plaque, settings, sound, central level door and four smaller doors use the existing banner glaze, gilt colors, inset highlights and lower lip shadows. The central door remains the warm centerpiece, with level and genre in their ink. Tagline and exact credit stay.
+3. No new art or dependencies. My delegated ruling, his to overrule: only existing assets and CSS treatments. No image asset, crop, dependency, export path or service worker is added.
+4. Behavior stays shipped. My delegated ruling, his to overrule: lives regeneration ticks and FULL, settings, master sound toggle, current-level Play, Daily genre and streak, original cards, welcome then home, returning-player home, jump bypass, Back to home and hearth tone keep their original code. Card contents and onboarding rules are untouched.
+5. Fit and comfort hold. My delegated ruling, his to overrule: retain the shipped grid, landscape arrangement and door minimum sizes. Compact top-plaque padding and type leave doors roomy. All seven requested viewport checks passed. No motion is added.
+6. No new idle work. My delegated ruling, his to overrule: home consumes the existing cache through CSS. No new drawing, export, scheduler or animation loop. Existing home idle branch remains unchanged.
+7. Nothing else moves. My delegated ruling, his to overrule: all puzzle, save, room, audio, error and loading rules remain source-identical. The change is a documented appended home-only CSS block.
 
-Ember's delegated ruling, Relic's to overrule: the room title joins the existing level-control fired-glass CSS and banner face. The room rim and title share the banner's four gilt edge colors. Borders and shadows are existing language, not a new painted imitation. The loss panel remains outside these selectors. This is source-level and computed-style sharing, not proof that the room looks right on Relic's iPhone.
+## Protected foundations and room behavior
 
-Ember's delegated ruling, Relic's to overrule: no new clear-time work. The same existing resize export is published to a root CSS variable instead of the game alone. No new canvas allocation, export, scheduler, listener, animation loop or asset path. Browser compositing cost and modest-phone transition timing still require physical-device judgment.
+Single inline HTML/CSS/JS, static GitHub Pages and no dependencies. Endless sixty-level cycle: mosaic eating 1-10, matching kiln 11-20, atelier seek 21-30, memory pairs 31-40, spot the difference 41-50 and forged mosaic 51-60, repeating with capped difficulty. Lives cap ten and regenerate one per five minutes. Slips, timers, minimum-ten law, boosters, Daily Challenge, onboarding, stats, milestones, records, gallery pagination at twenty, retryable loading errors, restart confirmation, ambient recipes and lazy loading are unchanged.
 
-## Room rules stay shipped
+Boosters remain Tongs, Hammer, Lantern and Bellows, one charge each three clears, cap three each. The between-levels room and its parked-win flow are untouched: Next advances through the original handler, Home parks actual win nodes, hub Play restores them, Daily preserves the parked endless win, and restoration does not re-award or advance. Parked state is session-only. Shared sound and reduced-motion settings remain authoritative.
 
-One win panel is the between-levels room. Cleared level and genre, active clear time, first keepsake or actual improved-best badge, booster progress and next tool, and next level/genre in its ink remain unchanged. The first badge hides on non-improving replay. No extra celebration, pressure, shop or forced dismissal is introduced. Tools still earn one charge every three clears in Tongs, Hammer, Lantern, Bellows order, capped at three each.
+Core inks remain amber #fcbe08, red #f1281e, teal #17dabb, violet #d83ef7, rose #f87c97, cream #fbe0aa and blue #027def. Credit stays Designed and Made by Relic & Ember Studios.
 
-Next uses the original handler and advances/saves immediately even with a gift undismissed. Home parks actual win nodes and returns to the hub; hub Play restores them. Daily starts directly, and its exit or inherited completed-attempt Next restores the parked endless win. Restoring does not re-award, re-record or advance. Parked state remains session-only. Gifts keep their existing once-only presentation and dismissal. The small loss panel stays unchanged.
+## Evidence and limits
 
-Ember's delegated ruling, Relic's to overrule: keepsakes scroll above always-visible doors. Next stays at least forty-eight pixels high; Home and Daily at least forty-four. Reduced-motion settings remain authoritative. The shared sound switch still mutes; the current genre tone continues through the win panel, with inherited hearth tone on Home.
+Source is 216731 characters against rollback 215050. Removing the added CSS reconstructs rollback byte for byte. Both script bodies parse and are unchanged. Source commit was read back after writing; live index text exactly matched the intended file. Its Pages deployment succeeded. Canon commit readback from its pinned SHA matched original plus appendix exactly, with the full 299699-character prefix preserved. Fresh content was read before each commit. Newly written text has no em or en dashes.
 
-Next-up inks remain amber #fcbe08, red #f1281e, teal #17dabb, violet #d83ef7, rose #f87c97 and blue #027def. Cream #fbe0aa remains in the palette.
+Corrected tests used inert-image hosting and isolated blob documents with a memory-only storage prefix parsed before execution. No inspection page was published. No canvas screenshot was used. Tests were instrumented, not visual judgments.
 
-## Protected foundations
+- Fresh fixture: Level 1 Mosaic in amber, welcome then home, today's Mosaic Daily and zero-day streak, ten lives and FULL. All four doors and settings opened and closed existing cards. Play started Level 1 Mosaic and Back to home returned. Nine lives displayed 5:00; moving only the synthetic timestamp restored ten and FULL.
+- Returning fixture: Level 21 Atelier seek in teal, direct home without welcome. Seeded ladder, records, losses, sound and lives strings survived home entry unchanged. Baseline and dressed documents created identical inherited additive onboarding and hearth keys. All six labels and inks passed at levels 1, 11, 21, 31, 41 and 51. A synthetic query string passed through the existing startup parser and boot branch to start Level 31 Memory pairs with home bypassed; this was not a live jump against the real save.
+- Computed backgroundImage was equal for home, game and win and used the painted data cache. Home controls had glaze, gilt and shadows; title and labels had their intended treatments. All seven sizes passed bounds, pairwise overlap, element overflow, text Range overflow and button minimum forty-four pixels: 390x844, 320x568, 375x667, 430x932, 768x1024, 1280x800 and 844x390. A long Daily hint also passed. Reduced-motion class checks found no home animation; added CSS contains no animation or transition.
+- Baseline and dressed returning fixtures each recorded seven image resource entries across the same six existing paths, 78 drawImage calls, one initial frame request and one interval. In a fresh fixture, 120 manually advanced existing frame callbacks added no drawing, interval or timeout; the existing next-frame request remained. Re-entering home added no drawing, frame request, interval or timeout. Automatic frames were suppressed in the harness, so this is idle-branch instrumentation, not a physical-device timing trace. Exports were not separately counted; no export code was added or edited.
+- Home resolved to the hearth audio identity. Sound off cleared the current ambient graph and sound on restored the enabled flag. Speaker output, acoustic comfort and every gesture/device combination remain unverified.
 
-Ember's delegated ruling, Relic's to overrule: nothing else moves. Single inline HTML/CSS/JS static game, no dependencies, no service worker. Endless sixty-level cycles of mosaic eating, matching kiln, atelier seek, memory pairs, spot the difference and forged mosaic repeat with capped difficulty. Ten lives, one per five minutes; forgiving slips; simulation timers; minimum-ten mosaic law; boosters; Daily; onboarding; stats and milestone gifts; records; gallery pagination; hub; retryable loading errors; restart confirmation; saved progress; ambient recipes and lazy loading stay intact. Credit remains Designed and Made by Relic & Ember Studios.
+## Verification incident, do not erase
 
-## Evidence from this dress pass
+An early isolation prefix had a syntax error. Its document reached the existing Level 21 home rather than the intended memory-only fixture. The frame was removed after discovery. No level was played, no reset occurred and no deliberate save edit was performed. This violated the no-real-save inspection restriction. Real-save noninterference cannot be certified from that attempt; no further inspection of the real save was made. The incident was reported before continuing and is recorded in canon. The corrected prefix was parsed before all later fixtures. Never describe this pass as never having read the real save or as certifying that save untouched.
 
-Fresh source was read before each commit and the changed files read back afterward. Source is 215050 characters, compared with 214667 at rollback. Both production scripts parse. Reversing eight focused replacements reconstructs the complete original source exactly. All other segments, including puzzle algorithms, audio recipes, storage and room routing, are byte-identical. Asset references and frame-scheduler occurrences match rollback. Newly written text has no em or en dashes.
+## Remaining judgment
 
-Testing used an inert manifest page with isolated srcdoc frames. A frame-local in-memory store was installed before game scripts, with a synthetic displayed-Level21 save and unrelated sentinel. Relic's real save was never read or modified. Asset bootstrap and frame scheduling were suppressed. Dormant raster read/export operations were disabled only in fixtures; no canvas screenshot or pixel read was used. No test page was published.
-
-- An actual terminal-state matching clear opened the room with Level11, Matching kiln, 1:05, first keepsake, Tongs progress and red Level12. It was not a full player clear.
-- Computed room backdrop equals the game backdrop; computed rim equals the banner rim; computed title glaze equals the banner glaze. Initial asset sharing was exercised; the resize-cache publication is verified by the focused source change, not by exporting pixels in a fixture.
-- First-record, non-improving replay and improved-best badge cases passed. Genre facts and next-up inks passed at displayed levels 1, 10, 11, 20, 21, 30, 31, 40, 41, 50, 51, 60, 61, 300 and 301. These were presentation-state fixtures.
-- Home and Daily exit restored the exact original room nodes and preserved the synthetic bag without advancing. A gift dismissed once and did not recur. Next also advanced to internal eleven and saved it with a gift still undismissed. Loss DOM stayed identical.
-- Twenty-four grouped gifts passed bounds, text overflow, overlap, door visibility and touch-size checks at 390x844, 320x568, 375x667, 430x932, 768x1024, 1280x800 and 844x390. Next measured forty-eight pixels; both doors forty-four. Only keepsakes scrolled where needed.
-- Original and changed fixtures produced identical synthetic startup saves, lifecycle results, lazy token/painting counters and inherited error-surface text. Token and painting counters stayed at zero in the targeted no-bootstrap tests. This is not a new full asset-bootstrap test.
-- Reduced-motion settings removed gift animation. A mocked audio graph confirmed the matching tone identity survives the panel and the sound toggle performs immediate cleanup. No acoustics were measured.
-- A short isolated idle sample added zero room animations, graph builds or scheduled frames. The frame scheduler was stubbed; this is not a physical-device frame-time benchmark. Source inspection confirms no added per-frame path or clear-time raster work.
-
-The live index fetched without executing the game matched the committed source exactly after the dress deployment. GitHub Actions showed successful Pages deployments for source and canon. The closeout report checks the final snapshot deployment separately.
-
-Unverified: physical iPhone pixels, font rendering, composition, warmth, exact visual match, touch feel, acoustic comfort and modest-phone transition/frame timing. Full six-genre player clears, native art bootstrap and every inherited error branch were not rerun in this dress pass. Untouched-source identity is regression evidence, not a claim to have played every path. The iPhone visual verdict remains Relic's.
-
-## Live retest links
-
-Main home: https://thefoundationsofgaming.github.io/kindling/
-Chapter crossing: https://thefoundationsofgaming.github.io/kindling/?level=10
-Seek crossing: https://thefoundationsofgaming.github.io/kindling/?level=20
-Forged crossing: https://thefoundationsofgaming.github.io/kindling/?level=60
-
-The room appears after a clear. Ordinary play links use the player's normal save when opened. Instrumentation never opened a running top-level game against that save.
+All error branches and full gameplay were not re-exercised; their source remains byte-identical. Physical iPhone safe areas, pixels, display-condition legibility, acoustic comfort and whether home now reads as the same painted house remain unverified. The owner's phone and eye are the visual verdict. Retest in a private tab for a fresh save and keep the normal saved game quiet. No rule or behavior change is authorized by a visual retest.
