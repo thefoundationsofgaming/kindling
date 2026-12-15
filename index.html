@@ -159,6 +159,14 @@ footer button{width:18%;height:65px;padding:8px}
 #daily-past{font-size:11px;border-radius:8px;background:#48271d;min-height:84px}
 #game.daily-playing footer#forge-shelf{display:none!important}
 #daily-history{max-height:85vh;overflow:auto}#daily-list{text-align:left;font-size:14px}#daily-list p{padding:8px;border-bottom:1px solid #edb05d66}
+
+/** Text cards use a bounded flex column so the close control never scrolls away. */
+.onboarding-card{width:min(92vw,440px);max-width:calc(100vw - 16px);max-height:calc(100svh - 24px);padding:16px;border:3px ridge #fcbe08;border-radius:20px;background:radial-gradient(ellipse at top,#713820,#351c18);color:#fbe0aa;font:16px/1.3 Georgia,serif;overflow:auto;box-shadow:inset 0 1px 6px #fcbe0844,0 6px 24px #0008}
+.onboarding-card[open]{display:flex;flex-direction:column;gap:10px}.onboarding-card h1,.onboarding-card h2,.onboarding-card p{margin:0}.onboarding-copy{min-height:0;overflow:auto;text-align:left;font-size:14px;line-height:1.3}.onboarding-copy p+p{margin-top:8px}.onboarding-card button{flex-shrink:0;min-height:44px;padding:8px;border-radius:12px;background:linear-gradient(#944a22,#582619)}
+/* Reuse only the inherited hint band, never a puzzle or a tool's touch area. */
+#hint{visibility:hidden}#learn{position:absolute;bottom:96px;left:9%;width:82%;height:32px;padding:1px 5px;border:1px ridge #edb05d;border-radius:8px;background:linear-gradient(#713820,#351c18);color:#fbe0aa;font:12px/14px Georgia,serif;box-shadow:inset 0 1px 3px #fcbe0844}
+#game:is([data-mode="memory"],[data-mode="difference"]) #learn{bottom:100px;height:26px;font-size:11px;line-height:12px}
+
 </style></head><body style="background:#21120f;color:#ffedcd"><section id="boot-notice" role="alert" style="position:relative;z-index:100;display:block;margin:12px auto;padding:16px;max-width:440px;background:#54251c;color:#fff0ce;border:2px solid #eab25c;border-radius:12px;font:16px Georgia,serif"><strong id="boot-title">Warming the kiln...</strong><p id="boot-detail">The board should appear in a moment. If this message stays, reload the page.</p><button onclick="location.reload()" style="padding:10px 16px;background:#8b351f;color:#fff0ce;border:1px solid #eab25c;border-radius:10px">Reload game</button></section><noscript><p style="padding:20px;background:#54251c;color:#fff0ce">Kindling needs JavaScript to play. Enable JavaScript in Safari settings, then reload this page.</p></noscript><script>
 /** Install an independent, old-syntax error surface before parsing the game script. */
 (function(){
@@ -184,6 +192,51 @@ const memoryStore=Object.create(null);
 let storageAvailable=true;
 function readSaved(key){try{const value=window.localStorage.getItem(key);if(value!==null)memoryStore[key]=value;return value===null?(memoryStore[key]||null):value;}catch(error){storageAvailable=false;return memoryStore[key]||null;}}
 function writeSaved(key,value){memoryStore[key]=String(value);try{window.localStorage.setItem(key,String(value));return true;}catch(error){storageAvailable=false;return false;}}
+
+/** Read only onboarding flags. Legacy saves are grandfathered before link overrides.
+ * @returns {object} Durable welcome and six independent genre flags.
+ */
+function onboardingRead(){
+ let flags=null;try{flags=JSON.parse(readSaved('kindling-onboarding'));}catch(error){/* A damaged optional flag is not progress loss. */}
+ const legacy=[STORAGE,'kindling-records','kindling-losses','kindling-tools','kindling-daily','kindling-lives'].some(key=>readSaved(key)!==null);
+ // Presence of an older save is conservative evidence of a returning player, even at level one.
+ if(!flags||typeof flags!=='object'||!Array.isArray(flags.genres))flags={welcome:legacy,genres:Array(6).fill(legacy)};
+ return {welcome:flags.welcome===true,genres:Array.from({length:6},(_,i)=>flags.genres[i]===true)};
+}
+const onboarding=onboardingRead();
+const onboardingGoals=[
+ 'Mosaic: choose chips from the bank to feed matching embers and fill the picture.',
+ 'Matching kiln: swap neighbors to line up three. Gather the shown colors.',
+ 'Atelier seek: find the painted tokens before the candle burns down.',
+ 'Memory pairs: turn over cards and find each matching pair.',
+ 'Spot the difference: tap what changed between the two paintings.',
+ 'Forged mosaic: feed the picture with matching chips on a finer grid.'
+];
+let onboardingGenre=null;
+/** Write only the additive flag key. Never rewrite ladder, lives, tools or records. */
+function onboardingSave(){writeSaved('kindling-onboarding',JSON.stringify(onboarding));}
+/** Restore the always available entry without changing puzzle input or clocks. */
+function onboardingDismiss(){onboardingGenre=null;const b=$('learn');b.textContent='How to Play';b.setAttribute('aria-label','How to Play');}
+/** Consume on first presentation, not on a win. A reload never repeats an offered hint. */
+function onboardingEnter(){
+ if(!$('learn'))return;onboardingDismiss();const genre=endlessDefinition(level+1).block;
+ if(onboarding.genres[genre])return;onboarding.genres[genre]=true;onboardingSave();onboardingGenre=genre;
+ // Only the inherited hint band is used. No dialog, timer, art load or input lock belongs here.
+ const b=$('learn');b.textContent=onboardingGoals[genre]+' Tap to tuck away.';b.setAttribute('aria-label',b.textContent);
+}
+/** Mount compact text-only help. All assets remain owned by their existing lazy paths. */
+function onboardingShell(){
+ const b=document.createElement('button');b.id='learn';b.type='button';$('game').append(b);
+ const help=document.createElement('dialog');help.id='learn-card';help.className='onboarding-card';help.setAttribute('aria-labelledby','learn-title');
+ help.innerHTML='<h2 id="learn-title">How to Play</h2><div class="onboarding-copy"><p><strong>Mosaic</strong> Choose chips from the bank. Their embers eat matching colors to fill the picture. Five can travel at once.</p><p><strong>Matching kiln</strong> Swap neighbors to line up three. Collect the shown colors before your moves run out.</p><p><strong>Atelier seek</strong> Find the painted tokens before the candle burns down.</p><p><strong>Memory pairs</strong> Turn over cards and match every pair.</p><p><strong>Spot the difference</strong> Tap what changed between the two paintings.</p><p><strong>Forged mosaic</strong> Another picture to feed, with a finer grid.</p><p><strong>A forgiving hearth</strong> Keep up to ten lives. One returns every five minutes. Seek, memory and difference forgive five misses; the sixth spends one life.</p><p><strong>Tools</strong> Every three endless clears earn Tongs, Hammer, Lantern, then Bellows. Each holds three charges. Tap a tool to learn its use.</p><p><strong>Daily</strong> One shared puzzle per UTC day, without lives or tools. Your first finished attempt stays. Replays are for joy.</p><p>Six kinds repeat endlessly. Progress saves on this browser automatically. Nothing to buy.</p></div><button id="learn-close">Back to the hearth</button>';
+ const welcome=document.createElement('dialog');welcome.id='welcome-card';welcome.className='onboarding-card';welcome.setAttribute('aria-labelledby','welcome-title');welcome.innerHTML='<h1 id="welcome-title">Kindling</h1><p>A cozy endless game of six kinds of puzzles.</p><p>Your progress saves automatically on this browser. Nothing to buy.</p><button id="welcome-begin">Begin</button>';
+ $('game').after(help,welcome);b.onclick=()=>{if(onboardingGenre!==null){onboardingDismiss();return;}openPanel(help);};$('learn-close').onclick=()=>closePanel(help);$('welcome-begin').onclick=()=>closePanel(welcome);
+ onboardingDismiss();
+ if(!onboarding.welcome){onboarding.welcome=true;onboardingSave();openPanel(welcome);}else onboardingSave();
+}
+/** Flags are observable for tests, never a shortcut into gameplay state. */
+function onboardingAudit(){return {welcome:onboarding.welcome,genres:onboarding.genres.slice(),hint:onboardingGenre};}
+
 /** One UTC date seam owns daily identity. Tests may replace clock, never the seed rules. */
 const daily={active:false,date:null,seed:0,genre:0,endlessLevel:0,clock:()=>new Date(),baseline:0};
 const DAILY_GENRES=['Mosaic','Matching kiln','Atelier seek','Memory pairs','Spot the difference','Forged mosaic'];
@@ -1058,7 +1111,7 @@ function forgePicture(number){
 function pictureForLevel(index){if(daily.active&&daily.genre===0)return {...MAPS[1+daily.seed%2],tier:'easy'};if(index<3)return MAPS[index];const d=endlessDefinition(index+1),base=forgePicture(index+1),tier=Object.keys(TIERS)[Math.min(4,Math.floor(d.k/2)+Math.floor(d.rise/2))];return {...base,tier};}
 
 function load(){
- forgeReset();mode=endlessDefinition(level+1).mode;$('game').dataset.mode=mode;forgeShelf();modeCopy();polishRoomCard();
+ onboardingEnter();forgeReset();mode=endlessDefinition(level+1).mode;$('game').dataset.mode=mode;forgeShelf();modeCopy();polishRoomCard();
  if(mode==='mosaic'){$('hint').textContent='Choose a chunk. Five commitments. Open a path.';canvas.removeAttribute('tabindex');}
  pixels=[];swarms=[];pops=[];won=false;lost=false;locked=refreshLives()===0; if(locked)openPanel($('rest'));
  if(mode==='memory'||mode==='difference'){extraLoad();return;}
@@ -1582,7 +1635,7 @@ function polishShell(){const dialog=document.createElement('dialog');dialog.id='
 polishShell();
 
 /** Read-only instrumentation supports live checks without granting a solve or state mutation shortcut. */
-window.kindling={daily:{audit:dailyAudit,date:dailyDate,definition:dailyDefinition,start:dailyStart,exit:dailyExit,setClock:clock=>{daily.clock=clock;dailyRefresh();}},endlessAudit,definition:endlessDefinition,snapshot:()=>({boosters:forgeAudit(),polish:{records:JSON.parse(JSON.stringify(polishRecords)),opened:polishOpened,sound:polish.sound,reduce:polish.reduce,gesture:polish.gesture,sounds:polish.sounds,hints:polish.hints,finds:polish.finds},mode,tokens:{build:SEEK_BUILD,...seekTokenStats},seekAssets:{...seekPaintStats,cachedLevels:[...seekPaintings.keys()]},seek:mode==='seek'&&seek?{definition:seek.scene.def,placementSeed:seek.scene.placementSeed,visibleIds:seek.scene.targets.filter(t=>!seek.found.has(t.id)).map(t=>t.id),objectCount:seek.scene.objects.length,remainingMs:seek.left,strikes:seek.strikes,found:[...seek.found],signature:seek.scene.signature,rules:SEEK_RULES,stats:{...seekStats},paintings:{...seekPaintStats},targets:seek.scene.targets.map(t=>({id:t.id,subject:FORGE_SUBJECTS[t.subject].name,anchor:t.anchor,audit:t.audit}))}:null,match3:mode==='match3'?{definition:m3.def,board:m3.board.slice(),moves:m3.moves,collected:m3.collected.slice(),phase:m3.phase,chain:m3.chain,cascades:m3.cascades,cleared:m3.cleared,reshuffles:m3.reshuffles}:null,forge:{...forgeStats,current:pictureForLevel(level).forge||null},deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:visiblePigmentRun(stock),offstage:stock.slice(visiblePigmentRun(stock).length),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:pictureForLevel(level).tier,tierParameters:TIERS[pictureForLevel(level).tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:pictureForLevel(level).title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
+window.kindling={onboarding:onboardingAudit,daily:{audit:dailyAudit,date:dailyDate,definition:dailyDefinition,start:dailyStart,exit:dailyExit,setClock:clock=>{daily.clock=clock;dailyRefresh();}},endlessAudit,definition:endlessDefinition,snapshot:()=>({boosters:forgeAudit(),polish:{records:JSON.parse(JSON.stringify(polishRecords)),opened:polishOpened,sound:polish.sound,reduce:polish.reduce,gesture:polish.gesture,sounds:polish.sounds,hints:polish.hints,finds:polish.finds},mode,tokens:{build:SEEK_BUILD,...seekTokenStats},seekAssets:{...seekPaintStats,cachedLevels:[...seekPaintings.keys()]},seek:mode==='seek'&&seek?{definition:seek.scene.def,placementSeed:seek.scene.placementSeed,visibleIds:seek.scene.targets.filter(t=>!seek.found.has(t.id)).map(t=>t.id),objectCount:seek.scene.objects.length,remainingMs:seek.left,strikes:seek.strikes,found:[...seek.found],signature:seek.scene.signature,rules:SEEK_RULES,stats:{...seekStats},paintings:{...seekPaintStats},targets:seek.scene.targets.map(t=>({id:t.id,subject:FORGE_SUBJECTS[t.subject].name,anchor:t.anchor,audit:t.audit}))}:null,match3:mode==='match3'?{definition:m3.def,board:m3.board.slice(),moves:m3.moves,collected:m3.collected.slice(),phase:m3.phase,chain:m3.chain,cascades:m3.cascades,cleared:m3.cleared,reshuffles:m3.reshuffles}:null,forge:{...forgeStats,current:pictureForLevel(level).forge||null},deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:visiblePigmentRun(stock),offstage:stock.slice(visiblePigmentRun(stock).length),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:pictureForLevel(level).tier,tierParameters:TIERS[pictureForLevel(level).tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:pictureForLevel(level).title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
 /** Start only after both owned art sources decode, then reuse all existing game rules. */
 
 /** Endless parameters depend only on displayed level, never on saved clear count.
@@ -1705,7 +1758,7 @@ function forgeTick(){if(forgePeek&&performance.now()>=forgePeek){forgePeek=0;if(
 function forgeAudit(){return {counts:{...forgeStock.counts},progress:forgeStock.progress,next:FORGE_ORDER[forgeStock.cursor],armed:forgeArmed,peeking:forgePeek>performance.now(),glowIds:forgeGlowIds.slice(),awarded:forgeAwarded};}
 /** Preserve the four hand-drawn icons and the inherited fired-glass button treatment. */
 function forgeShell(){const names=['bellows','tongs','hammer','lantern'];document.querySelectorAll('footer button').forEach((b,i)=>{const key=names[i];b.dataset.tool=key;b.onclick=()=>forgeArm(key);const label=document.createElement('span');label.textContent=FORGE_NAMES[key];b.append(label);});const d=document.createElement('dialog');d.id='forge-tray';d.innerHTML='<h2>Tongs</h2><p>Choose a whole chip. The tongs place it in the hearth.</p><div id="forge-choices"></div><button id="forge-cancel">Tuck away</button>';$('game').after(d);const law=document.createElement('p');law.id='forge-law';law.textContent='Forge tools are earned, never bought. Every three clears bring Tongs, Hammer, Lantern, then Bellows. Each keeps up to three charges. Replayed levels count too. No ads or real money, ever.';$('prefs').append(law);$('forge-cancel').onclick=()=>closePanel(d);forgeShelf();}
-forgeShell();dailyShell();
+forgeShell();dailyShell();onboardingShell();
 
 
 Promise.all([loadPainted(),loadCastleArt()]).then(()=>{load();requestAnimationFrame(frame);}).catch(error=>window.KindlingBoot.fail(error.message));
