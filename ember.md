@@ -1,77 +1,68 @@
 # Kindling working snapshot
 
-## December 15, 2026: home hearth shipped
+## December 15, 2026: the win is the room
 
-Relic's fresh Go approved a proper home screen in Kindling's cozy theme. His approved door set is Daily, Stats, How to Play and Gallery around the large current-level button. Lives, settings and sound are above it. All design choices below are Ember's delegated rulings, his to overrule. The phone remains the visual verdict.
+Relic freshly chose option A: grow the existing win panel into the between-levels room, not a second celebration. The choices below are Ember's delegated rulings, his to overrule. Build and report autonomously. The physical iPhone remains his visual verdict.
 
 ## Commits and rollback
 
-Rollback before this work: be79f9fab100b92b773054b3ec27f69284f10064
+Rollback before this work: 684abfdf1947148302ea8bb056cfff431f36a225
 
-1. a0722a829f2d98ca5868118c14b4e2281b16b916: home hearth source and targeted routing hooks.
-2. c90847ba958ed14a3e60ccd8eb887f3d1f74f056: forward the original home sound event to the existing sound gate. A synthetic click could not unlock or resume audio, so that was corrected before closeout.
-3. 9de8ca65eb464e766cbede90012914a068fdefb8: append-only home rulings and boundaries in DESIGN.md. Its entire previous prefix was preserved and read back exactly.
-4. This snapshot belongs in its own final commit. The closeout report supplies that commit SHA.
+1. a089325f57ffc0d740bea8b46355ecc3ea3edee2: grow the win into the room, with facts, record markings, tool progress, next genre ink and parked Home/Daily returns.
+2. 6cc8d4fc2adaec2767e76aaee7656ad17e507453: append delegated rulings and boundaries to DESIGN.md.
+3. fa295b73a833937e280ca0e01e87cf9c684cb0ed: keep Next and both room doors visible while long keepsakes scroll above.
+4. e55d65a1a1528a606d1a67e9b3cbdc2cae2c3408: append the visible-doors ruling and further isolated evidence.
+5. This snapshot is its own final commit. The closeout report supplies its SHA.
 
 Source: https://github.com/thefoundationsofgaming/kindling/blob/main/index.html
 Canon: https://github.com/thefoundationsofgaming/kindling/blob/main/DESIGN.md
+Live: https://thefoundationsofgaming.github.io/kindling/
 
-## Exact home rules
+## Exact room rules
 
-The normal front door is a CSS wood-grain home hearth, warm painted-feel plaques and fired-glass light. No new images or dependencies. No coins, shop, currency, ads, reward videos or pressure clutter. The large Play button shows the current displayed level and the exact genre name, with its genre ink, then calls the existing board load path.
+One rich win panel is the entire between-levels pause. No second celebration, delay, forced dismissal, shop, pressure, comparison or purchasable item. The completed displayed level and genre are named. Active clear time appears as minutes and seconds. Seek, memory and difference reuse their existing elapsed measurements. Mosaic and matching have a separate presentation clock that excludes open dialogs and is not multiplied by play speed. Simulation timers are unchanged.
 
-The top bar mirrors the inherited life state and regeneration countdown and adds FULL at ten. Settings opens the existing settings card. The sound toggle invokes its existing handler with the original event so its gesture gate remains intact.
+A first recorded clear gets a warm first-keepsake marking. A subsequent actual numeric improvement in the inherited time, slips, moves or losses record gets a new personal-best marking. Equal or worse replays do not. The inherited best-record line remains. Daily does not claim an endless record. The decorative forged preview is hidden here to keep the room compact; generation and gallery code are untouched.
 
-Daily shows today's UTC genre and the inherited participation streak. It opens a wrapper containing the exact existing Daily card and both its actions. Stats, How to Play and Gallery open their existing dialogs. Nothing was removed from those cards.
+Tool progress is the post-clear saved zero, one or two of three and the next tool in the inherited Tongs, Hammer, Lantern, Bellows rotation. Awards still happen every three clears, capped at three charges per tool. A full tool remains full and the inherited rotation continues. Daily neither earns nor spends these tools.
 
-Fresh saves see the shipped one-time welcome above home, then home. Existing saves see home without another welcome. Genre hints are still triggered only on board entry. Valid level and lvl links bypass home. The inherited startup parser is unchanged, including its invalid-link fallback.
+Next is primary and uses the exact original handler. It enters and saves the next endless level immediately. Home parks the exact win DOM nodes and returns to the hub without advancing the ladder. Hub Play restores that room. Daily starts directly and its exit or completed-attempt Next restores the parked endless win, not a replay or another award. Restoring bypasses clear, record and earning hooks. Parked win state is session-only; no new storage key or durable open-win promise was added.
 
-Settings offers Back to home. Exit closes other cards, invalidates in-flight room work, and restores the endless level when leaving Daily without advancing or writing the ladder. A new board entry hides home before the inherited load path. The win panel and Next stay as they were; there is no separate between-levels screen.
+The milestone queue, open-panel-only presentation, grouped one-tap dismissal and original gift functions are unchanged. Retaining actual nodes also retains dismissal handlers. Next works with an undismissed gift. A child arranger moves keepsakes into an inner scroll area while Next, Home and Daily remain visible. It does not rewrite gifts or reward persistence. Long content scrolls above the doors, not the whole dialog.
 
-Home selects the shipped quiet hearth ambience and skips all board step and draw calls. Entered boards select their existing genre room. Sound controls all audio and the existing background and interruption behavior remains. Home pause prevents a hidden puzzle timer or animation from advancing.
+Next-up names the next displayed level and genre in its ink: amber #fcbe08, red #f1281e, teal #17dabb, violet #d83ef7, rose #f87c97 and blue #027def. Cream #fbe0aa stays in the warm palette. CSS-only grain and glaze, no new assets or dependencies. Loss stays small and unchanged. Existing reduced-motion and sound gates control the room. Its genre tone continues through the win; Home invokes the existing hearth tone.
 
-Home touch targets are real viewport sizes instead of the scaled board targets. Short landscape puts the doors in two side columns around Play. Every added function has a JSDoc intent header and focused invariant comments. No test hooks ship.
+## Existing game and boundaries
+
+Kindling is a single inline HTML/CSS/JS static game on GitHub Pages. The endless sixty-level cycle remains mosaic eating, matching kiln, atelier seek, memory pairs, spot the difference and forged mosaic in ten-level chapters, repeating with capped difficulty. Ten lives, one life regenerated per five minutes, five forgiving misses then a life on the sixth in seek/memory/difference, untimed memory/difference and minimum-ten mosaic chips remain unchanged.
+
+UTC Daily keeps seeded genre rotation, first finished attempt and participation streaks. Onboarding, stats, durable milestone queue, per-level records, twenty-item gallery pages, home hearth and its four doors, settings/sound, jump links, retryable loading errors and warm restart confirmation remain. No service worker, new save migration, image or dependency. Credit stays Designed and Made by Relic & Ember Studios.
 
 ## Verification and its limits
 
-Fresh content was read before every commit and each committed file read back afterward. Both inline scripts parse. The original source has 200371 characters and corrected source has208005. Reversing the focused hub edits reproduces the complete rollback index.html exactly. The sound follow-up differs only in original-event forwarding. No extra em or en dashes were introduced. Existing algorithms, tuning, card contents, audio graph recipes, loader bodies, error branches and Next handler are byte-identical.
+Fresh content was read before each commit and each file read back afterward. Explicit commit refs were used when the HEAD content endpoint briefly returned older bytes. Canon preserves its entire pre-task prefix byte for byte. The final index has 214667 characters against 208005 at rollback. Reversing the enumerated focused edits reconstructs the complete original index exactly. Both scripts parse. All new text is free of em and en dashes. Original Next, loss, puzzle algorithms, tuning, record persistence, award bodies, loaders, retry branches and audio graph recipes remain byte-identical outside the named routing and presentation hooks.
 
-Initial implementation Pages deployment succeeded at https://github.com/thefoundationsofgaming/kindling/actions/runs/49640966277 . The corrected implementation deployment succeeded at https://github.com/thefoundationsofgaming/kindling/actions/runs/49641639603 . A no-store fetch of deployed index.html exactly matched the corrected committed source. The final report records snapshot deployment too.
+No inspection page ran against the owner's real save. An inert manifest page hosted isolated frames with frame-local in-memory localStorage installed before game scripts. Synthetic displayed-Level21 saves represented the supplied context, never a read of his actual save. Native startup fixtures resolved only the bootstrap asset promises and disabled frame scheduling. Targeted fixtures suppressed asset bootstrap. Dormant raster read/export methods were disabled only in fixtures because inspection guards reject their presence; production raster code is untouched. No canvas screenshots or pixel judgment.
 
-Instrumentation used an inert manifest page with isolated frame-local in-memory localStorage installed before any game script. No inspection page ran on the owner's real save. The real game was never opened as a running top-level page. No actual save content was read. Synthetic save patterns represent the supplied displayed-Level21 context, not an inspected copy of that save.
+Passed instrumented checks:
 
-Targeted fixtures suppressed asset bootstrap. Deployed-source native-startup fixtures stubbed only the two bootstrap loaders and disabled frame scheduling. Dormant raster export and read methods were disabled in fixtures only because browser inspection guards reject their presence. Production raster code remains unchanged. Verification used DOM rectangles, state, counters and controlled failures, not canvas screenshots or a visual pixel judgment.
+- A real terminal matching clear through its finish function opened the room. Actual Next entered displayed twelve, saved internal eleven and closed the win, including with a gift still undismissed. This was terminal-state instrumentation, not a full player run through each genre.
+- Correct facts and next ink at levels one, ten, eleven, twenty, twenty-one, thirty, thirty-one, forty, forty-one, fifty, fifty-one, sixty, sixty-one, three hundred and three hundred one.
+- First keepsake, hidden badge on worse replay and visible badge on actual improvement. Full-charge cap, progress reset and tool rotation with no false earned statistic at full cap.
+- Home and Daily return retained the exact same gift node and handler. A Daily clear and inherited Next returned to the original endless room/time. No duplicate award or gift. One-tap grouped dismissal and Next without dismissal passed.
+- Original and deployed-source fixtures produced identical synthetic Level21 startup saves, clear writes and lazy token/painting counters. Home and Daily round trips preserved the entire synthetic bag, including unrelated values, without advancing the ladder.
+- The separate active clock measured a real second at triple play speed and paused with settings open. All six genre room keys stayed unchanged through the win. Mute prevented tone events and reduced motion prevented gift glow.
+- All seven viewports 390x844, 320x568, 375x667, 430x932, 768x1024, 1280x800 and 844x390 passed gift-heavy DOM geometry checks. The dialog stayed bounded, text had no measured overflow, no horizontal overflow, keepsakes did not overlap Next and Next did not overlap the doors. Next and both doors stayed visible. Next is at least forty-eight pixels tall and the other doors at least forty-four. Only keepsakes scrolled where necessary.
 
-Verified in these fixtures:
+Refinement deployment succeeded: https://github.com/thefoundationsofgaming/kindling/actions/runs/49645158288 . A no-store live-source fetch matched the committed refined index exactly. The final report checks snapshot deployment separately.
 
-- Native startup: fresh welcome, dismissal to home at Level1, existing-progress home at displayed Level21 with Atelier seek and no welcome. Both original bootstrap loader invocations were retained. Home requested no seek painting or tokens.
-- Correct current level and genre. Matching entry uses the actual load path. A displayed21 seek entry calls the painting and shared token loaders once each.
-- Daily, Stats, How to Play and Gallery doors open and close their existing cards. Settings opens and closes. Daily hint matches a two-day participation streak, including a recorded loss, as inherited.
-- Life regeneration gives nine lives after one tick from eight, then10 and FULL after the final tick.
-- Native level11 jump bypasses home while the saved ladder remains20. A simulated terminal matching win opens the inherited win panel; actual Next loads displayed12, saves internal11 and stays on the board. This is a terminal-state fixture, not a full player clear.
-- Back to home restores hearth without advancing the ladder. Home frame calls neither step nor draw. All six board room identities are correct.
-- Original sound-event identity is preserved. A deterministic audio ownership shim built hearth, resumed hearth, matching and hearth graphs; mute stopped and disconnected all four and left no current or retiring graph. This verifies control routing and cleanup, not physical sound or new native audio rendering. The shipped graph recipes were not edited.
-- A controlled seek painting rejection keeps its retryable no-life-spent error. Returning home preserves supplied ladder, records, losses, tools and Daily values byte for byte. Life refresh and onboarding/ledger initialization retain their inherited writes.
-- Deployed-source home bounds, pairwise overlap, text scroll dimensions and touch targets pass at390x844,320x568,375x667,430x932,768x1024,1280x800 and844x390. All measured home controls are at least44 CSS pixels, with no measured overlap or text overflow. No fixture errors were reported.
+Unverified: physical iPhone pixels, font rendering, visual warmth, acoustic comfort, touch feel and full physical-device gameplay. Full six-genre player clears were not rerun. Untouched-source identity is regression evidence, not a claim to have exercised every inherited asset/error branch or every audio graph again. No real save content was read or modified by testing.
 
-The home feature adds zero asset requests. Existing lazy loader bodies and error branches are identical; the exercised seek entry still invokes the same two loaders. This is targeted invocation/source evidence, not a complete new network benchmark or every-genre playthrough. No inherited gameplay was retuned or reimplemented.
+## Retest doors
 
-## Inherited laws retained
+Main home: https://thefoundationsofgaming.github.io/kindling/
+Chapter crossing: https://thefoundationsofgaming.github.io/kindling/?level=10
+Seek crossing: https://thefoundationsofgaming.github.io/kindling/?level=20
+Forged crossing: https://thefoundationsofgaming.github.io/kindling/?level=60
 
-The endless repeating60-level cycle is mosaic eating1-10, matching11-20, seek21-30, memory31-40, difference41-50 and forged mosaic51-60, repeating forever with capped difficulty. Ten lives maximum, one per five minutes. Five forgiving misses then one life on the sixth in seek, memory and difference. Existing timers and minimum-ten law remain.
-
-Tongs, Hammer, Lantern and Bellows earn one charge every three endless clears, capped at three each. Daily keeps its UTC date seed, rotating genre, first finished attempt and participation streak. Onboarding, hints, stats, milestones, records, twenty-item gallery pagination, reduced motion, retryable loading, level links and warm restart confirmation remain. No new storage key, migration, service worker or dependencies. All core inks and board fit law remain. Designed and Made by Relic & Ember Studios.
-
-## Retest links
-
-Home: https://thefoundationsofgaming.github.io/kindling/
-Mosaic: https://thefoundationsofgaming.github.io/kindling/?level=1
-Matching: https://thefoundationsofgaming.github.io/kindling/?level=11
-Seek: https://thefoundationsofgaming.github.io/kindling/?level=21
-Memory: https://thefoundationsofgaming.github.io/kindling/?level=31
-Difference: https://thefoundationsofgaming.github.io/kindling/?level=41
-Forged mosaic: https://thefoundationsofgaming.github.io/kindling/?level=51
-
-## Relic's iPhone is the verdict
-
-Still unverified on the physical iPhone: painted feel and visual balance, Safari chrome and safe-area behavior, physical touch, native speaker warmth, gesture unlocking, interruption and background return, real mobile performance and long-session comfort. DOM fixtures are not that verdict. A complete new full-art end-to-end playthrough of every inherited genre was not part of these targeted probes.
+The room appears after a clear, not as a separate inspection route. These ordinary play links use the player's normal save if opened; instrumentation never opened them as a running top-level game.
