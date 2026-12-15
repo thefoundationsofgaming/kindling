@@ -225,6 +225,36 @@ body.at-home #game{visibility:hidden;pointer-events:none}
 #home-level{--shell-face:linear-gradient(180deg,#bd4536,#8e2026 65%,#741321);border-width:5px;color:var(--ink)}
 .home-door i,#home-number,#home-genre{color:var(--ink);text-shadow:0 2px 3px #21120f}
 .home-subtitle,#home-credit{color:#fbe0aa;text-shadow:0 1px 3px #21120f,0 0 6px #21120f}
+/** Anchor furniture to paintShell's hearth crop, without changing the owned painting.
+ * The cache is 480 wide, at least 720 tall. The hearth ends 267.60375
+ * below the clamped picture height. These viewport equivalents follow fit().
+ */
+#home{--hearth-floor:clamp(507.60375px,calc(31svh + 267.60375px),607.60375px);--fire-floor:clamp(423.76px,calc(31svh + 183.76px),523.76px)}
+/* The nav remains a semantic door group; its layout no longer drives the hearth door. */
+#home .home-table{position:absolute;inset:0;display:block;width:auto;max-width:none;max-height:none;min-height:0;margin:0;padding:0;pointer-events:none}
+#home .home-table>button{position:absolute;pointer-events:auto}
+/* Upper doors retain their comfortable wall placement above the fire. */
+#home-daily-open,#home-stats{top:29%;width:calc(50% - 23px)}
+#home-daily-open{left:12px}#home-stats{right:12px}
+/* Eight pixels include the cache's border rounding; the hearth stays exposed. */
+#home #home-level{top:calc(var(--hearth-floor) + 8px);left:50%;transform:translateX(-50%);width:min(300px,calc(100% - 32px));min-height:0;height:clamp(76px,14svh,118px);padding:5px 10px;font-size:18px}
+#home #home-level strong{font-size:clamp(25px,4svh,34px)}
+/* Rug doors use a compact inline icon row, leaving the credit its own quiet line. */
+#home #home-help,#home #home-gallery{top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 22px);width:calc(50% - 23px);height:48px;min-height:48px;padding:4px;font-size:17px}
+#home-help{left:12px}#home #home-gallery{right:12px;grid-column:auto;grid-row:auto}
+#home-help i,#home-gallery i{display:inline-block;font-size:21px;line-height:24px;margin-right:6px;vertical-align:middle}
+#home #home-credit{position:absolute;left:8px;right:8px;bottom:max(10px,env(safe-area-inset-bottom));font-size:12px;line-height:14px}
+/* Narrow portraits scale the cache by width. Clamp breakpoints are fit()'s, not guesses. */
+@media(max-width:480px) and (max-aspect-ratio:2/3){#home{--hearth-floor:clamp(105.75078125vw,calc(31svh + 55.75078125vw),126.5841145833vw);--fire-floor:clamp(88.2833333333vw,calc(31svh + 38.2833333333vw),109.1166666667vw)}}
+/* Height-limited cache is exactly 720 tall. Compress gaps, never hit targets. */
+@media(max-height:719px) and (min-aspect-ratio:2/3){#home{--hearth-floor:70.5005208333svh;--fire-floor:58.8555555556svh}}
+@media(max-height:620px){#home #home-level{top:calc(var(--hearth-floor) + 8px);height:84px}#home #home-level strong{font-size:25px}#home #home-level b{font-size:17px}}
+@media(max-height:460px) and (min-width:600px){#home-daily-open,#home-stats{top:25%;max-width:188px}#home #home-level{top:var(--hearth-floor);height:56px;padding:2px 10px;display:grid;grid-template-columns:auto auto;grid-template-rows:26px 16px;gap:0 5px;justify-content:center;align-content:center}#home #home-level strong{font-size:24px}#home #home-level span{font-size:14px;grid-column:1/3}#home #home-level b{font-size:16px}#home #home-credit{font-size:11px}}
+
+/** Explicit text lines keep the three-line Play door within short-screen glass. */
+#home #home-level{line-height:20px}#home #home-level strong{line-height:30px}#home #home-level span{line-height:18px}
+@media(max-height:460px) and (min-width:600px){#home #home-level strong{line-height:25px}#home #home-level{line-height:18px}#home #home-level span{line-height:16px}}
+
 </style></head><body style="background:#21120f;color:#ffedcd"><section id="boot-notice" role="alert" style="position:relative;z-index:100;display:block;margin:12px auto;padding:16px;max-width:440px;background:#54251c;color:#fff0ce;border:2px solid #eab25c;border-radius:12px;font:16px Georgia,serif"><strong id="boot-title">Warming the kiln...</strong><p id="boot-detail">The board should appear in a moment. If this message stays, reload the page.</p><button onclick="location.reload()" style="padding:10px 16px;background:#8b351f;color:#fff0ce;border:1px solid #eab25c;border-radius:10px">Reload game</button></section><noscript><p style="padding:20px;background:#54251c;color:#fff0ce">Kindling needs JavaScript to play. Enable JavaScript in Safari settings, then reload this page.</p></noscript><script>
 /** Install an independent, old-syntax error surface before parsing the game script. */
 (function(){
