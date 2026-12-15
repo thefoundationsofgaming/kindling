@@ -32,7 +32,7 @@ footer button{width:19%;flex:none}
 .stack.live{border-bottom-width:8px;box-shadow:inset 0 2px 2px #ffffff88,inset 1px 0 1px #ffffff35,0 4px 5px #210d0baa,0 0 7px #ffd48144}
 
 /** Shell controls share the chip family without changing their measured layout boxes. */
-#settings,#speed,#banner,footer button,dialog button,#boot-notice button{
+#settings,#speed,#banner,#win h1,footer button,dialog button,#boot-notice button{
  --shell-face:linear-gradient(180deg,#ce6c31,#9b3722);
  position:relative;
  border-style:solid;
@@ -42,7 +42,7 @@ footer button{width:19%;flex:none}
  text-shadow:0 1px 1px #35170b;
 }
 #settings{--shell-face:radial-gradient(ellipse at 40% 20%,#ffcf61,#d57d18 55%,#a6500c);color:#fff1ca}
-#banner{--shell-face:linear-gradient(180deg,#bd4536,#8e2026 65%,#741321);border-color:#ffd17c #bb7d3f #713721 #e6ae5e}
+#banner,#win h1{--shell-face:linear-gradient(180deg,#bd4536,#8e2026 65%,#741321);border-color:var(--house-rim-colors)}
 #speed{--shell-face:linear-gradient(180deg,#a29c8e,#777469 55%,#55514a);border-color:#e1d6bd #9e927c #514234 #baad93;color:#fff1d9}
 #speed[aria-pressed=true]{border-color:#7cdebd #498d75 #285a49 #87cbb1}
 /** Booster stubs stay tappable for the toast, but look gently quieter than active chips. */
@@ -64,8 +64,10 @@ dialog button,#boot-notice button{border-radius:16px;color:#fff0ce}
 .stack.queued{filter:none;box-shadow:inset 0 2px 3px #170b0999,inset 0 -3px 2px #120808aa,0 2px 3px #160a08aa}.stack.queued .count{text-shadow:0 1px 1px #b0784b88,0 -1px 1px #130906;color:#d0b690}
 .stack:focus-visible{outline:2px solid #b66c2a;outline-offset:2px}
 
+/** Share the owned painted stage and existing gilt colors, never a second grain recipe. */
+:root{--house-backdrop:url('photo-732be0a7.jpg');--house-rim-colors:#ffd17c #bb7d3f #713721 #e6ae5e}
 /** Painted stage uses the approved portrait without stretching its brushwork. */
-#game{width:480px;height:720px;border:0;background:#32150d url('photo-732be0a7.jpg') center/contain no-repeat;box-shadow:0 0 60px #000}
+#game{width:480px;height:720px;border:0;background:#32150d var(--house-backdrop) center/contain no-repeat;box-shadow:0 0 60px #000}
 #game header{position:absolute;left:2%;top:0;width:96%;height:43px;padding:3px 8px;gap:8px}
 #settings{width:35px;height:35px;font-size:23px}#speed{width:55px;height:32px;font-size:14px}#banner{font-size:16px;padding:5px}
 #lives{position:absolute;top:44px;width:100%;font-size:10px}#chapter{position:absolute;top:57px;width:100%;font-size:10px;margin:0}
@@ -192,9 +194,9 @@ body.at-home #game{visibility:hidden;pointer-events:none}
 #home-daily #daily-card{position:static;width:100%;height:auto;min-height:110px;grid-template-columns:minmax(0,1fr) 84px}#home-daily #daily-enter{min-height:96px}#home-daily-close{min-height:44px;width:100%}
 @media(max-height:460px) and (min-width:600px){#home{max-width:900px;gap:3px}.home-title{font-size:26px}.home-subtitle{display:none}.home-table{max-width:760px;min-height:190px;grid-template-columns:minmax(0,1fr) minmax(200px,1.4fr) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:10px 18px}#home-level{grid-column:2;grid-row:1/3;min-height:140px}#home-stats{grid-column:3;grid-row:1}#home-gallery{grid-column:3;grid-row:2}#home-help{grid-column:1;grid-row:2}.home-door{min-height:66px}#home-credit{font-size:11px}}
 
-/** The win itself is the room. Scoped grain leaves the loss card untouched. */
-#win{width:calc(100% - 24px);max-width:410px;padding:16px 18px;background:repeating-linear-gradient(3deg,#0000 0 6px,#32190f38 7px 8px),radial-gradient(ellipse at top,#92512e,#42251d);overflow-wrap:anywhere}
-#win .room-content>div:first-child{font-size:26px!important}#win h1{font-size:25px;line-height:1.15;margin:6px 0}#win .room-content>p{font-size:13px;margin:6px 0}#win .forged-moment{display:none}
+/** The room borrows the painted stage and banner glaze. Loss keeps its own small card. */
+#win{width:calc(100% - 24px);max-width:410px;padding:16px 18px;background:#32150d var(--house-backdrop) center/100% 100% no-repeat;border:4px solid;border-color:var(--house-rim-colors);overflow-wrap:anywhere}
+#win .room-content>div:first-child{font-size:26px!important}#win h1{font-size:25px;line-height:1.15;margin:6px 0;border-width:4px;border-radius:40px;padding:4px 0 6px}#win .room-content>p{font-size:13px;margin:6px 0}#win .forged-moment{display:none}
 #win .room-summary{padding:10px;border:1px solid #ba8557;border-radius:12px;background:linear-gradient(135deg,#38211de6,#633b24c9);box-shadow:inset 0 1px 3px #fbe0aa33}
 #win .room-summary p{margin:4px 0;font-size:14px;line-height:1.35}#room-cleared{color:var(--cleared-ink)}#room-up{color:var(--next-ink)}#room-record{color:#fcbe08;font-weight:bold}#room-record[hidden]{display:none}
 #win #next{display:block;width:100%;min-height:48px;margin-top:10px;background:linear-gradient(#b75827,#792b20);border:3px ridge #fcbe08}#win .room-doors{display:flex;gap:8px;margin-top:8px}#win .room-doors button{flex:1;min-width:0;min-height:44px;padding:8px 10px;font-size:14px}
@@ -666,7 +668,8 @@ function paintShell(height){
  Object.assign(board.style,{left:windowRect.x+'px',top:windowRect.y*vertical+'px',width:windowRect.w+'px',height:windowRect.h*vertical+'px',borderRadius:'12px'});
  painted.window={source:[100,164,822,466],...windowRect,vertical};
  painted.hearth={top:hearthTop,bottom:hearthTop+189.84375,flame:{x:181,y:hearthTop+33,w:118,h:73},slotsTop:hearthTop+140.15625};
- $('game').style.backgroundImage='url('+c.toDataURL()+')';
+ // Publish the existing resize cache once; room entry never paints or exports a canvas.
+ document.documentElement.style.setProperty('--house-backdrop','url('+c.toDataURL()+')');
  painted.shellHeight=target;painted.shellPaints++;
 }
 
