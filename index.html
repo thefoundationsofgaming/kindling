@@ -1231,7 +1231,19 @@ const seekLum=M3_INKS.map(seekLuma);
 function seekContrast(a,b){return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);}
 /** Seek-only painted cutouts. RGB key core 60, feather 60, occupied alpha 128. */
 const SEEK_TOKEN_FILES=['9faa46d7','4fd66f3e','138b35b3','1151a328','3968097a','0e8b6007','99c3ccd8','5a7a14e3','9e43c32e','687c1f5e','26186c3d','3e89577b'];
-const seekTokens=new Map(),seekTokenStats={decodes:0,builds:0,validation:[]};let seekTokenLoad=null;
+const SEEK_BUILD='seek-diagnostic-20261214';
+const seekTokens=new Map(),seekTokenPending=new Map(),seekTokenStats={decodes:0,builds:0,validation:[],error:null};let seekTokenLoad=null;
+/** Load a seek image with bounded waiting and an onload path for older Safari.
+ * @param {string} src Same-origin JPEG URL.
+ * @returns {Promise<HTMLImageElement>} Loaded and, where supported, decoded image.
+ */
+function seekImage(src){return new Promise((resolve,reject)=>{const image=new Image();let settled=false;
+ const finish=(error)=>{if(settled)return;settled=true;clearTimeout(timer);image.onload=image.onerror=null;if(error)reject(error);else resolve(image);};
+ const timer=setTimeout(()=>finish(new Error('Image timeout: '+src)),45000);
+ image.onerror=()=>finish(new Error('Image unavailable: '+src));
+ // onload remains sufficient on Safari versions without HTMLImageElement.decode.
+ image.onload=async()=>{try{if(typeof image.decode==='function')await image.decode();finish();}catch(error){finish(new Error('Image decode failed: '+src));}};image.src=src;
+});}
 /** Compare keyed topology to source key-color holes, preserving painted interiors. */
 function seekCutoutTopology(d,dist,w,h){
  const seen=new Uint8Array(w*h),queue=new Int32Array(w*h);let components=0,largest=0,filled=0,holes=0,unexpectedHoles=0;
@@ -1243,11 +1255,13 @@ function seekCutoutTopology(d,dist,w,h){
  }
  return {components,mainFraction:largest/filled,holes,unexpectedHoles};
 }
-/** A failed cutout keeps the authored forge silhouette instead of damaged paint. */
+/** Only Bird keeps the canon-approved authored forge silhouette. */
 function seekFallbackToken(subject){const c=document.createElement('canvas');c.width=16;c.height=14;const ac=c.getContext('2d');FORGE_SUBJECTS[subject].rows.forEach((row,y)=>[...row].forEach((v,x)=>{if(v!=='.'){ac.fillStyle=M3_INKS[[5,0,6][Number(v)-1]];ac.fillRect(x,y,1,1);}}));return c;}
 /** Decode once on first seek entry, never during nonseek startup. */
-function loadSeekTokens(){if(seekTokenLoad)return seekTokenLoad;seekTokenLoad=Promise.all(SEEK_TOKEN_FILES.map(async(file,subject)=>{
- const image=new Image();image.src='assets/seek/token-sources/photo-'+file+'.jpg';await image.decode();seekTokenStats.decodes++;
+function loadSeekTokens(){if(seekTokenLoad)return seekTokenLoad;seekTokenLoad=Promise.all(SEEK_TOKEN_FILES.map((file,subject)=>{
+ if(seekTokenPending.has(subject))return seekTokenPending.get(subject);
+ const pending=(async()=>{
+ const image=await seekImage('assets/seek/token-sources/photo-'+file+'.jpg');seekTokenStats.decodes++;
  const c=document.createElement('canvas'),scale=256/Math.max(image.naturalWidth,image.naturalHeight);c.width=Math.round(image.naturalWidth*scale);c.height=Math.round(image.naturalHeight*scale);
  const cx=c.getContext('2d',{willReadFrequently:true});cx.drawImage(image,0,0,c.width,c.height);const im=cx.getImageData(0,0,c.width,c.height),d=im.data,dist=new Float32Array(c.width*c.height);
  for(let p=0;p<dist.length;p++)dist[p]=Math.hypot(255-d[p*4],d[p*4+1],255-d[p*4+2]);
@@ -1261,9 +1275,13 @@ function loadSeekTokens(){if(seekTokenLoad)return seekTokenLoad;seekTokenLoad=Pr
   if(alpha>=128){occupied++;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
  }
  const audit={subject:FORGE_SUBJECTS[subject].name,occupied,nearMagenta,interior,interiorLost,violet,violetSurviving,...seekCutoutTopology(d,dist,c.width,c.height)};seekTokenStats.validation.push(audit);
- audit.fallback=!!(nearMagenta||interiorLost||!occupied||audit.unexpectedHoles||audit.mainFraction<.98);if(audit.fallback){seekTokens.set(subject,seekFallbackToken(subject));seekTokenStats.builds++;return;}
+ audit.rejected=!!(nearMagenta||interiorLost||!occupied||audit.unexpectedHoles||audit.mainFraction<.98);
+ // Bird is the only approved sprite. Never silently turn other painted art into pixels.
+ audit.fallback=subject===0;if(audit.fallback){seekTokens.set(subject,seekFallbackToken(subject));seekTokenStats.builds++;return;}
+ if(audit.rejected)throw new Error('Cutout rejected: '+audit.subject+' holes='+audit.unexpectedHoles+' main='+audit.mainFraction.toFixed(5)+' magenta='+nearMagenta+' interior='+interiorLost+' occupied='+occupied);
  cx.putImageData(im,0,0);const out=document.createElement('canvas');out.width=x1-x0+3;out.height=y1-y0+3;out.getContext('2d').drawImage(c,x0-1,y0-1,out.width,out.height,0,0,out.width,out.height);seekTokens.set(subject,out);seekTokenStats.builds++;
-}));seekTokenLoad.catch(()=>{seekTokenLoad=null;});return seekTokenLoad;}
+})();seekTokenPending.set(subject,pending);pending.catch(()=>seekTokenPending.delete(subject));return pending;
+ }));seekTokenLoad.catch(()=>{seekTokenLoad=null;});return seekTokenLoad;}
 /** Rasterize the scaled alpha once per placement. Cells are occupied logical pixels. */
 function seekCells(o){const token=seekTokens.get(o.subject),c=document.createElement('canvas');c.width=16*o.size;c.height=14*o.size;const ac=c.getContext('2d',{willReadFrequently:true}),s=Math.min(c.width/token.width,c.height/token.height);ac.drawImage(token,(c.width-token.width*s)/2,(c.height-token.height*s)/2,token.width*s,token.height*s);o.token=c;const d=ac.getImageData(0,0,c.width,c.height).data,out=[];for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>=128)out.push({x:o.x+x,y:o.y+y,w:1,h:1});return out;}
 /** Painted colors end seek ink variants only. Forge inks elsewhere are unchanged. */
@@ -1285,7 +1303,7 @@ function loadSeekPainting(n){
  if(seekPaintingLoads.has(n))return seekPaintingLoads.get(n);
  const pending=(async()=>{
   const name=SEEK_PAINTINGS[n-21];if(!name)throw new Error('Unknown seek room');
-  const image=new Image();image.src='assets/seek/'+name+'.jpg';await image.decode();seekPaintStats.decodes++;
+  const image=await seekImage('assets/seek/'+name+'.jpg');seekPaintStats.decodes++;
   const art=document.createElement('canvas');art.width=600;art.height=450;const ac=art.getContext('2d',{willReadFrequently:true});
   const scale=Math.max(600/image.naturalWidth,450/image.naturalHeight),w=image.naturalWidth*scale,h=image.naturalHeight*scale;
   ac.drawImage(image,(600-w)/2,(450-h)/2,w,h);seekPaintStats.paints++;
@@ -1336,9 +1354,9 @@ function seekScene(n){if(seekCache.has(n)){seekStats.hits++;return seekCache.get
  * @returns {Promise<void>} Resolves after this entry is ready or safely discarded.
  */
 async function seekLoad(){
- const n=level+1,ticket=++seekLoadTicket;seek=null;chips=[];chunks=[];columns=[[],[],[],[]];
+ const n=level+1,ticket=++seekLoadTicket;seekTokenStats.error=null;seek=null;chips=[];chunks=[];columns=[[],[],[],[]];
  $('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Treasures in the atelier';$('banner').textContent='Level '+n+' · beginner';
- $('hint').textContent='Warming the atelier. The timer waits for the painting.';$('seek-ui').textContent='Warming this atelier...';
+ $('hint').textContent='Warming the atelier. The timer waits for the painting.';$('seek-ui').textContent='Warming this atelier... '+SEEK_BUILD;
  canvas.setAttribute('aria-label','The atelier painting is loading. No time or slips are spent.');canvas.removeAttribute('tabindex');fit();
  try{
   await Promise.all([loadSeekPainting(n),loadSeekTokens()]);
@@ -1346,7 +1364,8 @@ async function seekLoad(){
   const scene=seekScene(level+1);seek={scene,found:new Set(),foundAt:new Map(),strikes:0,left:scene.def.seconds*1000,stamp:performance.now(),uiSecond:-1,shakeUntil:0};chips=[];chunks=[];columns=[[],[],[],[]];$('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Treasures in the atelier';$('banner').textContent='Level '+(level+1)+' · beginner';$('hint').textContent='Find each treasure. Five slips are forgiven.';canvas.setAttribute('aria-label','Seek the named treasures in the busy atelier. Tap the picture.');canvas.removeAttribute('tabindex');seekUI();fit();announce('Find '+scene.def.count+' treasures. Five wrong taps are allowed.');
  }catch(error){
   if(mode!=='seek'||level+1!==n||ticket!==seekLoadTicket)return;
-  $('seek-ui').textContent='This painting could not warm up. Use Look afresh to retry.';
+  seekTokenStats.error=String(error.message||error);
+  $('seek-ui').textContent='Atelier paused. '+SEEK_BUILD+'. '+seekTokenStats.error+'. Use Seek again to retry. No time or life spent.';
   $('hint').textContent='No life spent. Look afresh will request the painting again.';announce('The painting could not load. No life spent.');
  }
 }
@@ -1373,7 +1392,7 @@ $('seek-cancel').onclick=()=>closePanel($('seek-confirm'));
 $('seek-again').onclick=()=>{closePanel($('seek-confirm'));load();};
 
 /** Read-only instrumentation supports live checks without granting a solve or state mutation shortcut. */
-window.kindling={snapshot:()=>({mode,tokens:{...seekTokenStats},seekAssets:{...seekPaintStats,cachedLevels:[...seekPaintings.keys()]},seek:mode==='seek'&&seek?{definition:seek.scene.def,remainingMs:seek.left,strikes:seek.strikes,found:[...seek.found],signature:seek.scene.signature,rules:SEEK_RULES,stats:{...seekStats},paintings:{...seekPaintStats},targets:seek.scene.targets.map(t=>({id:t.id,subject:FORGE_SUBJECTS[t.subject].name,anchor:t.anchor,audit:t.audit}))}:null,match3:mode==='match3'?{definition:m3.def,board:m3.board.slice(),moves:m3.moves,collected:m3.collected.slice(),phase:m3.phase,chain:m3.chain,cascades:m3.cascades,cleared:m3.cleared,reshuffles:m3.reshuffles}:null,forge:{...forgeStats,current:pictureForLevel(level).forge||null},deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:visiblePigmentRun(stock),offstage:stock.slice(visiblePigmentRun(stock).length),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:pictureForLevel(level).tier,tierParameters:TIERS[pictureForLevel(level).tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:pictureForLevel(level).title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
+window.kindling={snapshot:()=>({mode,tokens:{build:SEEK_BUILD,...seekTokenStats},seekAssets:{...seekPaintStats,cachedLevels:[...seekPaintings.keys()]},seek:mode==='seek'&&seek?{definition:seek.scene.def,remainingMs:seek.left,strikes:seek.strikes,found:[...seek.found],signature:seek.scene.signature,rules:SEEK_RULES,stats:{...seekStats},paintings:{...seekPaintStats},targets:seek.scene.targets.map(t=>({id:t.id,subject:FORGE_SUBJECTS[t.subject].name,anchor:t.anchor,audit:t.audit}))}:null,match3:mode==='match3'?{definition:m3.def,board:m3.board.slice(),moves:m3.moves,collected:m3.collected.slice(),phase:m3.phase,chain:m3.chain,cascades:m3.cascades,cleared:m3.cleared,reshuffles:m3.reshuffles}:null,forge:{...forgeStats,current:pictureForLevel(level).forge||null},deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:visiblePigmentRun(stock),offstage:stock.slice(visiblePigmentRun(stock).length),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:pictureForLevel(level).tier,tierParameters:TIERS[pictureForLevel(level).tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:pictureForLevel(level).title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
 /** Start only after both owned art sources decode, then reuse all existing game rules. */
 Promise.all([loadPainted(),loadCastleArt()]).then(()=>{load();requestAnimationFrame(frame);}).catch(error=>window.KindlingBoot.fail(error.message));
 </script></body></html>
