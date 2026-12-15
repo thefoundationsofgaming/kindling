@@ -927,3 +927,60 @@ FAILURE MATRIX. An injected enclosed five-pixel Fish region after keying produce
 FIT. Level 21 and nine-target level 30 were checked at exact iframe inner dimensions 390x844,320x568,375x667,430x932,768x1024,1280x800,844x390. Document scroll dimensions equal each viewport, and board/footer rectangles remain in bounds. Level 30 list/footer gaps in that order are 206.78125,83.75,99.08447265625,228.96942138671875,244.3125,89.75,9.614593505859375 CSS pixels.
 
 LIMIT. These are deployed-source browser checks, not physical Safari. Persistence, life refill and nonseek mechanics were not edited; earlier full transition/persistence evidence is historical rather than newly repeated. Actual iPhone decoder behavior, safe areas/browser chrome, touch comfort, Bird recognition, memory and pacing still need the owner's fresh retest at https://thefoundationsofgaming.github.io/kindling/index.html?level=21 . No universal every-device result or physical iPhone success is claimed.
+
+
+## December 14, 2026: owner ruling for target-only fresh seek attempts
+
+OWNER REQUEST, VERBATIM: "Only show the objects that need to be found randomize its location"
+
+ADDITIONAL OWNER REQUEST, VERBATIM: "Also when they click the item that's to be found remove it from the image."
+
+RULING. Distractors are retired from seek by the owner's ruling. Only the level's requested find-list objects are composited into the painted room. Existing per-level subject rosters and counts remain authored, five at21 increasing to nine at30. The room painting itself is unchanged. A separate roster RNG retains the original per-level shuffle. Only placement receives fresh crypto entropy on each attempt. Entering a seek level, Seek again, retry, restart/revisit and saved-level reload produce a fresh layout. Historical deterministic-retry expectations are expressly superseded for seek placement, not for other game systems. A repeated immediately preceding entropy word is advanced to avoid replay. Layouts are not saved.
+
+FOUND OBJECTS. A successful tap removes exactly that target and its shadow immediately, with no lingering found token or halo. The attempt raster is rebuilt from the pristine cached room plus only unfound targets at their original positions and sizes. Hit ownership is rebuilt at the same time. The find-list marks it found and the final find wins normally. A removed location is now empty, not a forgiving invisible object. Every wrong empty-scene tap spends one slip; five are forgiven, sixth spends one life.
+
+UNCHANGED. Timers225,225,260,260,295,295,330,330,365,365 seconds; target rosters/counts; .8 visible area and .7 simultaneously visible/contrast-qualified area at actual raster contrast>=1.5:1; 5000 placement attempts per subject; painted token key/feather/despill/crop/cache/topology policy, including Bird's graduated painting; explicit error UI, warm inert loading, lazy assets, lives/regen/zero-life lock, restart confirmation, other modes, persistence, transitions and fit law. No user-facing version number or dependency added. New helpers have JSDoc and intent comments. A layout that cannot qualify after its budget throws into the existing paused error state, never relaxes fairness. One preliminary candidate level27 generation did exhaust its budget for subject6 and failed closed. The subsequent candidate sweep and the deployed sweep each accepted32/32. This is sampled evidence, not a promise that every future entropy draw can place all targets.
+
+IMPLEMENTATION AND DEPLOYMENT. Code commit c10fd79b7e3caf3499be51f5468f5b01faf61de5. Exact-commit readback matched the candidate byte-for-byte. Pages run49461764162 completed successfully in43seconds: https://github.com/thefoundationsofgaming/kindling/actions/runs/49461764162 . Published index.html was fetched and compared equal to that exact commit after deployment. Live checks below were completed in a new clean profile before any private sign-in, at about23:18 to23:20 America/New_York on December14. A temporary injected instrumentation script exercised published functions and read numeric raster/DOM/resource data. No canvas screenshot was used. Temporary forced failures and state controls were not shipped.
+
+DEPLOYED RANDOMIZATION AND FINDABILITY. Five fresh generated attempts at21 and three each at22 through30. All32 passed, objects.length equalled target count, each level kept its roster, all signatures differed within that level, every occupied target was100percent visible. Table lists minimum qualified area and minimum qualifying-pixel contrast over that level's sampled layouts. Margins overall: visibility+20percentage points; qualified area+0.014044944percentage points; contrast+0.000031513484.
+
+| Level | Accepted / distinct | Min qualified fraction | Min qualifying contrast | Placement seeds |
+| --- | --- | --- | --- | --- |
+| 21 | 5 / 5 | 0.7001404494382022 | 1.5000702209496706 | 1775420140,2130938985,1269086527,3437137299,3833609535 |
+| 22 | 3 / 3 | 0.705607476635514 | 1.5000705359916686 | 1150298079,4239799569,1806955833 |
+| 23 | 3 / 3 | 0.7017543859649122 | 1.5003227184912233 | 1901325709,729233333,3602598300 |
+| 24 | 3 / 3 | 0.7037914691943128 | 1.500241836939095 | 1962160072,2597323779,2601258535 |
+| 25 | 3 / 3 | 0.7024504084014003 | 1.5000315134840752 | 1128724509,2584515153,824070305 |
+| 26 | 3 / 3 | 0.7023498694516971 | 1.5000553934947394 | 3771025136,76018427,252545939 |
+| 27 | 3 / 3 | 0.7028423772609819 | 1.5001909705017455 | 1727123465,2011610418,2431226424 |
+| 28 | 3 / 3 | 0.7002583979328165 | 1.500439141721382 | 1025785407,2974426976,491116044 |
+| 29 | 3 / 3 | 0.7011795543905636 | 1.5002439749075673 | 1723654740,3722912917,2242325096 |
+| 30 | 3 / 3 | 0.7005012531328321 | 1.5000795306510242 | 4159755323,4213317624,2702102995 |
+
+DEPLOYED INTERACTION. Five level21 anchor taps each increased found count by exactly one and list marks advanced1,2,3,4,5; fifth won. After each find, comparing found occupied pixels against pristine room gave zero mismatches. Comparing every remaining target's occupied pixels before/after gave zero changes. Positions/sizes stayed identical. Thus disappearance is real raster removal, not only a list change. Five empty corner taps left10lives, sixth left9 and lost, seventh did not charge again. Controlled zero-life state rejected a target tap with zero finds; one300000ms regen tick restored one life and unlocked. Seek again opened its confirmation and generated a different signature. Six hundred draws kept token decode/build counts12/12 and cache size12. All12 subjects validated without fallback; Bird repaired five pixels and remained painted.
+
+DEPLOYED FLOWS AND PERSISTENCE. Controlled next-button transition from20 match3 entered21 seek with five targets; from30 seek entered31 mosaic. These test the transition handlers, not a new full solve of20. Restart confirmation opened, cancel retained level21 and its exact layout, confirm reset to1 with10lives, revisit21 produced a different layout. Saved zero-based level20 reloaded in a new native document without a level query as displayed21; seeds941268500 and4116391077 had different signatures. Progress persists, layout does not.
+
+DEPLOYED LOADING AND ERRORS. Fresh native1 and11 requested zero /seek/ resources and decoded zero seek tokens. Fresh21 requested exactly its21-hearth room and12 token-source JPEGs, no other seek room; token decode/build12/12, room decode/paint1/1. Forced missing room fetch and forced HTMLImageElement.decode rejection each displayed explicit Image unavailable or Image decode failed in the existing Atelier paused UI, kept seek null and taps inert, spent no life, then recovered after restoring the loader. Forced placement exhaustion likewise displayed subject-specific No honest painted placement, spent no life and recovered. Prior gross-token rejection/topology evidence remains in earlier canon; that algorithm was not modified.
+
+DEPLOYED FIT. Seven native game iframe viewports measured exact inner sizes390x844,320x568,375x667,430x932,768x1024,1280x800,844x390. Each had document scroll dimensions equal to the viewport and an entirely in-bounds canvas. No overflow or canvas screenshot.
+
+TIMING RERUN. Same m3Random(level*3127),100samples per level, orientation8to15seconds, each target search14to28 plus1.5tap seconds, independent12percent distraction chance adding15to30seconds per target.
+
+| Level | Targets | Unchanged seconds | Wins /100 | Mean seconds | Slowest seconds |
+| --- | --- | --- | --- | --- | --- |
+| 21 | 5 | 225 | 100 | 139.138 | 207.910 |
+| 22 | 5 | 225 | 100 | 137.575 | 214.052 |
+| 23 | 6 | 260 | 100 | 165.561 | 226.974 |
+| 24 | 6 | 260 | 100 | 166.830 | 220.105 |
+| 25 | 7 | 295 | 100 | 187.734 | 243.276 |
+| 26 | 7 | 295 | 100 | 190.685 | 257.071 |
+| 27 | 8 | 330 | 100 | 210.289 | 282.841 |
+| 28 | 8 | 330 | 100 | 214.863 | 316.592 |
+| 29 | 9 | 365 | 100 | 234.574 | 297.541 |
+| 30 | 9 | 365 | 100 | 237.132 | 329.671 |
+
+All levels look generous and possibly over-timed on paper; no timer was shortened. The prescribed pace model has no screen-density term, so removing distractors does not mathematically improve these sample rates. Recognition may be faster for real players, but no unmeasured human speedup is claimed. All100/100 rates are model samples, not guaranteed human success.
+
+REAL IPHONE CHECK REMAINS. Fresh retest: https://thefoundationsofgaming.github.io/kindling/index.html?level=21 . Physical Safari touch comfort, Bird recognition, room readability/search difficulty, rotation, browser chrome/safe areas, memory and frame pacing remain the owner's real-device judgments. Desktop instrumentation and iframe geometry do not certify them.
