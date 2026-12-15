@@ -861,3 +861,53 @@ HEALTHY REGRESSION. Every level 21 through 30 was regenerated twice with identic
 FIT. Computed layout, not canvas screenshots, shows viewport equals document scroll dimensions and board/footer rectangles stay in bounds at exactly 320x568,375x667,390x844,428x926,768x1024,844x390,1280x800. These iframe dimensions do not certify iPhone browser chrome or safe-area behavior. Placement, alpha hits, slips, persistence, rotation, nonseek art and timer constants were not redesigned by this patch.
 
 LIMITS AND NEXT DEVICE EVIDENCE. Real iPhone Safari has not been observed here. Do not declare a confirmed Safari API incompatibility, Safari raster bug, or successful physical-phone fix. If the defect persists, collect iOS version, whether the warm placeholder appeared, wait duration on a slow connection, and the exact new paused/error text if any. Internal token validation telemetry can distinguish a rejection from stale source. Subjective art acceptance, touch comfort, actual memory and frame pacing remain owner checks. Earlier complete gameplay/persistence evidence above remains historical; the current diagnostic spot checks do not claim a new full end-to-end saved-reload or level-transition audit.
+
+## 2026-12-14: Measured decoder tolerance for painted seek tokens
+
+DEVICE EVIDENCE. Owner's iPhone 12 Pro Max Safari on displayed level 21 reported exactly: "Atelier paused. Cutout rejected: Tree holes=1 main=1.00000 magenta=0 interior=0 occupied=30843. Use Seek again to retry. No life spent." This is device evidence, not a successful Safari retest. Earlier all-sprites output is consistent with multiple decoder-sensitive rejections and the older silent fallback policy.
+
+MEASURE FIRST. A clean browser profile loaded the public live game and twelve same-origin source JPEGs before any private sign-in input. Pixel reads worked, so plan B was not needed. Sources were drawn at their original size and re-encoded in-page at JPEG quality .9, .75 and .5, decoded, then center-scaled by the shipped longest-side 256 rule. The shipped RGB distance, alpha ramp, despill, occupied alpha 128, protected full 3x3 neighborhood and four-connected hole classification were reproduced. Recompression is a decoder-sensitivity proxy, not Safari emulation. All 48 runs had zero near-magenta survivors, zero protected-interior losses and main component fraction 1.00000. Distribution entries below are areas in raster pixels, not counts alone: K contains an original distance <=60 key-core pixel, U does not. Empty brackets mean zero enclosed holes. Every entry is listed, including duplicates.
+
+| Subject | Source holes | JPEG .9 holes | JPEG .75 holes | JPEG .5 holes |
+| --- | --- | --- | --- | --- |
+| Bird | 1K,1U,1K,1U,1U,1U,1U | 1U,1U,1K,1U,1U | 1U,1U,1K,1U | 1U,1U,1K,1U,1U |
+| Fish | [] | [] | [] | [] |
+| Butterfly | 2K,2K | 2K,2U | 2K,2K | 2K,2U |
+| Flower | [] | [] | [] | [] |
+| Tree | 9K,7K,17K,27K | 9K,7K,16K,1U,27K | 9K,7K,14K,1U,27K | 9K,7K,14K,26K |
+| Mushroom | [] | [] | [] | [] |
+| Lantern | 3485K,491K,471K | 3473K,485K,468K | 3471K,484K,467K | 3468K,484K,466K |
+| Key | 2900K | 2893K | 2887K | 2882K |
+| Boat | 1K,4K,1K,23K | 1K,4K,1U,23K | 1K,4K,1U,23K | 1K,4K,1K,23K |
+| House | [] | [] | [] | [] |
+| Moon | [] | [] | [] | [] |
+| Gem | [] | [] | [] | [] |
+
+NUMERIC DECODER MARGINS. Occupancy and protected-interior population below run in order source/.9/.75/.5. Magenta and lost protected interior are 0/0/0/0 for EACH subject, before and after tolerance; permitted counts remain zero, not a newly invented positive tolerance. Main fraction remains 1 in every run, .02 above the unchanged .98 minimum. Because alpha is generated from original distance and a protected pixel itself has distance >=120, a healthy protected pixel is opaque by construction; varying the decoder changes the protected set, not the zero-loss invariant. No measurement supports weakening those two rules. The final policy rechecks RGB survivors after filling too.
+
+| Subject | Occupied pixels | Protected pixels | Worst U count | Largest U | New area headroom to 4 | Worst repair budget headroom to 32 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Bird | 24492/24504/24508/24518 | 22789/22792/22792/22799 | 5 | 1 | 3 | 27 |
+| Fish | 20103/20122/20122/20132 | 18523/18528/18532/18532 | 0 | 0 | 4 | 32 |
+| Butterfly | 26062/26072/26079/26084 | 20551/20555/20545/20589 | 1 | 2 | 2 | 30 |
+| Flower | 43602/43601/43603/43602 | 42329/42318/42320/42299 | 0 | 0 | 4 | 32 |
+| Tree | 31009/31044/31052/31076 | 29201/29235/29234/29241 | 1 | 1 | 3 | 31 |
+| Mushroom | 31719/31734/31739/31752 | 30502/30507/30508/30518 | 0 | 0 | 4 | 32 |
+| Lantern | 28242/28272/28284/28296 | 26070/26081/26085/26098 | 0 | 0 | 4 | 32 |
+| Key | 12664/12682/12689/12700 | 10966/10971/10972/10979 | 0 | 0 | 4 | 32 |
+| Boat | 27335/27349/27350/27354 | 26267/26273/26273/26277 | 1 | 1 | 3 | 31 |
+| House | 43454/43466/43471/43478 | 42193/42193/42203/42203 | 0 | 0 | 4 | 32 |
+| Moon | 25006/25025/25024/25035 | 23587/23593/23601/23600 | 0 | 0 | 4 | 32 |
+| Gem | 30730/30743/30746/30746 | 29795/29798/29799/29793 | 0 | 0 | 4 | 32 |
+
+Before this change every U hole rejected, so Bird failed by five holes; Butterfly, Tree and Boat failed by one in the listed variants; the remaining subjects had zero hole-count margin to the old first-hole rejection. Worst source/variant enclosed-hole counts are Bird 7/5, Fish 0/0, Butterfly 2/2, Flower 0/0, Tree 4/5, Mushroom 0/0, Lantern 3/3, Key 1/1, Boat 4/4, House 0/0, Moon 0/0, Gem 0/0. The full area distributions above are authoritative rather than these maxima.
+
+POLICY. Four pixels is the largest hole classified cosmetic, inclusive. The largest measured unexpected hole was two pixels in Butterfly; four is a judgment safety margin of two times that observation, not a measured Safari maximum. At most 32 pixels total may be repaired on one token, a judgment bound with substantial room above Bird's worst five pixels. Unexpected holes above four, or a summed repair area above 32, still reject. Only U holes are repaired. K holes are authored negative space and are preserved regardless of size, including the large Lantern and Key openings. Filling every small K hole would destroy intentional one-pixel gaps without improving validation. Four-connected hole pixels receive opaque RGB averaged from adjacent occupied paint. Component evidence is computed before repair so islands cannot be disguised. No blanket morphological closing was applied: actual authored 1K and 2K details argue against it, and closing can alter exposed silhouette gaps. Its applied effect is zero; bounded U-only repair changes Bird by five source pixels, Butterfly by up to two variant pixels, Tree and Boat by up to one, and every other subject by zero. The alpha ramp/core distances, strict magenta and interior criteria, .98 main component minimum and empty-mask rejection remain intact.
+
+BIRD. Bird's main fraction is 1 across all probes, with five one-pixel U holes in the source and no larger U hole in variants. It graduates to its painting under this bounded policy. No forced exception or silent sprite substitution remains for Bird or any other subject. The authored utility is retained but inactive. A repaint remains an aesthetic option, not a requirement justified by these pinholes.
+
+IMPLEMENTATION. Code commit 1eb9d69c9664b22dee04549bb5b775fac273ca06. Only topology repair, post-repair RGB audit, Bird fallback decision and explanatory comments changed. Single inline index.html, zero dependencies and static Pages remain. The explicit subject-and-metrics rejection, warm inert placeholder, no time or life spend on loading failure, retry and successful-subject cache remain. Findability .8 visible and .7 contrast-qualified at 1.5:1 actual raster contrast, timers, deterministic scene rules, slips, life regeneration, persistence and fit law were not edited. Readback at the exact commit confirmed the repair budget and inactive fallback; HEAD content API can cache an older file, so use exact commit refs for readback.
+
+PREDEPLOY INSTRUMENTATION. A temporary same-origin source harness, not shipped, exercised the candidate policy before private login. Twelve sources decoded/built exactly once, all accepted with fallback false; Bird patched five pixels. Level 21 was ready with five painted targets, visibility 1 for each, qualified fractions .7492795389,.7955625990,.7046783626,.8475452196,.9943899018. Two regenerations had identical signatures. Five target-anchor calls each found exactly one object and won. Six hundred draws left decodes/builds 12/12. Five misses preserved ten lives, sixth produced six strikes and nine lives, seventh spent no further life. Synthetic enclosed four-pixel U region patched silently; five pixels remained unexpected. Seven exact iframe inner sizes 390x844,320x568,375x667,430x932,768x1024,1280x800,844x390 had equal document scroll dimensions and in-bounds board rectangles. Harness initialization duplicates decorative DOM when manually evaluated after native initialization; the diagnostic harness ignored duplicate decorative-position writes only, not game logic. No canvas screenshot was used. These are candidate-source tests, not a claim of postdeploy or physical Safari verification. Fresh 1/11 asset loading and complete forced fetch/decode failure UI matrix still need a new deployed rerun. Earlier historical tests above are not relabeled as current evidence.
+
+RETEST. After Pages deployment, verify the published policy and rerun instrumentation, then test fresh physical iPhone Safari at https://thefoundationsofgaming.github.io/kindling/index.html?level=21 . Real decoder behavior, touch comfort, browser chrome/safe areas, memory, frame pacing and subjective Bird acceptance remain device checks. No real iPhone success is claimed by recompression alone.
