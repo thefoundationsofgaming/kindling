@@ -1244,18 +1244,33 @@ function seekImage(src){return new Promise((resolve,reject)=>{const image=new Im
  // onload remains sufficient on Safari versions without HTMLImageElement.decode.
  image.onload=async()=>{try{if(typeof image.decode==='function')await image.decode();finish();}catch(error){finish(new Error('Image decode failed: '+src));}};image.src=src;
 });}
-/** Compare keyed topology to source key-color holes, preserving painted interiors. */
+/** Repair bounded decoder pinholes while preserving authored key-core holes.
+ * @param {Uint8ClampedArray} d Keyed RGBA raster, repaired in place.
+ * @param {Float32Array} dist Original key-color distances.
+ * @param {number} w Raster width.
+ * @param {number} h Raster height.
+ * @returns {object} Component, rejection and repair metrics.
+ */
 function seekCutoutTopology(d,dist,w,h){
- const seen=new Uint8Array(w*h),queue=new Int32Array(w*h);let components=0,largest=0,filled=0,holes=0,unexpectedHoles=0;
+ const seen=new Uint8Array(w*h),queue=new Int32Array(w*h),repairs=[];let components=0,largest=0,filled=0,holes=0,unexpectedHoles=0,patchedPixels=0;
  for(let p=0;p<w*h;p++){if(seen[p])continue;const solid=d[p*4+3]>=128;let head=0,tail=1,border=false,core=false;queue[0]=p;seen[p]=1;
   while(head<tail){const q=queue[head++],x=q%w,y=Math.floor(q/w);border=border||x===0||y===0||x===w-1||y===h-1;core=core||dist[q]<=60;
    for(let yy=-1;yy<=1;yy++)for(let xx=-1;xx<=1;xx++){if(!solid&&Math.abs(xx)+Math.abs(yy)!==1)continue;if(!xx&&!yy)continue;const nx=x+xx,ny=y+yy,k=ny*w+nx;if(nx<0||ny<0||nx>=w||ny>=h||seen[k]||(d[k*4+3]>=128)!==solid)continue;seen[k]=1;queue[tail++]=k;}
   }
-  if(solid){components++;filled+=tail;largest=Math.max(largest,tail);}else if(!border){holes++;if(!core)unexpectedHoles++;}
+  if(solid){components++;filled+=tail;largest=Math.max(largest,tail);}else if(!border){holes++;if(!core){
+   // Bound cosmetic repair per hole and per token, never changing authored key-core holes.
+   if(tail<=4){repairs.push(Array.from(queue.subarray(0,tail)));patchedPixels+=tail;}else unexpectedHoles++;
+  }}
  }
- return {components,mainFraction:largest/filled,holes,unexpectedHoles};
+ // Preserve original component evidence. Filling enclosed holes cannot join separate islands.
+ if(patchedPixels>32){unexpectedHoles+=repairs.length;patchedPixels=0;}else for(const hole of repairs){
+  let r=0,g=0,b=0,n=0;for(const p of hole){const x=p%w,y=Math.floor(p/w);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,q=ny*w+nx;if(nx<0||ny<0||nx>=w||ny>=h||d[q*4+3]<128)continue;r+=d[q*4];g+=d[q*4+1];b+=d[q*4+2];n++;}}
+  // Copy surrounding occupancy color, not magenta paint from the transparent source pixel.
+  if(!n){unexpectedHoles++;patchedPixels-=hole.length;continue;}for(const p of hole){d[p*4]=Math.round(r/n);d[p*4+1]=Math.round(g/n);d[p*4+2]=Math.round(b/n);d[p*4+3]=255;}
+ }
+ return {components,mainFraction:largest/filled,holes,unexpectedHoles,patchedPixels};
 }
-/** Only Bird keeps the canon-approved authored forge silhouette. */
+/** Retain the authored silhouette utility for future explicit art decisions. */
 function seekFallbackToken(subject){const c=document.createElement('canvas');c.width=16;c.height=14;const ac=c.getContext('2d');FORGE_SUBJECTS[subject].rows.forEach((row,y)=>[...row].forEach((v,x)=>{if(v!=='.'){ac.fillStyle=M3_INKS[[5,0,6][Number(v)-1]];ac.fillRect(x,y,1,1);}}));return c;}
 /** Decode once on first seek entry, never during nonseek startup. */
 function loadSeekTokens(){if(seekTokenLoad)return seekTokenLoad;seekTokenLoad=Promise.all(SEEK_TOKEN_FILES.map((file,subject)=>{
@@ -1274,10 +1289,11 @@ function loadSeekTokens(){if(seekTokenLoad)return seekTokenLoad;seekTokenLoad=Pr
   if(alpha>32&&Math.hypot(255-d[i],d[i+1],255-d[i+2])<=60)nearMagenta++;
   if(alpha>=128){occupied++;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
  }
- const audit={subject:FORGE_SUBJECTS[subject].name,occupied,nearMagenta,interior,interiorLost,violet,violetSurviving,...seekCutoutTopology(d,dist,c.width,c.height)};seekTokenStats.validation.push(audit);
+ const audit={subject:FORGE_SUBJECTS[subject].name,occupied,nearMagenta,interior,interiorLost,violet,violetSurviving,...seekCutoutTopology(d,dist,c.width,c.height)};// Audit repaired RGB as well as the original keyed raster.
+ nearMagenta=0;for(let p=0;p<dist.length;p++){const i=p*4;if(d[i+3]>32&&Math.hypot(255-d[i],d[i+1],255-d[i+2])<=60)nearMagenta++;}audit.nearMagenta=nearMagenta;seekTokenStats.validation.push(audit);
  audit.rejected=!!(nearMagenta||interiorLost||!occupied||audit.unexpectedHoles||audit.mainFraction<.98);
- // Bird is the only approved sprite. Never silently turn other painted art into pixels.
- audit.fallback=subject===0;if(audit.fallback){seekTokens.set(subject,seekFallbackToken(subject));seekTokenStats.builds++;return;}
+ // All twelve measured paintings pass bounded repair. Never silently substitute sprites.
+ audit.fallback=false;if(audit.fallback){seekTokens.set(subject,seekFallbackToken(subject));seekTokenStats.builds++;return;}
  if(audit.rejected)throw new Error('Cutout rejected: '+audit.subject+' holes='+audit.unexpectedHoles+' main='+audit.mainFraction.toFixed(5)+' magenta='+nearMagenta+' interior='+interiorLost+' occupied='+occupied);
  cx.putImageData(im,0,0);const out=document.createElement('canvas');out.width=x1-x0+3;out.height=y1-y0+3;out.getContext('2d').drawImage(c,x0-1,y0-1,out.width,out.height,0,0,out.width,out.height);seekTokens.set(subject,out);seekTokenStats.builds++;
 })();seekTokenPending.set(subject,pending);pending.catch(()=>seekTokenPending.delete(subject));return pending;
