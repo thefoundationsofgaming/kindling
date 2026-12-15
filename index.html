@@ -1220,7 +1220,12 @@ canvas.addEventListener('keydown',e=>{if(mode!=='match3'||m3.phase!=='idle'||won
 /** Seeking is a separate forge path. Cached art never changes on a retry.
  * Integer logical pixels make occlusion and underpaint contrast auditable. */
 const SEEK_RULES={visible:.8,contrast:1.5,qualified:.7,hitCSS:10};
-const seekCache=new Map(),seekStats={builds:0,hits:0};
+const seekStats={builds:0,hits:0};
+let seekLastSeed=null;
+/** Draw fresh attempt entropy without changing the authored subject roster. */
+function seekAttemptSeed(){let seed=crypto.getRandomValues(new Uint32Array(1))[0];
+ // A repeated entropy word must not replay the immediately preceding layout.
+ if(seed===seekLastSeed)seed=(seed+1)>>>0;seekLastSeed=seed;return seed;}
 let seek=null;
 /** Beginner gives five targets first, then one more every other level. */
 const SEEK_BEGINNER={firstCount:5,levelsPerTarget:2,firstSeconds:225,secondsPerTarget:35};
@@ -1332,20 +1337,18 @@ function loadSeekPainting(n){
 function seekRGB(data,p){const at=p*4;let lum=0;for(let k=0;k<3;k++){let c=data[at+k]/255;c=c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);lum+=c*[.2126,.7152,.0722][k];}return lum;}
 /** Back-to-front tokens are audited against the exact painted raster under and around them. */
 function seekGenerate(n){
- const def=seekDefinition(n),rng=m3Random(def.seed),owners=new Int16Array(270000),objects=[],targets=[];
+ const def=seekDefinition(n),rosterRng=m3Random(def.seed),placementSeed=seekAttemptSeed(),rng=m3Random(placementSeed),owners=new Int16Array(270000),objects=[],targets=[];
  const art=document.createElement('canvas');art.width=600;art.height=450;const ac=art.getContext('2d',{willReadFrequently:true});
  if(!seekPaintings.has(n))throw new Error('Painted seek scene is not ready');ac.drawImage(seekPaintings.get(n),0,0);
- const subjects=Array.from({length:12},(_,i)=>i);for(let i=11;i>0;i--){const j=Math.floor(rng()*(i+1));[subjects[i],subjects[j]]=[subjects[j],subjects[i]];}
- const wanted=subjects.slice(0,def.count).sort((a,b)=>[2,8,4,11,7,9,6,0,1,3,5,10].indexOf(a)-[2,8,4,11,7,9,6,0,1,3,5,10].indexOf(b)),other=subjects.slice(def.count);
+ const subjects=Array.from({length:12},(_,i)=>i);for(let i=11;i>0;i--){const j=Math.floor(rosterRng()*(i+1));[subjects[i],subjects[j]]=[subjects[j],subjects[i]];}
+ const wanted=subjects.slice(0,def.count).sort((a,b)=>[2,8,4,11,7,9,6,0,1,3,5,10].indexOf(a)-[2,8,4,11,7,9,6,0,1,3,5,10].indexOf(b));
  function paint(o){o.id=objects.length+1;for(const c of o.cells)for(let y=c.y;y<c.y+c.h;y++)for(let x=c.x;x<c.x+c.w;x++)owners[y*600+x]=o.id;seekToken(ac,o);objects.push(o);}
- // Distractors share precisely the same crafted material and authored silhouettes.
- for(let i=0;i<46;i++){const size=2+Math.floor(rng()*4),o={subject:other[Math.floor(rng()*other.length)],size,x:Math.floor(rng()*(600-16*size)),y:Math.floor(rng()*(450-14*size)),palette:[0,0,0].map(()=>Math.floor(rng()*7))};o.cells=seekCells(o);paint(o);}
- const slots=Array.from({length:12},(_,i)=>i);for(let i=11;i>0;i--){const j=Math.floor(rng()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}
+ // Owner ruling: only requested targets belong in seek rooms.
  // Nonoverlapping target regions prevent later shadows from corrupting an earlier audit.
  for(let i=0;i<wanted.length;i++){
   let accepted=false;
   for(let attempt=0;attempt<5000&&!accepted;attempt++){
-   const slot=slots[i],size=2+Math.floor(rng()*3),o={subject:wanted[i],size,x:Math.floor(rng()*(600-16*size)),y:Math.floor(rng()*(450-14*size)),palette:[],under:{},target:true,attempts:attempt+1};o.cells=seekCells(o);
+   const size=2+Math.floor(rng()*3),o={subject:wanted[i],size,x:Math.floor(rng()*(600-16*size)),y:Math.floor(rng()*(450-14*size)),palette:[],under:{},target:true,attempts:attempt+1};o.cells=seekCells(o);
    if(targets.some(t=>o.x<t.x+16*t.size+12&&o.x+16*size+12>t.x&&o.y<t.y+14*t.size+12&&o.y+14*size+12>t.y))continue;
    const before=ac.getImageData(0,0,600,450),data=before.data;
    seekToken(ac,o);const rendered=ac.getImageData(0,0,600,450).data;let qualified=0,total=0,minContrast=Infinity;
@@ -1357,13 +1360,17 @@ function seekGenerate(n){
   }
   if(!accepted)throw new Error('No honest painted placement for level '+n+' subject '+wanted[i]);
  }
- // Foreground tokens avoid the entire target region plus a conservative shadow moat.
- for(let i=0;i<24;i++){const size=2+Math.floor(rng()*3),o={subject:other[Math.floor(rng()*other.length)],size,x:Math.floor(rng()*(600-16*size)),y:Math.floor(rng()*(450-14*size)),palette:[0,0,0].map(()=>Math.floor(rng()*7))};if(targets.some(t=>o.x< t.x+16*t.size+12&&o.x+16*size+12>t.x&&o.y<t.y+14*t.size+12&&o.y+14*size+12>t.y))continue;o.cells=seekCells(o);paint(o);}
  for(const t of targets){t.audit=seekMeasure(t,owners);if(t.audit.visible<SEEK_RULES.visible||t.audit.qualified<SEEK_RULES.qualified)throw new Error('Painted seek findability invariant failed');let best=Infinity;for(const c of t.cells){const x=c.x+c.w/2,y=c.y+c.h/2,p=Math.floor(y)*600+Math.floor(x);if(owners[p]!==t.id)continue;const d=(x-(t.x+8*t.size))**2+(y-(t.y+7*t.size))**2;if(d<best){best=d;t.anchor={x,y};}}delete t.under;}
- const signature=JSON.stringify([SEEK_PAINTINGS[n-21],objects.map(o=>[o.subject,o.size,o.x,o.y,o.palette,o.target?o.cells.map(c=>c.ink):null])]);return {def,objects,targets,owners,art,signature};
+ const signature=JSON.stringify([SEEK_PAINTINGS[n-21],objects.map(o=>[o.subject,o.size,o.x,o.y,o.palette,o.target?o.cells.map(c=>c.ink):null])]);return {def,placementSeed,objects,targets,owners,art,signature};
 }
-/** Keep at most the ten authored seek scenes. Rendering never rebuilds their art. */
-function seekScene(n){if(seekCache.has(n)){seekStats.hits++;return seekCache.get(n);}const s=seekGenerate(n);seekCache.set(n,s);seekStats.builds++;return s;}
+/** Every load is a fresh layout. Only decoded source art remains cached. */
+function seekScene(n){const s=seekGenerate(n);seekStats.builds++;return s;}
+/** Remove found paint and hit ownership without moving any remaining target. */
+function seekRemoveFound(s){const scene=s.scene,ac=scene.art.getContext('2d');
+ // Repaint from clean room art so shadows disappear with the found token.
+ ac.clearRect(0,0,600,450);ac.drawImage(seekPaintings.get(scene.def.level),0,0);scene.owners.fill(0);
+ for(const o of scene.targets)if(!s.found.has(o.id)){seekToken(ac,o);for(const c of o.cells)scene.owners[c.y*600+c.x]=o.id;}
+}
 /** Reload is a fresh attempt, as in the other modes: timer and strikes reset. */
 /** Warm loading state keeps taps inert and the timer stopped until art is ready.
  * A ticket and level check discard stale UI completion after navigation or retry.
@@ -1392,14 +1399,14 @@ function seekFail(reason){if(won||lost||locked)return;lost=true;refreshLives();i
 /** Wall-clock time is independent of 3x and pauses behind dialogs or a hidden tab. */
 function seekTick(now=performance.now()){if(mode!=='seek'||!seek)return;const dt=Math.max(0,now-seek.stamp);seek.stamp=now;if(won||lost||locked||document.hidden||document.querySelector('dialog[open]'))return;seek.left=Math.max(0,seek.left-dt);if(Math.ceil(seek.left/1000)!==seek.uiSecond)seekUI();if(seek.left<=0)seekFail('The ember has settled.');}
 /** Radius is ten CSS pixels beyond occupied sprite cells, not logical pixels.
- * Found silhouettes absorb taps. Nearest remaining target wins one tap only. */
-function seekTap(clientX,clientY){if(mode!=='seek'||!seek||won||lost||locked||document.querySelector('dialog[open]')||refreshLives()===0)return false;seekTick();if(lost)return false;const r=canvas.getBoundingClientRect();if(clientX<r.left||clientX>r.right||clientY<r.top||clientY>r.bottom)return false;const x=(clientX-r.left)*600/r.width,y=(clientY-r.top)*450/r.height,s=seek,p=Math.min(449,Math.floor(y))*600+Math.min(599,Math.floor(x)),exact=s.scene.owners[p];if(s.found.has(exact))return false;
- let best=null,distance=Infinity;for(const t of s.scene.targets){for(const c of t.cells){const cx=Math.max(c.x,Math.min(c.x+c.w,x)),cy=Math.max(c.y,Math.min(c.y+c.h,y));const px=Math.min(599,Math.floor(Math.min(c.x+c.w-1,cx))),py=Math.min(449,Math.floor(Math.min(c.y+c.h-1,cy)));if(s.scene.owners[py*600+px]!==t.id)continue;const d=Math.hypot((x-cx)*r.width/600,(y-cy)*r.height/450);if(d<=SEEK_RULES.hitCSS&&d<distance){best=t;distance=d;}}}
- if(best){if(s.found.has(best.id))return false;s.found.add(best.id);s.foundAt.set(best.id,elapsed);seekUI();announce(FORGE_SUBJECTS[best.subject].name+' found. '+s.found.size+' of '+s.scene.def.count+'.');if(s.found.size===s.scene.def.count){won=true;metrics.wins++;openPanel($('win'));}return true;}
+ * Found tokens are absent. Nearest remaining target wins one tap only. */
+function seekTap(clientX,clientY){if(mode!=='seek'||!seek||won||lost||locked||document.querySelector('dialog[open]')||refreshLives()===0)return false;seekTick();if(lost)return false;const r=canvas.getBoundingClientRect();if(clientX<r.left||clientX>r.right||clientY<r.top||clientY>r.bottom)return false;const x=(clientX-r.left)*600/r.width,y=(clientY-r.top)*450/r.height,s=seek,p=Math.min(449,Math.floor(y))*600+Math.min(599,Math.floor(x)),exact=s.scene.owners[p];
+ let best=null,distance=Infinity;for(const t of s.scene.targets){if(s.found.has(t.id))continue;for(const c of t.cells){const cx=Math.max(c.x,Math.min(c.x+c.w,x)),cy=Math.max(c.y,Math.min(c.y+c.h,y));const px=Math.min(599,Math.floor(Math.min(c.x+c.w-1,cx))),py=Math.min(449,Math.floor(Math.min(c.y+c.h-1,cy)));if(s.scene.owners[py*600+px]!==t.id)continue;const d=Math.hypot((x-cx)*r.width/600,(y-cy)*r.height/450);if(d<=SEEK_RULES.hitCSS&&d<distance){best=t;distance=d;}}}
+ if(best){if(s.found.has(best.id))return false;s.found.add(best.id);s.foundAt.set(best.id,elapsed);seekRemoveFound(s);seekUI();announce(FORGE_SUBJECTS[best.subject].name+' found. '+s.found.size+' of '+s.scene.def.count+'.');if(s.found.size===s.scene.def.count){won=true;metrics.wins++;openPanel($('win'));}return true;}
  s.strikes++;s.shakeUntil=performance.now()+260;$('seek-ui').classList.remove('wiggle');void $('seek-ui').offsetWidth;$('seek-ui').classList.add('wiggle');seekUI();announce('A gentle slip. '+Math.max(0,5-s.strikes)+' forgiven slips remain.');if(s.strikes>5)seekFail('Six slips. A little rest.');return false;
 }
-/** Art is cached. Only found halos and a brief soft slip shake animate. */
-function seekDraw(){const s=seek;if(!s){ctx.save();ctx.fillStyle='#432718';ctx.fillRect(0,0,600,450);ctx.fillStyle='#fbe0aa';ctx.font='22px Georgia';ctx.textAlign='center';ctx.fillText('Warming the atelier...',300,225);ctx.restore();return;}ctx.clearRect(0,0,600,450);ctx.save();if(performance.now()<s.shakeUntil)ctx.translate(Math.sin(elapsed/28)*2,0);ctx.drawImage(s.scene.art,0,0);for(const t of s.scene.targets)if(s.found.has(t.id)){const settle=Math.min(1,(elapsed-s.foundAt.get(t.id))/360),pad=3+(1-settle)*3;ctx.globalAlpha=.3+.7*settle;ctx.strokeStyle='#fbe0aa';ctx.lineWidth=2;ctx.shadowColor='#fcbe08';ctx.shadowBlur=10;ctx.strokeRect(t.x-pad,t.y-pad,16*t.size+pad*2,14*t.size+pad*2);}ctx.globalAlpha=1;ctx.restore();}
+/** Attempt art is cached and rebuilt on a find; only slip shake animates. */
+function seekDraw(){const s=seek;if(!s){ctx.save();ctx.fillStyle='#432718';ctx.fillRect(0,0,600,450);ctx.fillStyle='#fbe0aa';ctx.font='22px Georgia';ctx.textAlign='center';ctx.fillText('Warming the atelier...',300,225);ctx.restore();return;}ctx.clearRect(0,0,600,450);ctx.save();if(performance.now()<s.shakeUntil)ctx.translate(Math.sin(elapsed/28)*2,0);ctx.drawImage(s.scene.art,0,0);ctx.restore();}
 canvas.addEventListener('pointerup',e=>{if(mode==='seek')seekTap(e.clientX,e.clientY);});
 document.addEventListener('visibilitychange',()=>{if(seek)seek.stamp=performance.now();});
 /** Retry this scene without erasing the run, behind the existing warm confirmation. */
@@ -1408,7 +1415,7 @@ $('seek-cancel').onclick=()=>closePanel($('seek-confirm'));
 $('seek-again').onclick=()=>{closePanel($('seek-confirm'));load();};
 
 /** Read-only instrumentation supports live checks without granting a solve or state mutation shortcut. */
-window.kindling={snapshot:()=>({mode,tokens:{build:SEEK_BUILD,...seekTokenStats},seekAssets:{...seekPaintStats,cachedLevels:[...seekPaintings.keys()]},seek:mode==='seek'&&seek?{definition:seek.scene.def,remainingMs:seek.left,strikes:seek.strikes,found:[...seek.found],signature:seek.scene.signature,rules:SEEK_RULES,stats:{...seekStats},paintings:{...seekPaintStats},targets:seek.scene.targets.map(t=>({id:t.id,subject:FORGE_SUBJECTS[t.subject].name,anchor:t.anchor,audit:t.audit}))}:null,match3:mode==='match3'?{definition:m3.def,board:m3.board.slice(),moves:m3.moves,collected:m3.collected.slice(),phase:m3.phase,chain:m3.chain,cascades:m3.cascades,cleared:m3.cleared,reshuffles:m3.reshuffles}:null,forge:{...forgeStats,current:pictureForLevel(level).forge||null},deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:visiblePigmentRun(stock),offstage:stock.slice(visiblePigmentRun(stock).length),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:pictureForLevel(level).tier,tierParameters:TIERS[pictureForLevel(level).tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:pictureForLevel(level).title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
+window.kindling={snapshot:()=>({mode,tokens:{build:SEEK_BUILD,...seekTokenStats},seekAssets:{...seekPaintStats,cachedLevels:[...seekPaintings.keys()]},seek:mode==='seek'&&seek?{definition:seek.scene.def,placementSeed:seek.scene.placementSeed,visibleIds:seek.scene.targets.filter(t=>!seek.found.has(t.id)).map(t=>t.id),objectCount:seek.scene.objects.length,remainingMs:seek.left,strikes:seek.strikes,found:[...seek.found],signature:seek.scene.signature,rules:SEEK_RULES,stats:{...seekStats},paintings:{...seekPaintStats},targets:seek.scene.targets.map(t=>({id:t.id,subject:FORGE_SUBJECTS[t.subject].name,anchor:t.anchor,audit:t.audit}))}:null,match3:mode==='match3'?{definition:m3.def,board:m3.board.slice(),moves:m3.moves,collected:m3.collected.slice(),phase:m3.phase,chain:m3.chain,cascades:m3.cascades,cleared:m3.cleared,reshuffles:m3.reshuffles}:null,forge:{...forgeStats,current:pictureForLevel(level).forge||null},deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:visiblePigmentRun(stock),offstage:stock.slice(visiblePigmentRun(stock).length),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:pictureForLevel(level).tier,tierParameters:TIERS[pictureForLevel(level).tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:pictureForLevel(level).title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
 /** Start only after both owned art sources decode, then reuse all existing game rules. */
 Promise.all([loadPainted(),loadCastleArt()]).then(()=>{load();requestAnimationFrame(frame);}).catch(error=>window.KindlingBoot.fail(error.message));
 </script></body></html>
