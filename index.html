@@ -207,7 +207,11 @@ body.at-home #game{visibility:hidden;pointer-events:none}
 #win[open]{display:flex;flex-direction:column}#win .room-content{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 2px}#win #next,#win .room-doors{flex-shrink:0}
 
 /** Dress the front room with the existing painted cache and fired-glass furniture. */
-#home{background:#32150d var(--house-backdrop) center/100% 100% no-repeat;border:4px solid;border-color:var(--house-rim-colors)}
+/** Remove only the home perimeter gilt.
+ * Keep the transparent structural border so all painted furniture coordinates stay fixed.
+ * Invariant: banner and between-level room gilt keep their shared palette.
+ */
+#home{background:#32150d var(--house-backdrop) center/100% 100% no-repeat;border:4px solid transparent}
 /* The same glaze and gilt as the banner, with no extra art or moving layers. */
 .home-title,.home-top,.home-top button,#home-lives,.home-door,#home-level{
  --shell-face:linear-gradient(180deg,#bd4536,#8e2026 65%,#741321);
