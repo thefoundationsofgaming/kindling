@@ -1236,15 +1236,25 @@ function seekMeasure(o,owners,inks){let visible=0,qualified=0,minContrast=Infini
 /** Approved painted scenes, indexed by displayed level. Sources stay local to Pages. */
 const SEEK_PAINTINGS=['21-hearth','22-workshop','23-garden','24-boathouse','25-library','26-pantry','27-harbor','28-forest','29-attic','30-great-hall'];
 const seekPaintings=new Map(),seekPaintStats={decodes:0,paints:0,sources:[]};
-/** Decode once, center-cover into logical coordinates, then release the large image. */
-async function loadSeekPaintings(){
- await Promise.all(SEEK_PAINTINGS.map(async(name,i)=>{
+/** Load only the entered seek room. A shared promise prevents duplicate decoding.
+ * Failed requests are evicted so the existing seek retry can request them again.
+ * @param {number} n Displayed seek level, 21 through 30.
+ * @returns {Promise<HTMLCanvasElement>} Cached logical painting for this room.
+ */
+const seekPaintingLoads=new Map();
+let seekLoadTicket=0;
+function loadSeekPainting(n){
+ if(seekPaintingLoads.has(n))return seekPaintingLoads.get(n);
+ const pending=(async()=>{
+  const name=SEEK_PAINTINGS[n-21];if(!name)throw new Error('Unknown seek room');
   const image=new Image();image.src='assets/seek/'+name+'.jpg';await image.decode();seekPaintStats.decodes++;
   const art=document.createElement('canvas');art.width=600;art.height=450;const ac=art.getContext('2d',{willReadFrequently:true});
   const scale=Math.max(600/image.naturalWidth,450/image.naturalHeight),w=image.naturalWidth*scale,h=image.naturalHeight*scale;
   ac.drawImage(image,(600-w)/2,(450-h)/2,w,h);seekPaintStats.paints++;
-  seekPaintStats.sources.push({level:i+21,name:image.src,width:image.naturalWidth,height:image.naturalHeight});seekPaintings.set(i+21,art);
- }));
+  seekPaintStats.sources.push({level:n,name:image.src,width:image.naturalWidth,height:image.naturalHeight});seekPaintings.set(n,art);return art;
+ })();
+ seekPaintingLoads.set(n,pending);
+ pending.catch(()=>seekPaintingLoads.delete(n));return pending;
 }
 /** Read RGB luminance from actual raster samples, including painted texture and tokens. */
 function seekRGB(data,p){const at=p*4;let lum=0;for(let k=0;k<3;k++){let c=data[at+k]/255;c=c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);lum+=c*[.2126,.7152,.0722][k];}return lum;}
@@ -1297,7 +1307,25 @@ function seekGenerate(n){
 /** Keep at most the ten authored seek scenes. Rendering never rebuilds their art. */
 function seekScene(n){if(seekCache.has(n)){seekStats.hits++;return seekCache.get(n);}const s=seekGenerate(n);seekCache.set(n,s);seekStats.builds++;return s;}
 /** Reload is a fresh attempt, as in the other modes: timer and strikes reset. */
-function seekLoad(){const scene=seekScene(level+1);seek={scene,found:new Set(),foundAt:new Map(),strikes:0,left:scene.def.seconds*1000,stamp:performance.now(),uiSecond:-1,shakeUntil:0};chips=[];chunks=[];columns=[[],[],[],[]];$('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Treasures in the atelier';$('banner').textContent='Level '+(level+1)+' · beginner';$('hint').textContent='Find each treasure. Five slips are forgiven.';canvas.setAttribute('aria-label','Seek the named treasures in the busy atelier. Tap the picture.');canvas.removeAttribute('tabindex');seekUI();fit();announce('Find '+scene.def.count+' treasures. Five wrong taps are allowed.');}
+/** Warm loading state keeps taps inert and the timer stopped until art is ready.
+ * A ticket and level check discard stale UI completion after navigation or retry.
+ * @returns {Promise<void>} Resolves after this entry is ready or safely discarded.
+ */
+async function seekLoad(){
+ const n=level+1,ticket=++seekLoadTicket;seek=null;chips=[];chunks=[];columns=[[],[],[],[]];
+ $('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Treasures in the atelier';$('banner').textContent='Level '+n+' · beginner';
+ $('hint').textContent='Warming the atelier. The timer waits for the painting.';$('seek-ui').textContent='Warming this atelier...';
+ canvas.setAttribute('aria-label','The atelier painting is loading. No time or slips are spent.');canvas.removeAttribute('tabindex');fit();
+ try{
+  await loadSeekPainting(n);
+  if(mode!=='seek'||level+1!==n||ticket!==seekLoadTicket)return;
+  const scene=seekScene(level+1);seek={scene,found:new Set(),foundAt:new Map(),strikes:0,left:scene.def.seconds*1000,stamp:performance.now(),uiSecond:-1,shakeUntil:0};chips=[];chunks=[];columns=[[],[],[],[]];$('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Treasures in the atelier';$('banner').textContent='Level '+(level+1)+' · beginner';$('hint').textContent='Find each treasure. Five slips are forgiven.';canvas.setAttribute('aria-label','Seek the named treasures in the busy atelier. Tap the picture.');canvas.removeAttribute('tabindex');seekUI();fit();announce('Find '+scene.def.count+' treasures. Five wrong taps are allowed.');
+ }catch(error){
+  if(mode!=='seek'||level+1!==n||ticket!==seekLoadTicket)return;
+  $('seek-ui').textContent='This painting could not warm up. Use Look afresh to retry.';
+  $('hint').textContent='No life spent. Look afresh will request the painting again.';announce('The painting could not load. No life spent.');
+ }
+}
 /** A warm ember bar and five forgiving marks share the carved bank space. */
 function seekUI(){if(!seek)return;const s=seek,seconds=Math.max(0,Math.ceil(s.left/1000));s.uiSecond=seconds;const names=s.scene.targets.map(t=>{const found=s.found.has(t.id);return '<span class="seek-item'+(found?' seek-found':'')+'"><svg aria-hidden="true" viewBox="0 0 16 14">'+FORGE_SUBJECTS[t.subject].rows.map((r,y)=>[...r].map((c,x)=>c==='.'?'':'<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+M3_INKS[t.palette[Number(c)-1]]+'"/>').join('')).join('')+'</svg><span>'+FORGE_SUBJECTS[t.subject].name+(found?' ✓':'')+'</span></span>';}).join('');$('seek-ui').innerHTML='<strong>Find '+s.found.size+' / '+s.scene.def.count+' treasures</strong><div class="seek-list">'+names+'</div><div class="seek-clock" role="timer" aria-label="Time remaining '+seconds+' seconds">Ember time '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+'<i style="width:'+100*s.left/(s.scene.def.seconds*1000)+'%"></i></div><div aria-label="'+Math.max(0,5-s.strikes)+' forgiving slips remain">'+Array.from({length:5},(_,i)=>'<b class="seek-mark" style="opacity:'+(i<s.strikes?.24:1)+'">●</b>').join('')+' <small>Five slips forgiven</small></div>';}
 /** One gate owns both losses, so simultaneous expiry and a sixth slip spend once. */
@@ -1312,7 +1340,7 @@ function seekTap(clientX,clientY){if(mode!=='seek'||!seek||won||lost||locked||do
  s.strikes++;s.shakeUntil=performance.now()+260;$('seek-ui').classList.remove('wiggle');void $('seek-ui').offsetWidth;$('seek-ui').classList.add('wiggle');seekUI();announce('A gentle slip. '+Math.max(0,5-s.strikes)+' forgiven slips remain.');if(s.strikes>5)seekFail('Six slips. A little rest.');return false;
 }
 /** Art is cached. Only found halos and a brief soft slip shake animate. */
-function seekDraw(){const s=seek;if(!s)return;ctx.clearRect(0,0,600,450);ctx.save();if(performance.now()<s.shakeUntil)ctx.translate(Math.sin(elapsed/28)*2,0);ctx.drawImage(s.scene.art,0,0);for(const t of s.scene.targets)if(s.found.has(t.id)){const settle=Math.min(1,(elapsed-s.foundAt.get(t.id))/360),pad=3+(1-settle)*3;ctx.globalAlpha=.3+.7*settle;ctx.strokeStyle='#fbe0aa';ctx.lineWidth=2;ctx.shadowColor='#fcbe08';ctx.shadowBlur=10;ctx.strokeRect(t.x-pad,t.y-pad,16*t.size+pad*2,14*t.size+pad*2);}ctx.globalAlpha=1;ctx.restore();}
+function seekDraw(){const s=seek;if(!s){ctx.fillStyle='#432718';ctx.fillRect(0,0,600,450);ctx.fillStyle='#fbe0aa';ctx.font='22px Georgia';ctx.textAlign='center';ctx.fillText('Warming the atelier...',300,225);return;}ctx.clearRect(0,0,600,450);ctx.save();if(performance.now()<s.shakeUntil)ctx.translate(Math.sin(elapsed/28)*2,0);ctx.drawImage(s.scene.art,0,0);for(const t of s.scene.targets)if(s.found.has(t.id)){const settle=Math.min(1,(elapsed-s.foundAt.get(t.id))/360),pad=3+(1-settle)*3;ctx.globalAlpha=.3+.7*settle;ctx.strokeStyle='#fbe0aa';ctx.lineWidth=2;ctx.shadowColor='#fcbe08';ctx.shadowBlur=10;ctx.strokeRect(t.x-pad,t.y-pad,16*t.size+pad*2,14*t.size+pad*2);}ctx.globalAlpha=1;ctx.restore();}
 canvas.addEventListener('pointerup',e=>{if(mode==='seek')seekTap(e.clientX,e.clientY);});
 document.addEventListener('visibilitychange',()=>{if(seek)seek.stamp=performance.now();});
 /** Retry this scene without erasing the run, behind the existing warm confirmation. */
@@ -1321,7 +1349,7 @@ $('seek-cancel').onclick=()=>closePanel($('seek-confirm'));
 $('seek-again').onclick=()=>{closePanel($('seek-confirm'));load();};
 
 /** Read-only instrumentation supports live checks without granting a solve or state mutation shortcut. */
-window.kindling={snapshot:()=>({mode,seek:mode==='seek'?{definition:seek.scene.def,remainingMs:seek.left,strikes:seek.strikes,found:[...seek.found],signature:seek.scene.signature,rules:SEEK_RULES,stats:{...seekStats},paintings:{...seekPaintStats},targets:seek.scene.targets.map(t=>({id:t.id,subject:FORGE_SUBJECTS[t.subject].name,anchor:t.anchor,audit:t.audit}))}:null,match3:mode==='match3'?{definition:m3.def,board:m3.board.slice(),moves:m3.moves,collected:m3.collected.slice(),phase:m3.phase,chain:m3.chain,cascades:m3.cascades,cleared:m3.cleared,reshuffles:m3.reshuffles}:null,forge:{...forgeStats,current:pictureForLevel(level).forge||null},deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:visiblePigmentRun(stock),offstage:stock.slice(visiblePigmentRun(stock).length),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:pictureForLevel(level).tier,tierParameters:TIERS[pictureForLevel(level).tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:pictureForLevel(level).title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
+window.kindling={snapshot:()=>({mode,seekAssets:{...seekPaintStats,cachedLevels:[...seekPaintings.keys()]},seek:mode==='seek'&&seek?{definition:seek.scene.def,remainingMs:seek.left,strikes:seek.strikes,found:[...seek.found],signature:seek.scene.signature,rules:SEEK_RULES,stats:{...seekStats},paintings:{...seekPaintStats},targets:seek.scene.targets.map(t=>({id:t.id,subject:FORGE_SUBJECTS[t.subject].name,anchor:t.anchor,audit:t.audit}))}:null,match3:mode==='match3'?{definition:m3.def,board:m3.board.slice(),moves:m3.moves,collected:m3.collected.slice(),phase:m3.phase,chain:m3.chain,cascades:m3.cascades,cleared:m3.cleared,reshuffles:m3.reshuffles}:null,forge:{...forgeStats,current:pictureForLevel(level).forge||null},deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:visiblePigmentRun(stock),offstage:stock.slice(visiblePigmentRun(stock).length),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:pictureForLevel(level).tier,tierParameters:TIERS[pictureForLevel(level).tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:pictureForLevel(level).title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
 /** Start only after both owned art sources decode, then reuse all existing game rules. */
-Promise.all([loadPainted(),loadCastleArt(),loadSeekPaintings()]).then(()=>{load();requestAnimationFrame(frame);}).catch(error=>window.KindlingBoot.fail(error.message));
+Promise.all([loadPainted(),loadCastleArt()]).then(()=>{load();requestAnimationFrame(frame);}).catch(error=>window.KindlingBoot.fail(error.message));
 </script></body></html>
