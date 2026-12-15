@@ -1,39 +1,39 @@
 # Kindling working snapshot
 
-December 15, 2026. Bare smaller home controls seated on the existing painted top beam. Build autonomously and report each result. The physical iPhone remains the owner's visual verdict.
+December 15, 2026. Higher home gear and borderless glazed beam buttons. Build autonomously and report each result. The physical iPhone remains the owner's visual verdict.
 
 ## Commits and rollback
 
-Rollback: 77d6533e464ca087f947598954d6d357194648a6
+Rollback: 6d40ff2a598cb7bc334399b7380ce07ba6eedbd9
 
-1. b034ef7bdcbc9e89aa1ee428a8af53edbfa52c15: home CSS only, transparent bar and lives display, smaller glazed controls on the crop-derived beam, comfortable transparent targets.
-2. e0c6a35d0bce5e2dc78fa0dd0afca1cecbfe1bb6: append owner ruling, delegated rules, exact formulas and isolated evidence to DESIGN.md. The complete 318813-character prefix is preserved byte for byte. The appendix has one fewer separating blank line than intended, with identical prose.
+1. 01fd9bf967fd3d1393f6334861e8da9a2e76c34f: raise visible gear ink and glaze by 2px and remove gear and sound face edges, home CSS only.
+2. 66148a75c1c0b6a2f6dddfda4d5b223a486232db: append delegated rulings, exact rules, isolated evidence and retest limits to DESIGN.md. Its complete 324323-character original prefix is preserved byte for byte; committed canon equals the intended 329773-character document.
 3. This snapshot is its own final commit. Its SHA belongs in the closeout report.
 
-Source: https://github.com/thefoundationsofgaming/kindling/blob/b034ef7bdcbc9e89aa1ee428a8af53edbfa52c15/index.html
-Canon: https://github.com/thefoundationsofgaming/kindling/blob/e0c6a35d0bce5e2dc78fa0dd0afca1cecbfe1bb6/DESIGN.md
+Source: https://github.com/thefoundationsofgaming/kindling/blob/01fd9bf967fd3d1393f6334861e8da9a2e76c34f/index.html
+Canon: https://github.com/thefoundationsofgaming/kindling/blob/66148a75c1c0b6a2f6dddfda4d5b223a486232db/DESIGN.md
 
 ## Exact rules
 
-- Owner ruling: at 320x568 and 844x390, keep visible controls on the strip and let transparent 44px targets extend below it. Do not resize the home backdrop. This overrides only complete hit-box containment where the strip is too short.
-- My delegated ruling, his to overrule: remove the brown lives pill and bar. All real top bar boxes have no background, border or panel shadow. Keep cream ink with soft black text shadow. Gear and sound have smaller pale white and amber glaze faces with a one-pixel amber edge. No brown replacement plates.
-- My delegated ruling, his to overrule: paintShell starts the frame at cache y=58. fit uses min(1,width/480,height/720). The conservative beam band is calc(min(58px,12.0833333333vw,8.0555555556svh) - 1px). The inward pixel covers cache ceiling and home border stretch. Place the bar at top zero inside the home border, 8px side insets, 4px gaps, equal flexible outer columns and a 44px center. Lives left, gear centered, sound right.
-- My delegated ruling, his to overrule: button hit boxes are 44px tall, gear 44px wide. Gear glyph 16px, sound 14px and lives 12px, formerly 17px, 17px and 13px. Sound width 70.96875px instead of 87.609375px; lives width 93.078125px instead of 112.5px. Faces inset 2px on each side, height min(40px,beam band minus 4px). Lives height uses the same cap. Normal title flow reserves max(44px,beam band) plus 10px; the existing short-wide title remains authoritative.
-- My delegated ruling, his to overrule: only the home CSS block changed. Both scripts, markup, level top bars, room between levels, Daily and Stats geometry, level and rug doors, lives, saves, sound and all game systems are byte-identical to rollback. No new art, dependency or service worker. Credit remains Designed and Made by Relic & Ember Studios.
+- Owner words: "Raise the settings gear a little bit and remove the border from it and the sound on".
+- My delegated ruling, his to overrule: visible gear ink and glaze rise exactly 2 CSS pixels, while the centered transparent 44px square target does not move. Gear uses display:flex, align-items:center and justify-content:center, with padding-bottom:calc(48px - min(40px,var(--beam-band) - 4px)). Gear pseudo-element top is zero instead of 2px. Face height and typography remain unchanged. The same 2px raise fits the short beams at 320x568 and 844x390; the approved transparent target spill remains.
+- My delegated ruling, his to overrule: gear and sound pseudo-element borders are zero and the inset one-pixel highlight is removed. Keep the pale fired-glass gradient and diffuse black drop shadow. No replacement hard edge or outline. Real button boxes remain transparent, borderless and shadowless. Keep the accessible keyboard focus outline. Whether the bare glaze reads pleasingly on painted wood is the owner's visual verdict.
+- My delegated ruling, his to overrule: lives treatment stays unchanged, as do all other home geometry, sizes, placement, title, subtitle, Daily and Stats, hearth and fire, Play, rug doors and credit. Only the final home CSS block changed. Scripts, markup, handlers, labels, aria, saves and game systems are byte-identical. No painting, asset, dependency or service worker change. Credit remains Designed and Made by Relic & Ember Studios.
+- My delegated ruling, his to overrule: preserve organized CSS with JSDoc-style intent and invariant comments. Canon is append-only; this snapshot has its own final commit. No em or en dashes or release labels are added.
 
 ## Evidence
 
-Pinned committed index exactly matches the intended 223748-character source. Removing the appended home CSS recovers rollback byte for byte. Both unchanged script bodies parse. Fresh full content was read before each commit and committed content read back after each. The CSS Pages deployment succeeded, and a credentials-omitted, no-cache fetch of the live HTML as text exactly matches the committed source. No live game document was run.
+Both unchanged production scripts parse. Replacing the new final home CSS block with the rollback block recovers the rollback index byte for byte. Fresh complete content was read before each commit and committed files read back after each. The committed index exactly matches the intended 224025-character file. Source Pages deployment succeeded. A credentials-omitted, no-store fetch of the live main page as inert text returned HTTP 200 and exactly matched committed index. No live game document was run.
 
-All seven rooms passed: 390x844, 320x568, 375x667, 430x932, 768x1024, 1280x800 and 844x390. Visible ink and glaze sit inside the measured top beam. Actual beam heights are approximately 46.668, 38.122, 44.756, 51.481, 57.547, 57.420 and 30.772 CSS pixels. Every gear and sound target is at least 44px. Bar, lives and button computed backgrounds are none with transparent color and no panel shadow. Pale glaze exists only in the smaller button pseudo-elements. No element collisions or text-box overflow; transformed source-derived fire rectangles are clear. The compact two short-strip faces preserve full-size invisible touch areas without changing the backdrop.
+Before and after fixtures passed at 390x844, 320x568, 375x667, 430x932, 768x1024, 1280x800 and 844x390. Gear text Range top and pseudo-element top both rise exactly 2px. Horizontal target center error is zero. All real furniture and control rectangles match rollback. Gear and sound targets retain the 44px floor. Computed face borders are 0px, no inset edge remains, and glaze gradients remain. Both visible faces and ink stay in the source-derived beam, including the two short strips. All measured controls fit viewport bounds, pairwise collision checks pass, and home has zero scroll overflow. Source-derived fire is clear and Play remains below the whole hearth. The deliberately hidden short-wide subtitle stays hidden.
 
-At every size, synthetic returning Level 21 enters home directly, labels the correct level and keeps ladder 20 and its sentinel. Settings, Daily, Stats, help and Gallery open their existing cards. Sound toggles preference, label and aria, stops ambient identity when off and restores the preference. Home identity is hearth. Play exercised with a fixture-only load spy calls level 21 and hides home. Nine lives show 5:00, then ten and FULL after the five-minute tick. Empty-memory welcome closes into home at Level 1. Synthetic level=11 passed the unchanged parser and actual match-three loader, bypassed home and preserved ladder 20. A separate synthetic save retained its cleared level 21 record, loss count, sound-off preference and unrelated sentinel unchanged.
+At every size, synthetic returning ladder 20 opens home at Level 21. Settings, Daily, Stats, help and Gallery handlers open their existing cards. Home ambient identity stays hearth. Sound toggles label, aria and preference, stays quiet when off, and restores the original preference. Nine lives show 5:00, then ten and FULL after the five-minute tick. The Play handler invokes Level 21 and hides home using a fixture-only load spy. Empty-memory welcome closes into Level 1 home and Play invokes Level 1. Synthetic ?level=11 passes the unchanged parser and actual match-three loader, bypasses home and leaves saved ladder 20 intact. Synthetic cleared Level 21 record, loss count, sound-off preference and unrelated sentinel survive unchanged.
 
 ## Isolation and limits
 
-Prefixes were syntax-validated before frames existed. The inert host was example.com. Sandboxes allowed scripts without same-origin access; both storage objects pointed only to frame-local memory. CSP denied assets and connections. Asset bootstrap and frame scheduling were suppressed only in fixtures; dormant canvas pixel read and export methods were disabled there. Production source was not instrumented. No real save was inspected or run.
+Prefixes were syntax-validated before frames existed. The inert host was example.com. Opaque sandbox frames allowed scripts without same-origin access; both storage objects used only frame-local synthetic memory. CSP denied external assets and connections. Asset bootstrap, frame scheduling and timers were suppressed only in fixtures. Dormant canvas pixel read and export method references were renamed to throwing fixture stubs. Measurements waited for parsed layout. No canvas screenshots or pixel inspection were used. No real save was opened, read or run.
 
-No screenshot or pixel-read judgment substitutes for the owner's view. Physical iPhone Safari, nonzero safe-area insets, actual speaker output, pleasing painted balance, full art bootstrap and complete gameplay remain unverified. This pass cannot retroactively certify earlier isolation incidents recorded in prior canon.
+Physical iPhone Safari, nonzero safe-area insets, actual speaker output, pleasing painted balance, full art bootstrap and complete gameplay remain unverified. This pass does not retroactively certify earlier isolation incidents recorded elsewhere in canon.
 
 ## Private-tab visual retest
 
