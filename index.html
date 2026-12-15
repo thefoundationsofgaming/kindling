@@ -194,12 +194,15 @@ body.at-home #game{visibility:hidden;pointer-events:none}
 
 /** The win itself is the room. Scoped grain leaves the loss card untouched. */
 #win{width:calc(100% - 24px);max-width:410px;padding:16px 18px;background:repeating-linear-gradient(3deg,#0000 0 6px,#32190f38 7px 8px),radial-gradient(ellipse at top,#92512e,#42251d);overflow-wrap:anywhere}
-#win>div:first-child{font-size:26px!important}#win h1{font-size:25px;line-height:1.15;margin:6px 0}#win>p{font-size:13px;margin:6px 0}#win .forged-moment{display:none}
+#win .room-content>div:first-child{font-size:26px!important}#win h1{font-size:25px;line-height:1.15;margin:6px 0}#win .room-content>p{font-size:13px;margin:6px 0}#win .forged-moment{display:none}
 #win .room-summary{padding:10px;border:1px solid #ba8557;border-radius:12px;background:linear-gradient(135deg,#38211de6,#633b24c9);box-shadow:inset 0 1px 3px #fbe0aa33}
 #win .room-summary p{margin:4px 0;font-size:14px;line-height:1.35}#room-cleared{color:var(--cleared-ink)}#room-up{color:var(--next-ink)}#room-record{color:#fcbe08;font-weight:bold}#room-record[hidden]{display:none}
 #win #next{display:block;width:100%;min-height:48px;margin-top:10px;background:linear-gradient(#b75827,#792b20);border:3px ridge #fcbe08}#win .room-doors{display:flex;gap:8px;margin-top:8px}#win .room-doors button{flex:1;min-width:0;min-height:44px;padding:8px 10px;font-size:14px}
 #win #hearth-gift{margin:8px 0;padding:8px}#win #hearth-gift h2{font-size:17px;margin:4px 0}#win #hearth-gift p{font-size:13px;margin:4px 0}#win #hearth-gift button{min-height:44px}#win #best-record{margin:5px 0}#win .forge-earned{font-size:13px}
-@media(max-height:450px){#win{padding:10px 14px}#win>div:first-child{display:none}#win h1{font-size:21px}#win .room-summary{padding:6px}}
+@media(max-height:450px){#win{padding:10px 14px}#win .room-content>div:first-child{display:none}#win h1{font-size:21px}#win .room-summary{padding:6px}}
+
+/** Keep the primary door visible while long grouped gifts scroll above it. */
+#win[open]{display:flex;flex-direction:column}#win .room-content{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 2px}#win #next,#win .room-doors{flex-shrink:0}
 </style></head><body style="background:#21120f;color:#ffedcd"><section id="boot-notice" role="alert" style="position:relative;z-index:100;display:block;margin:12px auto;padding:16px;max-width:440px;background:#54251c;color:#fff0ce;border:2px solid #eab25c;border-radius:12px;font:16px Georgia,serif"><strong id="boot-title">Warming the kiln...</strong><p id="boot-detail">The board should appear in a moment. If this message stays, reload the page.</p><button onclick="location.reload()" style="padding:10px 16px;background:#8b351f;color:#fff0ce;border:1px solid #eab25c;border-radius:10px">Reload game</button></section><noscript><p style="padding:20px;background:#54251c;color:#fff0ce">Kindling needs JavaScript to play. Enable JavaScript in Safari settings, then reload this page.</p></noscript><script>
 /** Install an independent, old-syntax error surface before parsing the game script. */
 (function(){
@@ -1984,6 +1987,8 @@ function roomOpen(){const panel=$('win');if(typeof panel.showModal==='function')
 function roomBase(){const panel=$('win');panel.innerHTML='<div aria-hidden="true">✦</div><h1></h1><p></p><button id="next">Next level</button>';$('next').onclick=roomNext;}
 /** Door listeners are presentation only. The inherited Next function remains authoritative. */
 function roomWire(){$('room-home').onclick=()=>{roomPark();hubShow();};$('room-daily').onclick=()=>{roomPark();dailyStart();};}
+/** Scroll only the keepsakes. The primary door never waits behind a long gift. */
+function roomArrange(){const panel=$('win');if(!$('room-summary'))return;let content=panel.querySelector('.room-content');if(!content){content=document.createElement('div');content.className='room-content';panel.prepend(content);}for(const node of [...panel.childNodes])if(node!==content&&node!==$('next')&&node!==$('room-doors'))content.append(node);}
 /** Warm facts from the completed attempt, not comparison or pressure. */
 function roomRender(previous){
  const panel=$('win');let box=$('room-summary');if(!box){box=document.createElement('section');box.id='room-summary';box.className='room-summary';box.setAttribute('aria-label','Between levels');box.innerHTML='<p id="room-cleared"></p><p id="room-time"></p><p id="room-record" hidden></p><p id="room-tools"></p><p id="room-up"></p>';panel.querySelector('p').after(box);}
@@ -1997,8 +2002,11 @@ function roomRender(previous){
  $('room-tools').textContent=daily.active?'Daily keeps your tools just as they were.':forgeStock.progress+' of 3 clears toward '+FORGE_NAMES[FORGE_ORDER[forgeStock.cursor]]+' · up to 3 charges each';
  $('room-up').textContent=(daily.active?'Back to ':'Next up · ')+'Level '+nextNumber+' · '+DAILY_GENRES[nextGenre];
  let doors=$('room-doors');if(!doors){doors=document.createElement('nav');doors.id='room-doors';doors.className='room-doors';doors.setAttribute('aria-label','Room doors');doors.innerHTML='<button id="room-home">Home</button><button id="room-daily">Daily</button>';panel.append(doors);}
- $('room-daily').hidden=daily.active;roomWire();
+ $('room-daily').hidden=daily.active;roomWire();roomArrange();
 }
+
+// Direct-child observation preserves shipped gift insertion and its existing handlers.
+new MutationObserver(roomArrange).observe($('win'),{childList:true});
 
 forgeShell();dailyShell();onboardingShell();hearthShell();hubShell();
 
