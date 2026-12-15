@@ -745,3 +745,95 @@ UNCHANGED SPRITE AUDIT, NOT PAINTED-TOKEN EVIDENCE. The deployed c16ffae source 
 COMPUTED FIT. Isolated same-origin frames with mock storage, native game startup and displayed Level30 verified nine list items and no document scrolling at390x844,320x568,375x667,430x932,768x1024,1280x800 and844x390. Narrowest list-to-footer gap3.1145935 CSS pixels. Board at390x844 is x38.0859375,y67.5390625,w313.06640625,h244.10546875. These are computed rectangles, never canvas screenshots.
 
 REMAINING GAPS. This is not the requested complete art upgrade. Valid transparent PNGs and their committed byte table, per-token fringe and hole checks, painted rendering and thumbnails, end of seek ink variants, same-class exclusion and alpha hits are outstanding. No painted-token margins or painted-token timing claim exists. The full new pointer/slip/life/zero-life/regen/restart-confirm/save-reload/20-to21/30-to31 regression suite, actual decode instrumentation for twelve token images, full dialog fit checks and real-device Safari were not completed in this partial build. Existing code preservation and the limited checks above do not substitute for that suite. Subjective realism, belonging, charm, readability and physical iPhone12 Pro Max Safari still require the owner's eyes after the actual token upgrade. Fresh-load loading-fix check: https://thefoundationsofgaming.github.io/kindling/?level=21 .
+
+
+## December 14, 2026: runtime painted seek tokens with strict Bird fallback
+
+OWNER AUTHORITY AND ORIGINAL REQUEST. Relic approved the runtime-cutout fix with his "Go" on December 14 after the preceding partial run. His original goal is recorded verbatim: "in seek levels 21 through 30 only, replace the pixel sprite rendering of targets and distractors with these painted tokens, cut out at runtime, keeping every gameplay guarantee intact. The pixel forge stays canon everywhere else (mosaic, match-3); the seek find-list icons update to matching token thumbnails."
+
+The approved brief requires twelve already approved magenta-background JPEG subjects, lazy first-seek loading, cached runtime cutouts with numeric edge and interior validation, explicit rejection rather than shipping mangled art, actual-pixel findability at 80 percent visible and 70 percent visible plus 1.5:1 contrast, deterministic retry, 10 CSS pixels of alpha-based tap forgiveness, no requested-class distractors, matching list thumbnails and seek-only end of ink variants. It also requires unchanged slips, lives, five-minute regen, zero-life lock, restart confirmation, transitions 20 to 21 and 30 to 31, persistence, jump links, fit law, no sound, stubbed boosters and nonseek rendering. This entry records evidence, not a claim of subjective art approval or real-device Safari testing.
+
+WHY RUNTIME. The earlier image export flattened alpha onto white: the rejected lantern draft had zero transparent pixels and a white RGBA255,255,255,255 corner. Direct browser pixel exports were refused by the privacy guard and the Photopea export bridge failed. Those failed PNGs were removed. No new PNG files or external dependencies are introduced here. The game's own in-page processing performs keying and validation; the verifier reads numeric instrumentation, never canvas screenshots or exported pixel arrays. All twelve approved JPEG sources remain unchanged at assets/seek/token-sources. Shell and room paintings are untouched.
+
+STUDIO METHOD, owner may overrule. On first seek entry only, load all twelve source images in parallel with that level's one room painting. Each image decodes once per healthy document and is resampled to a longest side of 256 pixels. Euclidean RGB distance to pure FF00FF defines alpha: distance at or below 60 is transparent; distance from 60 through 120 receives a linear 60-unit feather band, rounded to 8-bit alpha; distance at or above 120 is opaque. Semi-transparent pixels alone have residual magenta spill removed from red and blue by min(R-G,B-G), clamped nonnegative, times one minus normalized alpha. Opaque violet paint is not desaturated. Crop to the alpha-at-least-128 bounding box with a one-pixel pad. Cached canvases, not repeated image decoding or per-frame keying, supply scenes and thumbnails.
+
+CUTOUT VALIDATION. Near magenta means post-clean RGB distance at most 60 with alpha above 32. Protected interior is a source pixel whose full 3x3 neighbourhood has distance at least 120; every such pixel must remain fully opaque. Occupied silhouette means alpha at least 128. Foreground uses 8-connected components and transparent space uses 4-connected components. An enclosed transparent region is expected only if it contains an original source core pixel at distance at most 60. A newly enclosed hole without such a source key core is unexpected. A cutout is rejected if near-magenta survivors, lost protected interior, unexpected holes or zero occupied area occur, or if the largest occupied component contains less than 98 percent of occupied pixels. No threshold was weakened to accept a token. These checks are conservative numeric topology checks, not a semantic proof of the artist's intended silhouette.
+
+Every source has one foreground component and main-component fraction 1.000000. The table's counts are at the 256-side working raster before crop. Intentional negative spaces in the key, lantern, tree, boat and Butterfly are retained. Butterfly has 13095 qualifying violet samples and all 13095 survive fully opaque, with 20551 protected interior samples and zero lost. Bird has five unexpected enclosed holes under this strict check and therefore DOES NOT SHIP AS A PAINTED CUTOUT. It remains the authored forge sprite in both scene and list. Eleven subjects use painted cutouts; the studio can have Bird repainted. This explicit fallback is not hidden as a twelve-painted-token success. The fallback uses the original 16x14 forge rows and canonical inks [5,0,6].
+
+| Subject | Occupied | Protected interior | Interior lost | Near magenta | Enclosed holes | Unexpected holes | Violet retained | Renderer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Bird | 24492 | 22789 | 0 | 0 | 7 | 5 | 459/459 | SPRITE |
+| Fish | 20103 | 18523 | 0 | 0 | 0 | 0 | 286/286 | painted |
+| Butterfly | 26062 | 20551 | 0 | 0 | 2 | 0 | 13095/13095 | painted |
+| Flower | 43602 | 42329 | 0 | 0 | 0 | 0 | 16709/16709 | painted |
+| Tree | 31009 | 29201 | 0 | 0 | 4 | 0 | 441/441 | painted |
+| Mushroom | 31719 | 30502 | 0 | 0 | 0 | 0 | 312/312 | painted |
+| Lantern | 28242 | 26070 | 0 | 0 | 3 | 0 | 686/686 | painted |
+| Key | 12664 | 10966 | 0 | 0 | 1 | 0 | 602/602 | painted |
+| Boat | 27335 | 26267 | 0 | 0 | 4 | 0 | 251/251 | painted |
+| House | 43454 | 42193 | 0 | 0 | 0 | 0 | 344/344 | painted |
+| Moon | 25006 | 23587 | 0 | 0 | 0 | 0 | 238/238 | painted |
+| Gem | 30730 | 29795 | 0 | 0 | 0 | 0 | 246/246 | painted |
+
+RENDERING AND FAIR TAPS. Targets and distractors use the same cached material for their subject, with soft brown shadow rgba(35,16,8,.42), blur 3, offset 1,2 logical pixels, no white outlines. Existing warm found glow and settle remain. Matching cached-canvas list thumbnails keep the existing subject names. Painted tokens use their painted colors, ending core-ink variants ONLY in seek mode. Mosaic, match-3 and the forge ink law elsewhere are untouched. Actual FORGE_SUBJECTS order is Bird, Fish, Butterfly, Flower, Tree, Mushroom, Lantern, Key, Boat, House, Moon, Gem; source mapping now follows that order, not the order in the owner's list.
+
+PLACEMENT TRADEOFF. Initial large-footprint tests found an honest garden contrast conflict. Instead of lowering 80/70/1.5, allow target bounding boxes 32 to 64 logical pixels wide by 28 to 56 high (size 2 through 4), proportionally containing the cropped art. The old target boxes began at 48x42. Distractor boxes remain 32 to 80 by 28 to 70. This is an explicit smaller-target comfort tradeoff for owner eyes. Constrained subjects are attempted first in order Butterfly, Boat, Tree, Gem, Key, House, Lantern, Bird, Fish, Flower, Mushroom, Moon, filtered to that level's requested subjects. Placement uses the existing seeded RNG, now up to 5000 trials, uniform legal coordinates and nonoverlapping target boxes with a 12-logical-pixel moat. No final level needed more than 502 attempts for a target. The original generator already excluded every requested subject class from the distractor pool; that rule remains and all ten scenes were checked. Tapping a visible non-target still spends one slip.
+
+HIT MAPPING. Each placement rasterizes its proportionally scaled cached token into its logical 16*size by 14*size canvas. Every alpha-at-least-128 logical sample becomes a 1x1 occupied cell and owner-map entry. Pointer coordinates map from the board CSS rectangle into 600x450 logical coordinates. The nearest still-visible owned cell is tested with x distance multiplied by CSS width/600 and y distance multiplied by CSS height/450; Euclidean distance at most 10 CSS pixels is accepted. This keeps generous forgiveness around the scaled keyed silhouette rather than treating transparent rectangular corners as the object. Existing found silhouettes absorb retaps and nearest-target selection finds at most one object per tap.
+
+FINDABILITY, FINAL DEPLOYED SOURCE. The real rendered face, including its alpha blend and shadow treatment, is sampled against the frozen rendered painting and earlier distractors beneath it plus its four neighbours two logical pixels away. The minimum of those five luminance contrast ratios must reach 1.5:1 for an occupied pixel to qualify. At least 70 percent of the full occupied silhouette must qualify and at least 80 percent must remain visible. Failed candidates restore the underpaint and retry elsewhere. Foreground distractors avoid target boxes and their moat. All ten final scenes regenerated independently twice with identical signatures, including the Bird fallback; every distractor pool excluded all requested classes. Values below are worst target values, not averages. Margins are percentage points.
+
+| Level | Visible % | Margin over 80 | Qualified % | Margin over 70 | Minimum qualifying ratio | Max attempts | Timer seconds | Timing passes | Max simulated seconds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 21 | 100.000000 | 20.000000 | 70.467836 | 0.467836 | 1.5012871234 | 25 | 225 | 100/100 | 207.91 |
+| 22 | 100.000000 | 20.000000 | 72.663551 | 2.663551 | 1.5021669299 | 122 | 225 | 100/100 | 214.05 |
+| 23 | 100.000000 | 20.000000 | 71.637427 | 1.637427 | 1.5013533307 | 438 | 260 | 100/100 | 226.97 |
+| 24 | 100.000000 | 20.000000 | 71.061844 | 1.061844 | 1.5014685992 | 31 | 260 | 100/100 | 220.11 |
+| 25 | 100.000000 | 20.000000 | 70.230608 | 0.230608 | 1.5001278265 | 29 | 295 | 100/100 | 243.28 |
+| 26 | 100.000000 | 20.000000 | 70.519556 | 0.519556 | 1.5003792695 | 502 | 295 | 100/100 | 257.07 |
+| 27 | 100.000000 | 20.000000 | 70.794393 | 0.794393 | 1.5010446983 | 193 | 330 | 100/100 | 282.84 |
+| 28 | 100.000000 | 20.000000 | 70.941558 | 0.941558 | 1.5016447177 | 284 | 330 | 100/100 | 316.59 |
+| 29 | 100.000000 | 20.000000 | 70.091623 | 0.091623 | 1.5002230037 | 385 | 365 | 100/100 | 297.54 |
+| 30 | 100.000000 | 20.000000 | 71.028037 | 1.028037 | 1.5000841956 | 43 | 365 | 100/100 | 329.67 |
+
+TIMING. For each displayed level, 100 samples use m3Random(level*3127), orientation 8..15 seconds, each target search 14..28 seconds plus 1.5 tap seconds, and an independent 12 percent chance per target of a 15..30-second distraction. All 1000 trials pass, including the conservative Bird fallback. Timers before and after remain 225,225,260,260,295,295,330,330,365,365 seconds. None was shortened or lengthened. This pace model assumes eventual recognition and no wrong taps; it is not a human painted-art recognition study.
+
+LOADING AND BYTES. Native fresh documents at ?level=1 and ?level=11 reached startup ready with shell art ready, zero token decodes, zero requests under /assets/seek/ and no cached seek rooms. Native ?level=21 reached ready with twelve token decodes and ONLY room 21 cached. It requested exactly twelve token JPEGs plus 21-hearth.jpg, not the other nine paintings. Token encoded asset bytes total 3679748; room 21 adds 426675; Level 21 seek-only asset payload is 4106423 bytes. These are encoded body sizes, not total page bytes or a measured cold-network transfer: this browser's observed transferSize was zero because resources were cached. On an uncached first seek entry these newly referenced source bodies represent the added payload. Bird is still decoded and validated before rejection, so its 288800 bytes remain in that total. No archival room originals, PNG drafts or external hosts become game dependencies.
+
+| Subject | Source filename under assets/seek/token-sources | Encoded bytes |
+| --- | --- | --- |
+| Bird | photo-9faa46d7.jpg | 288800 |
+| Fish | photo-4fd66f3e.jpg | 273859 |
+| Butterfly | photo-138b35b3.jpg | 388399 |
+| Flower | photo-1151a328.jpg | 315292 |
+| Tree | photo-3968097a.jpg | 291205 |
+| Mushroom | photo-0e8b6007.jpg | 291651 |
+| Lantern | photo-99c3ccd8.jpg | 289161 |
+| Key | photo-5a7a14e3.jpg | 189424 |
+| Boat | photo-9e43c32e.jpg | 422321 |
+| House | photo-687c1f5e.jpg | 532495 |
+| Moon | photo-26186c3d.jpg | 200106 |
+| Gem | photo-3e89577b.jpg | 197035 |
+
+CACHE AND WARM STATE. A gated seek-entry audit held token readiness for one second: seek remained null, a board tap returned false, a synthetic ten-second tick spent nothing and lives stayed 10. After release, the attempt began with zero finds, zero slips and all 225 seconds. Existing room center-cover into 600x450, warm placeholder, stale-entry ticket and failed-load retry handling remain. After all rooms were visited, 600 more seekDraw calls plus explicit cached token and room-load calls left counts unchanged: token decodes 12/12, token builds 12/12, room decodes 10/10, room paints 10/10, shell paints 1/1, wood paints 1/1. Repeated draws do not key, decode or repaint sources.
+
+GAMEPLAY REGRESSION. Actual PointerEvent pointerup taps at EVERY final target anchor across all ten levels each added exactly one find. All ten scenes won with zero slips and ten lives. A visible distractor added zero finds and one slip. Five slips retained ten lives and did not lose; the sixth spent exactly one life, and a seventh tap did not spend again. Zero lives locked play with no finds or slips. Regeneration returned 0 at 299999ms and 1 at 300000ms. Restart cancel preserved one found object and the signature; confirm reset finds, slips and 225-second time with the identical scene. At 3x a synthetic 1000ms wall-clock tick spent 1000ms; settings paused it, spending zero. Two timeout ticks spent one life total.
+
+A real greedy legal-swap Level 20 playthrough won in 54 swaps with 43 moves remaining, and actual Next entered seek 21, saved internal 20 and five targets. Actual target taps won 30, and actual Next entered forged mosaic 31, saved internal 30 with 3750 edible cells. Match-3 11 spot check had zero initial matches and six legal moves; mosaic 1 had 3750 edible cells and 554 chunks. A new native-RAF isolated document using saved internal 24 restored displayed 25, zero finds, zero slips, 295 seconds and an identical library signature. Query jumps were exercised in native documents at 1,11,21. The entire source prefix before SEEK_RULES and the startup tail after the instrumentation block match the prior source exactly, so shared mosaic/match-3 rendering and shell startup code were not rewritten. No sound or real booster behavior was added.
+
+COMPUTED FIT. Native-RAF same-origin frames, exact requested inner dimensions and a nine-item Level 30 list were measured using DOM rectangles, never canvas screenshots. Scroll extents equal the viewport at all seven sizes; every list is above the footer and the footer remains inside the viewport. Restart confirmation, settings, loss, win and zero-life dialogs also had bounding rectangles fully within every requested viewport. The table records list-to-footer gap and footer bottom in CSS pixels.
+
+| Viewport | Document scroll size | List/footer gap | Footer bottom |
+| --- | --- | --- | --- |
+| 390x844 | 390x844 | 206.781250 | 837.497070 |
+| 320x568 | 320x568 | 83.750000 | 562.666687 |
+| 375x667 | 375x667 | 99.084473 | 660.742188 |
+| 430x932 | 430x932 | 228.969421 | 924.821899 |
+| 768x1024 | 768x1024 | 244.312500 | 1016.000000 |
+| 1280x800 | 1280x800 | 89.750000 | 792.000000 |
+| 844x390 | 844x390 | 9.614594 | 385.666687 |
+
+At 390x844 the board remains x38.0859375,y67.5390625,w313.06640625,h244.10546875. Real iPhone 12 Pro Max Safari, browser chrome, safe areas, physical touch and frame pacing remain unverified. Subjective realism, belonging, charm, recognition difficulty, small-target comfort and color-vision accessibility need the owner's eyes. Retest on a FRESH LOAD, not an old tab: https://thefoundationsofgaming.github.io/kindling/?level=21 . Bird remains an explicit repaint candidate.
+
+SOURCE AND COMMIT EVIDENCE. Repository https://github.com/thefoundationsofgaming/kindling . This task's commits in order: 5b1af85d636dd0eb6489cda629b20d3e04161c76, d74630486f1f3d74711001ee6383c76d8c072cf4, 7d737062f14d716e1a6d378117ea265074d9f27a, 754dd8af042193d70b1b9562ab19f5d61d409259. The first two exposed web-editor content duplication and were not accepted builds. The third repaired source insertion but live testing caught a wrong subject mapping and a strict placement failure. The fourth corrects mapping, preserves strict checks and introduces the documented fallback and smaller-box tradeoff. Exact readback of 754dd8af042193d70b1b9562ab19f5d61d409259 matches the intended 124938-character source, and a no-store fresh live source read matches it exactly. All final numeric evidence in this entry refers to that final implementation, not earlier failed candidates. Temporary hooks, synthetic input and mock storage were used only in isolated test documents; no solve shortcut ships. This append-only canon entry is a later documentation commit; ember.md is updated in its own commit.
