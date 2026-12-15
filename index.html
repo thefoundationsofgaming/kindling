@@ -150,6 +150,15 @@ footer button{width:18%;height:65px;padding:8px}
 .forge-glow{position:absolute;pointer-events:none;border:4px solid #fcbe08;border-radius:22px;box-shadow:0 0 18px #fcbe08,inset 0 0 12px #fcbe0877;animation:ember-breathe 1.4s ease-in-out infinite;z-index:3}
 .forge-earned{color:#fcbe08;animation:ember-breathe 2s ease-in-out 2}
 @media(prefers-reduced-motion:reduce){.forge-glow,.forge-earned{animation:none}}
+
+/** Share the reserved shelf band with a compact warm daily card. */
+#game footer#forge-shelf{width:170px;left:28px;justify-content:flex-start;padding:2px 0}
+#daily-card{position:absolute;right:24px;bottom:8px;width:250px;height:88px;padding:0;display:grid;grid-template-columns:1fr 84px;gap:4px;border:2px ridge #edb05d;border-radius:14px;background:linear-gradient(#713820,#351c18);color:#fbe0aa;box-shadow:inset 0 1px 5px #fcbe0844,0 3px 6px #210a0b;font-size:14px}
+#daily-enter{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;border-radius:9px;background:linear-gradient(#944a22,#582619);font-weight:bold;font-size:14px}
+#daily-detail{font-size:10px;font-weight:normal;line-height:1.2}
+#daily-past{font-size:11px;border-radius:8px;background:#48271d;min-height:84px}
+#game.daily-playing footer#forge-shelf{display:none!important}
+#daily-history{max-height:85vh;overflow:auto}#daily-list{text-align:left;font-size:14px}#daily-list p{padding:8px;border-bottom:1px solid #edb05d66}
 </style></head><body style="background:#21120f;color:#ffedcd"><section id="boot-notice" role="alert" style="position:relative;z-index:100;display:block;margin:12px auto;padding:16px;max-width:440px;background:#54251c;color:#fff0ce;border:2px solid #eab25c;border-radius:12px;font:16px Georgia,serif"><strong id="boot-title">Warming the kiln...</strong><p id="boot-detail">The board should appear in a moment. If this message stays, reload the page.</p><button onclick="location.reload()" style="padding:10px 16px;background:#8b351f;color:#fff0ce;border:1px solid #eab25c;border-radius:10px">Reload game</button></section><noscript><p style="padding:20px;background:#54251c;color:#fff0ce">Kindling needs JavaScript to play. Enable JavaScript in Safari settings, then reload this page.</p></noscript><script>
 /** Install an independent, old-syntax error surface before parsing the game script. */
 (function(){
@@ -175,8 +184,53 @@ const memoryStore=Object.create(null);
 let storageAvailable=true;
 function readSaved(key){try{const value=window.localStorage.getItem(key);if(value!==null)memoryStore[key]=value;return value===null?(memoryStore[key]||null):value;}catch(error){storageAvailable=false;return memoryStore[key]||null;}}
 function writeSaved(key,value){memoryStore[key]=String(value);try{window.localStorage.setItem(key,String(value));return true;}catch(error){storageAvailable=false;return false;}}
+/** One UTC date seam owns daily identity. Tests may replace clock, never the seed rules. */
+const daily={active:false,date:null,seed:0,genre:0,endlessLevel:0,clock:()=>new Date(),baseline:0};
+const DAILY_GENRES=['Mosaic','Matching kiln','Atelier seek','Memory pairs','Spot the difference','Forged mosaic'];
+const DAILY_KEY='kindling-daily';
+/** Return a calendar key without consulting local timezone or endless progress. */
+function dailyDate(value=daily.clock()){return new Date(value).toISOString().slice(0,10);}
+/** Epoch days rotate all six genres; a separate integer mixer seeds each board. */
+function dailyDefinition(key=dailyDate()){
+ const day=Math.floor(Date.parse(key+'T00:00:00Z')/86400000),genre=((day%6)+6)%6;
+ return {date:key,genre,seed:(Math.imul(day^0x4b494e44,2654435761)>>>0),level:genre*10+5};
+}
+/** Repair only optional daily data. Existing level, lives, tools and records are untouched. */
+function dailyRead(){try{const raw=JSON.parse(readSaved(DAILY_KEY)||'{}'),clean={};for(const [key,r] of Object.entries(raw)){if(/^\d{4}-\d{2}-\d{2}$/.test(key)&&Number.isFinite(Date.parse(key))&&r&&r.date===key&&Number.isInteger(r.genre)&&r.genre>=0&&r.genre<6&&typeof r.cleared==='boolean'&&r.metric&&Number.isFinite(r.metric.value)&&r.metric.value>=0)clean[key]=r;}return clean;}catch(error){return {};}}
+let dailyRecords=dailyRead();
+/** A streak belongs to recorded attempts, not wins. Yesterday remains warm until today ends. */
+function dailyStreak(key=dailyDate(),records=dailyRecords){let day=Math.floor(Date.parse(key+'T00:00:00Z')/86400000),count=0;const at=n=>new Date(n*86400000).toISOString().slice(0,10);if(!records[at(day)])day--;while(records[at(day)]){count++;day--;}return count;}
+/** Capture the first terminal outcome only. Retrying, loading and leaving never complete an attempt. */
+function dailyRecord(cleared){
+ if(!daily.active)return;
+ // Re-read before recording so a finished attempt in another tab wins over stale memory.
+ dailyRecords={...dailyRecords,...dailyRead()};if(dailyRecords[daily.date])return;
+ const metric=mode==='seek'?{name:'seconds',value:Math.round((seek.scene.def.seconds*1000-seek.left)/1000)}:mode==='match3'?{name:'moves',value:m3.def.moves-m3.moves}:mode==='memory'||mode==='difference'?{name:'slips',value:extra.misses}:{name:'dispatches',value:metrics.dispatches-daily.baseline};
+ dailyRecords[daily.date]={date:daily.date,genre:daily.genre,seed:daily.seed,cleared,metric};
+ // Write the immutable terminal outcome before showing any celebration.
+ writeSaved(DAILY_KEY,JSON.stringify(dailyRecords));dailyRefresh();
+}
+/** Keep the warm card truthful across UTC midnight while an in-flight attempt stays pinned. */
+function dailyRefresh(){const card=$('daily-card');if(!card)return;const d=daily.active?daily:dailyDefinition(),r=dailyRecords[d.date],streak=dailyStreak();$('daily-title').textContent=daily.active?'Back to endless':'Daily · '+DAILY_GENRES[d.genre];$('daily-detail').textContent=d.date+' UTC · '+(r?(r.cleared?'Cleared':'Attempt recorded')+' · '+r.metric.value+' '+r.metric.name+' · '+streak+' day streak':streak?streak+' day streak · A little daily warmth':'A little daily warmth');card.dataset.active=String(daily.active);}
+/** Enter at fixed moderate tuning and pin the day. Zero lives never gates the daily. */
+function dailyStart(){
+ // The saved ladder number is never replaced by the internal daily tuning slot.
+ if(daily.active)return;const d=dailyDefinition();Object.assign(daily,d,{active:true,endlessLevel:level,baseline:metrics.dispatches});if($('best-record'))$('best-record').hidden=true;document.querySelectorAll('dialog[open]').forEach(closePanel);level=d.level-1;seekLoadTicket++;extraTicket++;load();dailyRefresh();}
+/** Restore the exact endless level, including a link override. Never persist the daily proxy number. */
+function dailyExit(){
+ // Invalidate pending artwork before restoring the ladder and its ordinary life gate.
+ if(!daily.active)return;const restore=daily.endlessLevel;daily.active=false;if($('best-record'))$('best-record').hidden=false;seekLoadTicket++;extraTicket++;document.querySelectorAll('dialog[open]').forEach(closePanel);level=restore;load();dailyRefresh();}
+/** Readable local history deliberately has no network, accounts or ranking claim. */
+function dailyHistory(){const list=$('daily-list');list.replaceChildren();for(const r of Object.values(dailyRecords).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20)){const p=document.createElement('p');p.textContent=r.date+' · '+DAILY_GENRES[r.genre]+' · '+(r.cleared?'Cleared':'Attempt recorded')+' · '+r.metric.value+' '+r.metric.name;list.append(p);}if(!list.childElementCount)list.textContent='A little history will gather here after a finished attempt.';openPanel($('daily-history'));}
+/** The card shares the existing lower shelf band instead of moving any puzzle geometry. */
+function dailyShell(){const card=document.createElement('section');card.id='daily-card';card.setAttribute('aria-label','Daily challenge');card.innerHTML='<button id="daily-enter"><strong id="daily-title"></strong><small id="daily-detail"></small></button><button id="daily-past">Recent days</button>';$('game').append(card);const panel=document.createElement('dialog');panel.id='daily-history';panel.innerHTML='<h2>Daily warmth</h2><p>One shared UTC day. First finished attempt stays. Replays are for joy. No lives or tools, no accounts or leaderboard.</p><div id="daily-list"></div><button id="daily-close">Back to the hearth</button>';$('game').after(panel);$('daily-enter').onclick=()=>daily.active?dailyExit():dailyStart();$('daily-past').onclick=dailyHistory;$('daily-close').onclick=()=>closePanel(panel);dailyRefresh();}
+/** A completed attempt from another tab refreshes local history without transmitting it. */
+window.addEventListener('storage',event=>{if(event.key===DAILY_KEY){dailyRecords=dailyRead();dailyRefresh();}});
+/** Expose reproducible rules and read-only copies for instrumentation and a future leaderboard. */
+function dailyAudit(){return {active:daily.active,date:daily.active?daily.date:dailyDate(),definition:dailyDefinition(),streak:dailyStreak(),records:JSON.parse(JSON.stringify(dailyRecords)),endlessLevel:daily.active?daily.endlessLevel:level};}
+
 /** Native dialog is optional. Older Safari gets a semantic fixed overlay instead. */
-function openPanel(panel){if(panel.id==='win'){forgeEarn();polishRecord();polishWin();const n=level+1;$('win').querySelector('h1').textContent=n%60===0?'A whole hearth rekindled!':n%10===0?'A chapter glowing!':'A little wonder rekindled!';$('win').querySelector('p').textContent=n%60===0?'Sixty more little wonders are waiting. There is no last level.':n%10===0?'A new kind of wonder is waiting in the next chapter.':'Another little wonder is waiting.';$('next').textContent='Next level';}if(typeof panel.showModal==='function'){panel.showModal();}else{panel.setAttribute('open','');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');document.body.classList.add('dialog-open');const button=panel.querySelector('button');if(button)button.focus();}}
+function openPanel(panel){if(daily.active&&panel.id==='loss'){$('loss').querySelector('p').textContent='A little daily warmth. No life spent. Your first finished attempt stays; replays are for joy.';}if(daily.active&&panel.id==='win'){dailyRecord(true);$('win').querySelector('h1').textContent='A daily wonder rekindled!';$('win').querySelector('p').textContent='Your first finished attempt stays. Replays are for joy. No lives or tools changed.';$('next').textContent='Back to endless';}else if(panel.id==='win'){forgeEarn();polishRecord();polishWin();const n=level+1;$('win').querySelector('h1').textContent=n%60===0?'A whole hearth rekindled!':n%10===0?'A chapter glowing!':'A little wonder rekindled!';$('win').querySelector('p').textContent=n%60===0?'Sixty more little wonders are waiting. There is no last level.':n%10===0?'A new kind of wonder is waiting in the next chapter.':'Another little wonder is waiting.';$('next').textContent='Next level';}if(typeof panel.showModal==='function'){panel.showModal();}else{panel.setAttribute('open','');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');document.body.classList.add('dialog-open');const button=panel.querySelector('button');if(button)button.focus();}}
 function closePanel(panel){if(typeof panel.close==='function')panel.close();else panel.removeAttribute('open');document.body.classList.remove('dialog-open');}
 if(!ctx)throw new Error('Canvas could not start. Try reloading Safari.');
 let lost=false,locked=false;
@@ -206,6 +260,7 @@ try{lifeState=JSON.parse(readSaved(LIFE_KEY));}catch(error){lifeState=null;}
 if(!lifeState||!Number.isInteger(lifeState.count)||lifeState.count<0||lifeState.count>10||!Number.isFinite(lifeState.at))lifeState={count:10,at:Date.now()};
 /** A full tank discards elapsed credit. Only incomplete tanks accrue five minute ticks. */
 function refreshLives(now=Date.now()){
+ if(daily.active){$('lives').textContent='Daily warmth · No lives or tools';dailyRefresh();return 10;}dailyRefresh();
  if(lifeState.count===10)lifeState.at=now;
  else {const ticks=Math.max(0,Math.floor((now-lifeState.at)/LIFE_MS));if(ticks){lifeState.count=Math.min(10,lifeState.count+ticks);lifeState.at=lifeState.count===10?now:lifeState.at+ticks*LIFE_MS;}}
  writeSaved(LIFE_KEY,JSON.stringify(lifeState));
@@ -220,7 +275,7 @@ function refreshLives(now=Date.now()){
 function settle(){
  swarms.forEach(s=>{if(s.phase==='wait'&&openPixel(s.color)){s.phase='out';s.age=0;}});
  if(!lost&&swarms.length===5&&swarms.every(s=>s.phase==='wait')){
-  lost=true;refreshLives();if(lifeState.count===10)lifeState.at=Date.now();polishLoss();lifeState.count=Math.max(0,lifeState.count-1);refreshLives();
+  lost=true;if(daily.active){dailyRecord(false);}else{refreshLives();if(lifeState.count===10)lifeState.at=Date.now();polishLoss();lifeState.count=Math.max(0,lifeState.count-1);refreshLives();}
   openPanel($('loss'));announce('The embers need another path. One life spent.');
  }
 }
@@ -278,7 +333,7 @@ function pigment(color,x,y,dense){
 /** Count only uneaten pixels. A chunk has at most one swarm, so ownership never overlaps. */
 function remaining(color){return pixels.filter(p=>!p.eaten&&(color===undefined||p.color===color)).length;}
 /** Announce discrete events without flooding the live region on each animation frame. */
-function announce(message){$('status').textContent=message;}
+function announce(message){$('status').textContent=daily.active?message.replace(/Level \d+\./g,'Daily challenge.').replaceAll('Next picture is ready.','Daily warmth recorded.').replaceAll('One life spent.','No life spent.').replaceAll('Next level is ready.','Daily warmth recorded.'):message;}
 let toastTimer;
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1600);}
 /** Preserve material boundaries while replacing scattered noise with connected pigment pieces. */
@@ -962,10 +1017,11 @@ function forgePalette(rank){
  * The bounded cache retains recent levels only, never regenerates during draw.
  */
 function forgePicture(number){
- if(forgeCache.has(number)){forgeStats.hits++;return forgeCache.get(number);}
- const start=performance.now(),difficulty=endlessDefinition(number),grand=(number-1)%3===0||(difficulty.rise>0&&number%3===2&&difficulty.k>=difficulty.grandExtraThreshold),w=grand?75:38,h=grand?50:25;
+ const cacheKey=daily.active?'daily:'+daily.date:number;
+ if(forgeCache.has(cacheKey)){forgeStats.hits++;return forgeCache.get(cacheKey);}
+ const start=performance.now(),difficulty=endlessDefinition(number),grand=!daily.active&&((number-1)%3===0||(difficulty.rise>0&&number%3===2&&difficulty.k>=difficulty.grandExtraThreshold)),w=grand?75:38,h=grand?50:25;
  // Count within each class so all twelve subjects appear in both rhythms.
- const ordinal=number-1;
+ const ordinal=daily.active?daily.seed:number-1;
  let rank=(ordinal*7919)%3265920;
  const take=n=>{const v=rank%n;rank=Math.floor(rank/n);return v;};
  const subject=take(12),position=take(9),mirror=!!take(2),paletteRank=take(5040),background=take(3);
@@ -994,12 +1050,12 @@ function forgePicture(number){
   forge:{number,subject:art.name,size:grand?'grand':'quick',x,y,mirror,palette:palette.slice(),background,signature,occupied,fraction:occupied/(w*h),supply}};
  forgeStats.lastMs=performance.now()-start;forgeStats.maxMs=Math.max(forgeStats.maxMs,forgeStats.lastMs);forgeStats.generations++;
  if(forgeCache.size>=12)forgeCache.delete(forgeCache.keys().next().value);
- forgeCache.set(number,map);return map;
+ forgeCache.set(cacheKey,map);return map;
 }
 /** Preserve the opening heroes and the existing grand, quick, quick rhythm.
  * Endless chapters preserve the opening heroes and cap complexity after five cycles.
  */
-function pictureForLevel(index){if(index<3)return MAPS[index];const d=endlessDefinition(index+1),base=forgePicture(index+1),tier=Object.keys(TIERS)[Math.min(4,Math.floor(d.k/2)+Math.floor(d.rise/2))];return {...base,tier};}
+function pictureForLevel(index){if(daily.active&&daily.genre===0)return {...MAPS[1+daily.seed%2],tier:'easy'};if(index<3)return MAPS[index];const d=endlessDefinition(index+1),base=forgePicture(index+1),tier=Object.keys(TIERS)[Math.min(4,Math.floor(d.k/2)+Math.floor(d.rise/2))];return {...base,tier};}
 
 function load(){
  forgeReset();mode=endlessDefinition(level+1).mode;$('game').dataset.mode=mode;forgeShelf();modeCopy();polishRoomCard();
@@ -1022,12 +1078,12 @@ function load(){
  chips=chunks.map(c=>({id:c.id,color:c.color,base:c.pixels[0].base,count:c.pixels.length,committed:false}));
  pigmentPixels=NAMES.map((_,color)=>pixels.filter(p=>p.color===color));
  pigmentPixels.forEach((pool,color)=>{if(chips.filter(c=>c.color===color).reduce((n,c)=>n+c.count,0)!==pool.length)throw new Error('Pigment supply invariant failed.');});
- $('chapter').textContent=map.title;$('banner').textContent='Level '+(level+1)+' · '+original.tier;
+ $('chapter').textContent=map.title;$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+(level+1)+' · '+original.tier;
  canvas.setAttribute('aria-label',map.title+' pixel picture');
  $('slots').innerHTML=Array.from({length:5},(_,i)=>'<div class="slot" aria-label="Slot '+(i+1)+' empty"></div>').join('');
  // Simulate only supply order; runtime eating stays pigment-wide and edge-gated.
  // A level number is a stable deal identity, including retries and fresh loads.
- const ordered=planPigmentQueue(Math.imul(level+1,0x9e3779b9)>>>0);
+ const ordered=planPigmentQueue(daily.active?daily.seed:Math.imul(level+1,0x9e3779b9)>>>0);
  // Pigment runs stay in one lane; transitions never reserve a picture piece.
  columns=arrangePigmentColumns(ordered);
  renderBank();
@@ -1182,7 +1238,7 @@ function restartFresh(){
  // Clear durable and fallback progress together before building the first picture.
  try{Object.keys(window.localStorage).filter(key=>key.startsWith('kindling-')).forEach(key=>window.localStorage.removeItem(key));}catch(error){storageAvailable=false;}
  Object.keys(memoryStore).filter(key=>key.startsWith('kindling-')).forEach(key=>delete memoryStore[key]);
- polishRecords={};polishLosses={};forgeStock=forgeEmpty();level=0;speed=1;elapsed=0;last=0;lifeState={count:10,at:Date.now()};
+ daily.active=false;dailyRecords={};dailyRefresh();polishRecords={};polishLosses={};forgeStock=forgeEmpty();level=0;speed=1;elapsed=0;last=0;lifeState={count:10,at:Date.now()};
  Object.keys(metrics).forEach(key=>metrics[key]=0);
  $('speed').setAttribute('aria-pressed','false');
  load();announce('A fresh beginning. Level one. Ten lives.');
@@ -1191,7 +1247,7 @@ $('restart').onclick=()=>{closePanel($('prefs'));openPanel($('restart-confirm'))
 $('restart-cancel').onclick=()=>{closePanel($('restart-confirm'));openPanel($('prefs'));};
 $('restart-yes').onclick=restartFresh;
 $('speed').onclick=()=>{speed=speed===1?3:1;$('speed').setAttribute('aria-pressed',String(speed===3));toast(speed===3?'The fire dances faster.':'Back to a cozy pace.');};
-$('next').onclick=()=>{level++;if(!writeSaved(STORAGE,level))toast('Playing without saved progress.');closePanel($('win'));load();};
+$('next').onclick=()=>{if(daily.active){dailyExit();return;}level++;if(!writeSaved(STORAGE,level))toast('Playing without saved progress.');closePanel($('win'));load();};
 
 
 /** Match-3 is deliberately isolated: no forge, mosaic planner or queue state is reused. */
@@ -1217,9 +1273,9 @@ function m3Gravity(s,hits){const gone=new Set(hits),from=Array(60).fill(0);for(l
 function m3Ensure(s,notify){if(m3Legal(s.board).length)return false;s.board=m3Fresh(s.rng);s.reshuffles++;if(notify){toast('A gentle stir. Fresh paths, no move spent.');announce('The kiln stirred the chips. No move spent.');}return true;}
 function m3Create(n,seed){const def=m3Definition(n),rng=m3Random(seed===undefined?def.seed:seed);return {def,rng,board:m3Fresh(rng),moves:def.moves,collected:Array(7).fill(0),selected:-1,phase:'idle',age:0,hits:[],from:[],chain:0,cascades:0,cleared:0,reshuffles:0};}
 /** Keep original copy byte-for-byte outside this new mode and its two transitions. */
-function modeCopy(){const labels={mosaic:'Picture',match3:'Matching kiln',seek:'Atelier',memory:'Pairs by the hearth',difference:'Two little wonders'};$('loss').querySelector('p').textContent=mode==='mosaic'?'Five embers are waiting for a path. One life spent.':'The little wonders will wait. One life spent.';$('retry').textContent='Try this level again';$('win').querySelector('h1').textContent='A little wonder rekindled!';$('win').querySelector('p').textContent='Another little wonder is waiting.';$('next').textContent='Next level';$('banner').textContent='Level '+(level+1)+' · '+labels[mode];}
+function modeCopy(){const labels={mosaic:'Picture',match3:'Matching kiln',seek:'Atelier',memory:'Pairs by the hearth',difference:'Two little wonders'};$('loss').querySelector('p').textContent=mode==='mosaic'?'Five embers are waiting for a path. One life spent.':'The little wonders will wait. One life spent.';$('retry').textContent='Try this level again';$('win').querySelector('h1').textContent='A little wonder rekindled!';$('win').querySelector('p').textContent='Another little wonder is waiting.';$('next').textContent='Next level';$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+(level+1)+' · '+labels[mode];}
 /** Reuse the existing frame, life gate, fit law and dialogs. */
-function m3Load(){m3=m3Create(level+1);chips=[];chunks=[];columns=[[],[],[],[]];$('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Feed the kiln';$('banner').textContent='Level '+(level+1)+' · beginner';canvas.setAttribute('aria-label','Matching kiln. Use arrow keys and Space, tap two neighboring chips, or drag.');canvas.tabIndex=0;$('hint').textContent='Tap neighbors or drag. Match 3 inks to feed the kiln.';m3UI();fit();announce('Level '+(level+1)+'. Feed the kiln. '+m3.moves+' moves.');}
+function m3Load(){m3=m3Create(level+1);chips=[];chunks=[];columns=[[],[],[],[]];$('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Feed the kiln';$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+(level+1)+' · beginner';canvas.setAttribute('aria-label','Matching kiln. Use arrow keys and Space, tap two neighboring chips, or drag.');canvas.tabIndex=0;$('hint').textContent='Tap neighbors or drag. Match 3 inks to feed the kiln.';m3UI();fit();announce('Level '+(level+1)+'. Feed the kiln. '+m3.moves+' moves.');}
 /** Goals update only at state boundaries, never allocating DOM on each frame. */
 function m3UI(){if(!m3)return;const s=m3;$('m3-ui').classList.toggle('low-moves',s.moves<=5&&!won&&!lost);$('m3-ui').innerHTML='<strong>'+s.moves+' moves · Feed the kiln</strong><div class="m3-goals">'+s.def.goals.map(g=>'<span style="--ink:'+M3_INKS[g.color]+';--fill:'+Math.min(100,100*s.collected[g.color]/g.need)+'%"><i></i>'+M3_NAMES[g.color]+' <b>'+Math.max(0,g.need-s.collected[g.color])+'</b></span>').join('')+'</div><small>'+(s.chain>1?'Cozy cascade ×'+s.chain:'Collect the inks shown. Every clear counts.')+'</small>';}
 /** Resolve a real adjacent swap, with no cost for a nonmatching or locked attempt. */
@@ -1227,7 +1283,7 @@ function m3Swap(a,b){const s=m3;if(mode!=='match3'||!s||s.phase!=='idle'||won||l
 /** Each cascade collects once, before gravity. Intersections cannot double-feed a goal. */
 function m3Clear(s,hits){s.hits=hits;s.phase='clear';s.age=0;s.chain++;polishTone(Math.min(1200,440+s.chain*90));if(s.chain>1)s.cascades++;for(const i of hits){s.collected[s.board[i]]++;s.cleared++;}m3UI();announce(hits.length+' chips feed the kiln. Cascade '+s.chain+'. '+s.moves+' moves remain.');}
 /** Win takes precedence on the final move; loss spends one life, once. */
-function m3Finish(){const s=m3;if(s.def.goals.every(g=>s.collected[g.color]>=g.need)){won=true;metrics.wins++;openPanel($('win'));announce('A well-fed kiln! Next level is ready.');}else if(s.moves<=0&&!lost){lost=true;refreshLives();if(lifeState.count===10)lifeState.at=Date.now();polishLoss();lifeState.count=Math.max(0,lifeState.count-1);refreshLives();openPanel($('loss'));announce('The kiln needs another try. One life spent.');}else m3Ensure(s,true);m3UI();}
+function m3Finish(){const s=m3;if(s.def.goals.every(g=>s.collected[g.color]>=g.need)){won=true;metrics.wins++;openPanel($('win'));announce('A well-fed kiln! Next level is ready.');}else if(s.moves<=0&&!lost){lost=true;if(daily.active){dailyRecord(false);}else{refreshLives();if(lifeState.count===10)lifeState.at=Date.now();polishLoss();lifeState.count=Math.max(0,lifeState.count-1);refreshLives();}openPanel($('loss'));announce('The kiln needs another try. One life spent.');}else m3Ensure(s,true);m3UI();}
 /** Timed phases use the shared speed multiplier; there are no per-frame board clones. */
 function m3Step(dt){const s=m3;if(!s||won||lost||locked)return;if(s.phase==='idle')return;s.age+=dt;if(s.phase==='clear'&&s.age>=180){m3Gravity(s,s.hits);s.phase='fall';s.age=0;}else if(s.phase==='fall'&&s.age>=180){const hits=m3Matches(s.board);if(hits.length)m3Clear(s,hits);else{s.phase='idle';s.age=0;m3Finish();}}}
 /** Cache match-3 candy domes once. Queue glass and the draw loop stay untouched.
@@ -1274,7 +1330,7 @@ const SEEK_RULES={visible:.8,contrast:1.5,qualified:.7,hitCSS:10};
 const seekStats={builds:0,hits:0};
 let seekLastSeed=null;
 /** Draw fresh attempt entropy without changing the authored subject roster. */
-function seekAttemptSeed(){let seed=crypto.getRandomValues(new Uint32Array(1))[0];
+function seekAttemptSeed(){if(daily.active)return daily.seed;let seed=crypto.getRandomValues(new Uint32Array(1))[0];
  // A repeated entropy word must not replay the immediately preceding layout.
  if(seed===seekLastSeed)seed=(seed+1)>>>0;seekLastSeed=seed;return seed;}
 let seek=null;
@@ -1429,13 +1485,13 @@ function seekRemoveFound(s){const scene=s.scene,ac=scene.art.getContext('2d');
  */
 async function seekLoad(){
  const n=level+1,ticket=++seekLoadTicket;seekTokenStats.error=null;seek=null;chips=[];chunks=[];columns=[[],[],[],[]];
- $('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Treasures in the atelier';$('banner').textContent='Level '+n+' · beginner';
+ $('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Treasures in the atelier';$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+n+' · beginner';
  $('hint').textContent='Warming the atelier. The timer waits for the painting.';$('seek-ui').textContent='Warming this atelier...';
  canvas.setAttribute('aria-label','The atelier painting is loading. No time or slips are spent.');canvas.removeAttribute('tabindex');fit();
  try{
   await Promise.all([loadSeekPainting(n),loadSeekTokens()]);
   if(mode!=='seek'||level+1!==n||ticket!==seekLoadTicket)return;
-  const scene=seekScene(level+1);seek={scene,quiet:0,hinted:false,hintAt:0,hintTarget:null,sparkles:[],found:new Set(),foundAt:new Map(),strikes:0,left:scene.def.seconds*1000,stamp:performance.now(),uiSecond:-1,shakeUntil:0};chips=[];chunks=[];columns=[[],[],[],[]];$('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Treasures in the atelier';$('banner').textContent='Level '+(level+1)+' · beginner';$('hint').textContent='Find each treasure. Five slips are forgiven.';canvas.setAttribute('aria-label','Seek the named treasures in the busy atelier. Tap the picture.');canvas.removeAttribute('tabindex');seekUI();fit();announce('Find '+scene.def.count+' treasures. Five wrong taps are allowed.');
+  const scene=seekScene(level+1);seek={scene,quiet:0,hinted:false,hintAt:0,hintTarget:null,sparkles:[],found:new Set(),foundAt:new Map(),strikes:0,left:scene.def.seconds*1000,stamp:performance.now(),uiSecond:-1,shakeUntil:0};chips=[];chunks=[];columns=[[],[],[],[]];$('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Treasures in the atelier';$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+(level+1)+' · beginner';$('hint').textContent='Find each treasure. Five slips are forgiven.';canvas.setAttribute('aria-label','Seek the named treasures in the busy atelier. Tap the picture.');canvas.removeAttribute('tabindex');seekUI();fit();announce('Find '+scene.def.count+' treasures. Five wrong taps are allowed.');
  }catch(error){
   if(mode!=='seek'||level+1!==n||ticket!==seekLoadTicket)return;
   seekTokenStats.error=String(error.message||error);
@@ -1446,7 +1502,7 @@ async function seekLoad(){
 /** A warm ember bar and five forgiving marks share the carved bank space. */
 function seekUI(){if(!seek)return;const s=seek,seconds=Math.max(0,Math.ceil(s.left/1000));s.uiSecond=seconds;$('seek-ui').classList.toggle('seek-pressure',s.left<=30000&&!won&&!lost);$('seek-ui').classList.toggle('seek-caution',s.strikes===4&&!won&&!lost);const names=s.scene.targets.map(t=>{const found=s.found.has(t.id);return '<span class="seek-item'+(found?' seek-found':'')+'"><canvas aria-hidden="true" class="seek-thumb" data-subject="'+t.subject+'" width="64" height="56" style="width:24px;height:21px;object-fit:contain"></canvas><span>'+FORGE_SUBJECTS[t.subject].name+(found?' ✓':'')+'</span></span>';}).join('');$('seek-ui').innerHTML='<strong>Find '+s.found.size+' / '+s.scene.def.count+' treasures</strong><div class="seek-list">'+names+'</div><div class="seek-clock" role="timer" aria-label="Time remaining '+seconds+' seconds">Ember time '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+'<i style="width:'+100*s.left/(s.scene.def.seconds*1000)+'%"></i></div><div aria-label="'+Math.max(0,5-s.strikes)+' forgiving slips remain">'+Array.from({length:5},(_,i)=>'<b class="seek-mark" style="opacity:'+(i<s.strikes?.24:1)+'">●</b>').join('')+' <small>Five slips forgiven</small></div>';document.querySelectorAll('.seek-thumb').forEach(c=>{const t=seekTokens.get(Number(c.dataset.subject)),s=Math.min(c.width/t.width,c.height/t.height);c.getContext('2d').drawImage(t,(c.width-t.width*s)/2,(c.height-t.height*s)/2,t.width*s,t.height*s);});}
 /** One gate owns both losses, so simultaneous expiry and a sixth slip spend once. */
-function seekFail(reason){if(won||lost||locked)return;lost=true;refreshLives();if(lifeState.count===10)lifeState.at=Date.now();polishLoss();lifeState.count=Math.max(0,lifeState.count-1);refreshLives();$('loss').querySelector('p').textContent=reason+' One life spent. Your treasures will wait.';openPanel($('loss'));announce(reason+' One life spent.');}
+function seekFail(reason){if(won||lost||locked)return;lost=true;if(daily.active){dailyRecord(false);}else{refreshLives();if(lifeState.count===10)lifeState.at=Date.now();polishLoss();lifeState.count=Math.max(0,lifeState.count-1);refreshLives();}$('loss').querySelector('p').textContent=reason+' One life spent. Your treasures will wait.';openPanel($('loss'));announce(reason+' One life spent.');}
 /** Wall-clock time is independent of 3x and pauses behind dialogs or a hidden tab. */
 function seekTick(now=performance.now()){if(mode!=='seek'||!seek)return;const dt=Math.max(0,now-seek.stamp);seek.stamp=now;if(won||lost||locked||document.hidden||document.querySelector('dialog[open]'))return;seekPolishTick(dt);seek.left=Math.max(0,seek.left-dt);if(Math.ceil(seek.left/1000)!==seek.uiSecond)seekUI();if(seek.left<=0)seekFail('The ember has settled.');}
 /** Radius is ten CSS pixels beyond occupied sprite cells, not logical pixels.
@@ -1497,9 +1553,9 @@ function polishInvalid(){if(polish.reduce)return;canvas.animate?.([{transform:'t
 function polishRead(key,fallback){try{const value=JSON.parse(readSaved(key));return value&&typeof value==='object'&&!Array.isArray(value)?value:fallback;}catch(error){return fallback;}}
 let polishRecords=polishRead('kindling-records',{}),polishLosses=polishRead('kindling-losses',{}),polishOpened=0,polishCardTimer=0;
 /** Count losses across retries, not just the final successful attempt. */
-function polishLoss(){const key=String(level+1);polishLosses[key]=(Number(polishLosses[key])||0)+1;writeSaved('kindling-losses',JSON.stringify(polishLosses));}
+function polishLoss(){if(daily.active)return;const key=String(level+1);polishLosses[key]=(Number(polishLosses[key])||0)+1;writeSaved('kindling-losses',JSON.stringify(polishLosses));}
 /** Store each best independently so fast and careful attempts both matter. */
-function polishRecord(){const key=String(level+1),old=polishRecords[key]||{},r={...old,cleared:true};if(mode==='seek'&&seek){r.time=Math.min(old.time??Infinity,Math.round((seek.scene.def.seconds*1000-seek.left)/1000));r.slips=Math.min(old.slips??Infinity,seek.strikes);}else if((mode==='memory'||mode==='difference')&&extra){r.time=Math.min(old.time??Infinity,Math.round(extra.elapsed/1000));r.slips=Math.min(old.slips??Infinity,extra.misses);}else if(mode==='match3'&&m3){r.moves=Math.min(old.moves??Infinity,m3.def.moves-m3.moves);}else r.losses=Math.min(old.losses??Infinity,Number(polishLosses[key])||0);polishRecords[key]=r;delete polishLosses[key];writeSaved('kindling-records',JSON.stringify(polishRecords));writeSaved('kindling-losses',JSON.stringify(polishLosses));let note=$('best-record');if(!note){note=document.createElement('p');note.id='best-record';$('win').insertBefore(note,$('next'));}note.textContent='Best: '+polishRecordText(r);}
+function polishRecord(){if(daily.active){dailyRecord(true);return;}const key=String(level+1),old=polishRecords[key]||{},r={...old,cleared:true};if(mode==='seek'&&seek){r.time=Math.min(old.time??Infinity,Math.round((seek.scene.def.seconds*1000-seek.left)/1000));r.slips=Math.min(old.slips??Infinity,seek.strikes);}else if((mode==='memory'||mode==='difference')&&extra){r.time=Math.min(old.time??Infinity,Math.round(extra.elapsed/1000));r.slips=Math.min(old.slips??Infinity,extra.misses);}else if(mode==='match3'&&m3){r.moves=Math.min(old.moves??Infinity,m3.def.moves-m3.moves);}else r.losses=Math.min(old.losses??Infinity,Number(polishLosses[key])||0);polishRecords[key]=r;delete polishLosses[key];writeSaved('kindling-records',JSON.stringify(polishRecords));writeSaved('kindling-losses',JSON.stringify(polishLosses));let note=$('best-record');if(!note){note=document.createElement('p');note.id='best-record';$('win').insertBefore(note,$('next'));}note.textContent='Best: '+polishRecordText(r);}
 /** Compact strings are shared by end moments and the gallery. */
 function polishRecordText(r){return r.time!==undefined?r.time+'s · '+r.slips+' slips':r.moves!==undefined?r.moves+' moves':r.losses+' lives lost';}
 /** Titles reuse existing room and picture names, not new paintings or lore assets. */
@@ -1526,7 +1582,7 @@ function polishShell(){const dialog=document.createElement('dialog');dialog.id='
 polishShell();
 
 /** Read-only instrumentation supports live checks without granting a solve or state mutation shortcut. */
-window.kindling={endlessAudit,definition:endlessDefinition,snapshot:()=>({boosters:forgeAudit(),polish:{records:JSON.parse(JSON.stringify(polishRecords)),opened:polishOpened,sound:polish.sound,reduce:polish.reduce,gesture:polish.gesture,sounds:polish.sounds,hints:polish.hints,finds:polish.finds},mode,tokens:{build:SEEK_BUILD,...seekTokenStats},seekAssets:{...seekPaintStats,cachedLevels:[...seekPaintings.keys()]},seek:mode==='seek'&&seek?{definition:seek.scene.def,placementSeed:seek.scene.placementSeed,visibleIds:seek.scene.targets.filter(t=>!seek.found.has(t.id)).map(t=>t.id),objectCount:seek.scene.objects.length,remainingMs:seek.left,strikes:seek.strikes,found:[...seek.found],signature:seek.scene.signature,rules:SEEK_RULES,stats:{...seekStats},paintings:{...seekPaintStats},targets:seek.scene.targets.map(t=>({id:t.id,subject:FORGE_SUBJECTS[t.subject].name,anchor:t.anchor,audit:t.audit}))}:null,match3:mode==='match3'?{definition:m3.def,board:m3.board.slice(),moves:m3.moves,collected:m3.collected.slice(),phase:m3.phase,chain:m3.chain,cascades:m3.cascades,cleared:m3.cleared,reshuffles:m3.reshuffles}:null,forge:{...forgeStats,current:pictureForLevel(level).forge||null},deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:visiblePigmentRun(stock),offstage:stock.slice(visiblePigmentRun(stock).length),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:pictureForLevel(level).tier,tierParameters:TIERS[pictureForLevel(level).tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:pictureForLevel(level).title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
+window.kindling={daily:{audit:dailyAudit,date:dailyDate,definition:dailyDefinition,start:dailyStart,exit:dailyExit,setClock:clock=>{daily.clock=clock;dailyRefresh();}},endlessAudit,definition:endlessDefinition,snapshot:()=>({boosters:forgeAudit(),polish:{records:JSON.parse(JSON.stringify(polishRecords)),opened:polishOpened,sound:polish.sound,reduce:polish.reduce,gesture:polish.gesture,sounds:polish.sounds,hints:polish.hints,finds:polish.finds},mode,tokens:{build:SEEK_BUILD,...seekTokenStats},seekAssets:{...seekPaintStats,cachedLevels:[...seekPaintings.keys()]},seek:mode==='seek'&&seek?{definition:seek.scene.def,placementSeed:seek.scene.placementSeed,visibleIds:seek.scene.targets.filter(t=>!seek.found.has(t.id)).map(t=>t.id),objectCount:seek.scene.objects.length,remainingMs:seek.left,strikes:seek.strikes,found:[...seek.found],signature:seek.scene.signature,rules:SEEK_RULES,stats:{...seekStats},paintings:{...seekPaintStats},targets:seek.scene.targets.map(t=>({id:t.id,subject:FORGE_SUBJECTS[t.subject].name,anchor:t.anchor,audit:t.audit}))}:null,match3:mode==='match3'?{definition:m3.def,board:m3.board.slice(),moves:m3.moves,collected:m3.collected.slice(),phase:m3.phase,chain:m3.chain,cascades:m3.cascades,cleared:m3.cleared,reshuffles:m3.reshuffles}:null,forge:{...forgeStats,current:pictureForLevel(level).forge||null},deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:visiblePigmentRun(stock),offstage:stock.slice(visiblePigmentRun(stock).length),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:pictureForLevel(level).tier,tierParameters:TIERS[pictureForLevel(level).tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:pictureForLevel(level).title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
 /** Start only after both owned art sources decode, then reuse all existing game rules. */
 
 /** Endless parameters depend only on displayed level, never on saved clear count.
@@ -1534,13 +1590,13 @@ window.kindling={endlessAudit,definition:endlessDefinition,snapshot:()=>({booste
  * @returns {object} Bounded six-genre definition.
  */
 function endlessDefinition(n){
- const slot=(n-1)%60,block=Math.floor(slot/10),k=slot%10,cycle=Math.floor((n-1)/60),rise=Math.min(5,cycle);
+ const slot=daily.active?daily.genre*10+4:(n-1)%60,block=Math.floor(slot/10),k=slot%10,cycle=daily.active?0:Math.floor((n-1)/60),rise=Math.min(5,cycle);
  const modes=['mosaic','match3','seek','memory','difference','mosaic'];
  return {level:n,slot,block,k,cycle,rise,mode:modes[block],room:21+k,
  pairs:[6,6,8,8,10,10,12,12,15,15][Math.min(9,k+rise)],
  differences:Math.min(6,3+Math.floor(k/3)+Math.floor(rise/2)),tint:80-3*rise-Math.floor(k/3),
  seekCount:Math.min(12,5+Math.floor(k/2)+rise),seekSeconds:225+35*Math.floor(k/2)+15*rise,
- mosaicTier:Math.min(4,Math.floor(k/2)+Math.floor(rise/2)),chipCap:30-2*rise,grandExtraThreshold:10-2*rise,seed:Math.imul(n,7919)>>>0};
+ mosaicTier:Math.min(4,Math.floor(k/2)+Math.floor(rise/2)),chipCap:30-2*rise,grandExtraThreshold:10-2*rise,seed:daily.active?daily.seed:Math.imul(n,7919)>>>0};
 }
 /** New attempts have fresh layouts while a supplied seed reproduces the entire board.
  * @param {number} n Displayed level. @param {number} seed Attempt seed.
@@ -1610,19 +1666,19 @@ let forgeStock=forgeRead(),forgeArmed=null,forgeAwarded=false,forgePeek=0,forgeG
 /** Persist before feedback. A blocked store retains the existing memory fallback. */
 function forgeSave(){writeSaved(FORGE_KEY,JSON.stringify(forgeStock));}
 /** One win panel per attempt earns once, even when the panel is reopened. */
-function forgeEarn(){if(forgeAwarded)return;forgeAwarded=true;forgeStock.progress++;if(forgeStock.progress===3){forgeStock.progress=0;const key=FORGE_ORDER[forgeStock.cursor];forgeStock.cursor=(forgeStock.cursor+1)%4;const full=forgeStock.counts[key]===3;forgeStock.counts[key]=Math.min(3,forgeStock.counts[key]+1);const message=full?FORGE_NAMES[key]+' rests full at three.':FORGE_NAMES[key]+' earned. A little help from the forge.';forgeSave();forgeShelf();toast(message);announce(message);polishTone(880);const p=document.createElement('p');p.className='forge-earned';p.textContent='✦ '+message;$('win').append(p);}else{forgeSave();forgeShelf();}}
+function forgeEarn(){if(daily.active||forgeAwarded)return;forgeAwarded=true;forgeStock.progress++;if(forgeStock.progress===3){forgeStock.progress=0;const key=FORGE_ORDER[forgeStock.cursor];forgeStock.cursor=(forgeStock.cursor+1)%4;const full=forgeStock.counts[key]===3;forgeStock.counts[key]=Math.min(3,forgeStock.counts[key]+1);const message=full?FORGE_NAMES[key]+' rests full at three.':FORGE_NAMES[key]+' earned. A little help from the forge.';forgeSave();forgeShelf();toast(message);announce(message);polishTone(880);const p=document.createElement('p');p.className='forge-earned';p.textContent='✦ '+message;$('win').append(p);}else{forgeSave();forgeShelf();}}
 /** Loading a level cancels intent and ephemeral reveals, not earned inventory. */
 function forgeReset(){forgeArmed=null;forgeAwarded=false;forgePeek=0;forgeGlowIds=[];document.querySelectorAll('.forge-glow,.forge-earned').forEach(n=>n.remove());const tray=$('forge-tray');if(tray?.open)closePanel(tray);}
 /** A single applicable tool occupies the inherited ornate footer. */
 function forgeKey(){return mode==='mosaic'?'tongs':mode==='match3'?'hammer':mode==='memory'?'bellows':'lantern';}
 /** Zero charges remain tappable so a short explanation is available on demand. */
-function forgeShelf(){const key=forgeKey();document.querySelectorAll('footer button').forEach(b=>{const k=b.dataset.tool;b.hidden=k!==key;b.setAttribute('aria-disabled',String(forgeStock.counts[k]===0));b.setAttribute('aria-pressed',String(forgeArmed===k));b.setAttribute('aria-label',FORGE_NAMES[k]+', '+forgeStock.counts[k]+' charges'+(forgeArmed===k?', ready':''));b.querySelector('b').textContent=forgeStock.counts[k];});}
+function forgeShelf(){$('game').classList.toggle('daily-playing',daily.active);const key=forgeKey();document.querySelectorAll('footer button').forEach(b=>{const k=b.dataset.tool;b.hidden=k!==key;b.setAttribute('aria-disabled',String(forgeStock.counts[k]===0));b.setAttribute('aria-pressed',String(forgeArmed===k));b.setAttribute('aria-label',FORGE_NAMES[k]+', '+forgeStock.counts[k]+' charges'+(forgeArmed===k?', ready':''));b.querySelector('b').textContent=forgeStock.counts[k];});}
 /** No operation is legal during loading, dialogs, loss, a reveal or a cascade. */
-function forgeReady(key){if(key!==forgeKey()||won||lost||locked||document.querySelector('dialog[open]')||refreshLives()===0)return false;if(mode==='mosaic')return chips.length>0&&swarms.length===0;if(mode==='match3')return !!m3&&m3.phase==='idle';if(mode==='seek')return !!seek;if(mode==='memory')return !!extra&&!extra.wait&&!extra.open.length&&!forgePeek;return !!extra;}
+function forgeReady(key){if(daily.active)return false;if(key!==forgeKey()||won||lost||locked||document.querySelector('dialog[open]')||refreshLives()===0)return false;if(mode==='mosaic')return chips.length>0&&swarms.length===0;if(mode==='match3')return !!m3&&m3.phase==='idle';if(mode==='seek')return !!seek;if(mode==='memory')return !!extra&&!extra.wait&&!extra.open.length&&!forgePeek;return !!extra;}
 /** Debit follows validation, before the synchronous state change. */
 function forgeSpend(key){if(!forgeReady(key)||forgeStock.counts[key]<=0)return false;forgeStock.counts[key]--;forgeArmed=null;forgeSave();forgeShelf();polishTone(550);return true;}
 /** Tool selection is reversible. Its next board or chip tap is the deliberate use. */
-function forgeArm(key){if(!forgeStock.counts[key]){toast('Earn a tool every three clears.');announce('Earn a tool every three clears.');return false;}if(forgeArmed===key){forgeArmed=null;forgeShelf();toast('Tool tucked away.');return false;}if(!forgeReady(key)){toast('Let the hearth settle first. No charge spent.');return false;}if(key==='tongs')return forgeTray();forgeArmed=key;forgeShelf();const text={hammer:'Tap one tile to shatter. No move spent.',lantern:'Tap the picture for a gentle glow. You still find it.',bellows:'Tap a face-down card for a warm glimpse.'}[key];toast(text);announce(text);return true;}
+function forgeArm(key){if(daily.active)return false;if(!forgeStock.counts[key]){toast('Earn a tool every three clears.');announce('Earn a tool every three clears.');return false;}if(forgeArmed===key){forgeArmed=null;forgeShelf();toast('Tool tucked away.');return false;}if(!forgeReady(key)){toast('Let the hearth settle first. No charge spent.');return false;}if(key==='tongs')return forgeTray();forgeArmed=key;forgeShelf();const text={hammer:'Tap one tile to shatter. No move spent.',lantern:'Tap the picture for a gentle glow. You still find it.',bellows:'Tap a face-down card for a warm glimpse.'}[key];toast(text);announce(text);return true;}
 /** Prove a complete continuation before offering a queue extraction.
  * The chosen chip must eat fully now. All other lanes keep their relative order.
  * Replaying original chip ids is a conservative witness, never a difficulty change.
@@ -1649,7 +1705,7 @@ function forgeTick(){if(forgePeek&&performance.now()>=forgePeek){forgePeek=0;if(
 function forgeAudit(){return {counts:{...forgeStock.counts},progress:forgeStock.progress,next:FORGE_ORDER[forgeStock.cursor],armed:forgeArmed,peeking:forgePeek>performance.now(),glowIds:forgeGlowIds.slice(),awarded:forgeAwarded};}
 /** Preserve the four hand-drawn icons and the inherited fired-glass button treatment. */
 function forgeShell(){const names=['bellows','tongs','hammer','lantern'];document.querySelectorAll('footer button').forEach((b,i)=>{const key=names[i];b.dataset.tool=key;b.onclick=()=>forgeArm(key);const label=document.createElement('span');label.textContent=FORGE_NAMES[key];b.append(label);});const d=document.createElement('dialog');d.id='forge-tray';d.innerHTML='<h2>Tongs</h2><p>Choose a whole chip. The tongs place it in the hearth.</p><div id="forge-choices"></div><button id="forge-cancel">Tuck away</button>';$('game').after(d);const law=document.createElement('p');law.id='forge-law';law.textContent='Forge tools are earned, never bought. Every three clears bring Tongs, Hammer, Lantern, then Bellows. Each keeps up to three charges. Replayed levels count too. No ads or real money, ever.';$('prefs').append(law);$('forge-cancel').onclick=()=>closePanel(d);forgeShelf();}
-forgeShell();
+forgeShell();dailyShell();
 
 
 Promise.all([loadPainted(),loadCastleArt()]).then(()=>{load();requestAnimationFrame(frame);}).catch(error=>window.KindlingBoot.fail(error.message));
