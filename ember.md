@@ -1,92 +1,65 @@
-# Ember snapshot: earned Kindling tools
+# Ember snapshot: daily Kindling warmth
 
-Updated December 15, 2026. Single dependency-free index.html with inline CSS and JS on static GitHub Pages. No service worker, analytics, purchases, ads or runtime packages were added. Credit remains "Designed and Made by Relic & Ember Studios".
+Updated December 15, 2026. The second delegated improvement is the Daily Challenge. The earned tools remain the first. This remains one dependency-free index.html with inline CSS and JS on static GitHub Pages. No service worker, runtime packages, analytics, ads, purchases or result uploads. Credit remains "Designed and Made by Relic & Ember Studios".
 
-## Authority and commit sequence
+## Authority, rollback and commits
 
-Relic's fresh "Go" authorizes this build on the real endless engine. His standing "I want you to pick 5 things to add or improve" delegates the earning rule; boosters are one improvement, not a claim that the other four shipped. He said "Everything's looking good so far" about the endless build on his iPhone. His B ruling leaves pixel-dependent visual judgment to that phone. No new visual pass is invented here.
+Relic's fresh "Go" to the daily challenge authorizes this build under his five-improvement delegation. Every new design ruling below is Ember's delegated ruling, his to overrule. His iPhone remains the visual verdict; no canvas screenshot substitutes for it.
 
-Rollback before tools: da85be11d5b715b64bc786a8dac0a58ce5ec9690.
-Engine: 9a7b3ff9907286ebd18be50cc1fab4d4e5fea7e2.
-Append-only canon: a988912cd1d2ac5577caf35394b46594ba038e45.
-This snapshot is its own final commit after engine and canon. It cannot contain its own future commit SHA; the final task report records that SHA and the final Pages outcome.
+Rollback before daily: 687fc16229fe8cb67c4a10d477c79eb3768c61c9.
+Daily engine: 9a4d27781d42a6c98f71045130862dbdea0ce1d1.
+Append-only daily canon: 6f8c86983f5474ab80793cfc615d3872c547f547.
+This snapshot is its own final commit. Its future SHA and final Pages outcome belong in the task report, not an invented self-reference here.
 
-Fresh source was read before each commit. Explicit-commit engine readback equals all 168928 expected characters. Full pinned-range canon readback equals the untouched 234363-character prefix plus the 16186-character appendix, 250549 total. The appendix records the complete task verbatim, the delegated ruling, tool laws, no-purchase law, unchanged systems and bounded evidence. No em/en dashes were added.
+Fresh source was read before each commit. Immutable engine readback exactly matched 178159 expected characters. Complete canon readback exactly matched 260244 characters: the untouched 250549-character prefix plus the 9695-character daily appendix. The earlier partial API response was not mistaken for a complete canon file. No em or en dashes or new version labels were added. New helpers have JSDoc intent headers and comments at the persistence and lifecycle boundaries.
 
-## Endless structure
+## Endless structure retained
 
-Repeat six blocks of ten forever: mosaic 1-10, match-3 11-20, seek 21-30, memory pairs 31-40, spot the difference 41-50, forged mosaic 51-60. The forged move from 41-50 is Ember's delegated ruling, the owner's to overrule. Chapter celebration every ten, larger cycle celebration every sixty, no final level. Any positive safe decimal integer works with ?level=N or ?lvl=N; invalid values fall back to saved index. Existing saves are not renumbered or discarded. Level 21 remains seek.
+The repeating sixty-level cycle remains mosaic 1-10, match-3 11-20, seek 21-30, memory pairs 31-40, spot the difference 41-50, forged mosaic 51-60. It repeats forever with the existing capped difficulty curves. There is no inserted daily level number and no shift to existing level links.
 
-## Exact bounded curves
+Lives cap at ten, regenerate one per five real minutes and lock endless play at zero. Seek, memory and difference forgive five misses and spend one endless life on the sixth. Existing timers, four-column mosaic supply, minimum-ten law and whole-color exception, edge-gated pigment eating, five swarm slots and match-3 cascades remain. Existing room cards, twenty-item gallery pagination, per-level records, sound toggle, reduced motion, loading retries and confirmed fresh-start flow remain.
 
-n is displayed level, k=(n-1)%10, r=min(5,floor((n-1)/60)). Difficulty plateaus after five completed cycles, starting the sixth cycle at 301. Each local ten-slot ramp still repeats.
+Tongs serve mosaics, Hammer match-3, Lantern seek and difference, Bellows memory. Every three endless clears earn one in the fixed order Tongs, Hammer, Lantern, Bellows; each stores at most three. The earned tools are never bought. No earning, spending, effects or availability rules were silently changed to make the daily easier.
 
-- Mosaic/forged tier index min(4,floor(k/2)+floor(r/2)); chip cap 30-2*r, minimum cap20. Quick38x25=950 cells; grand75x50=3750. Grand when (n-1)%3===0 or when r>0, n%3===2 and k>=10-2*r. At cap seven local slots are grand. First three authored heroes remain. Forge ordinal n-1 preserves stable seeded composition across the added size rhythm.
-- Minimum-ten rule retains the owner's existing whole-pigment exception: if the ENTIRE exact pigment supply is under ten, one smaller chip keeps it intact. Dragon9,9,9 and boba9,8,2 remain legal. Larger pigment supplies never strand tails1-9. No merging/recoloring. Independent solveDeal witness still checks totals, minimum/maximum, front-only and exposed matching bites.
-- Match-3 need12+2*k+2*r per goal, two inks before k5 else three; moves max(48,52+5*k-3*r), floor48, needcap40. Invalid swaps free, cascades/reshuffles retained.
-- Seek count min(12,5+floor(k/2)+r), seconds225+35*floor(k/2)+15*r, cap440. Stable room k, level-seeded roster, fresh attempt placement. No distractors. Existing cutout/findability policy retained.
-- Memory pairs [6,6,8,8,10,10,12,12,15,15][min(9,k+r)], four columns through eight pairs then six, cap6x5. Twelve painted subjects plus labelled ink variants. Seeded fresh deck, gentle wrong-pair flip, five misses forgiven, sixth one life. Untimed.
-- Difference count min(6,3+floor(k/3)+floor(r/2)); brightness shift80-3*r-floor(k/3), floor62. Two complete stacked contained room copies, no crop. Nonoverlapping112x112 logical patches. Runtime raster validator: mean RGB delta>=40, at least75percent of patch pixels mean delta>=32. These thresholds are implemented but NOT independently visually measured. Either pane accepts the same region, letterboxes and already found regions do not spend misses. Five forgiven, sixth one life. Untimed.
+## Daily rulings, each Relic's to overrule
 
-## Polish and guarantees
+- One shared UTC calendar date, through the single injectable dailyDate seam. An epoch-day rotation and integer seed mixer make a reproducible daily identity. A running attempt stays pinned to its entry date through midnight; the outside card follows the current UTC day.
+- Fixed genre order: Mosaic, Matching kiln, Atelier seek, Memory pairs, Spot the difference, Forged mosaic. Difficulty is fixed and moderate, independent of the saved ladder. Classic mosaic uses a small authored picture at easy tier; forged mosaic a seeded 38 by 25 composition at medium tier. Match-3 has 72 moves and two goals of twenty chips; seek seven targets and 295 seconds; memory ten pairs; difference four spots. Seek and difference use the library room. The daily seed governs the relevant board, deal, refill, roster, placement, shuffle and composition paths.
+- A compact warm Daily card on the main screen shows date, genre and streak, with Recent days. It shares the existing lower band, preserving the puzzle and the applicable endless tool. In the daily, Back to endless restores the exact prior ladder level or jump-link override. Internal tuning slots never become saved progress.
+- First completed attempt means first terminal clear or gameplay failure. Leaving, nonterminal restart and loading error record nothing. Replays are for joy and never replace a result. Mosaics record dispatches, match-3 moves used, seek elapsed whole seconds, memory/difference slips, alongside cleared or not.
+- Records stay in the local save as date, genre, seed, cleared and a named numeric metric. No accounts, sign-ins, network result transmission or leaderboard exists. Existing static assets still load lazily from the game itself. Re-reading stored results before recording protects an already finished attempt from stale tab memory; storage events refresh other tabs. This is not an anti-cheat system or a guarantee against every simultaneous cross-tab write race.
+- No daily boosters: shelf hidden, readiness and arming rejected, no charge spending. Daily clears never advance the three-clear progress counter or earning cursor and never award a charge.
+- The daily never mutates life state. No life spent on failure or awarded on clear. Actual zero lives still permits entry and play. Return resumes ordinary endless regeneration and lockout. Five forgiving misses and the seek timer still apply to daily gameplay.
+- Streaks count consecutive UTC dates with a recorded attempt, win or fail. Yesterday remains warm until today ends; a missed date resets gently, and a new recorded attempt begins at one. All local daily history is kept, with the most recent twenty shown newest first. The existing confirmed fresh start clears daily history too; cancel preserves it.
 
-Found tones use existing sound/gesture gate. Sparkle analogues respect reduced motion. Targeted hint after45 quiet seconds, room cards, per-level records, confirmation before retry. New untimed genres use caution border/breathing at four misses, not target dim. Seek retains last-thirty-second pressure with target-neighborhood repaint. Saved sound/reduce-motion, livesmax10, one life per five minutes, zero-life lock, restart-from-one confirmation, four columns, five commitments and existing deadlock rules retained. Load/decode failure gives inert retryable error without life spent. Async ticket discards stale completion.
+## Verified by instrumentation
 
-Memory requests only tokens; difference one room; seek tokens and its room; early mosaic no seek assets. Gallery mounts twenty cleared records per page, with endless mode routing and async navigation ticket.
+Both production scripts parse. Exact source-span comparisons retained queue planning and solving, minimum-ten checks, match-3 matching/gravity/cascades, real seek/pair/difference handlers, timers, fit, gallery and all four booster effects. Existing normal paths remain behind explicit daily guards rather than redesigned systems.
 
+Engine Pages run 49579055440 completed successfully in 55 seconds:
+https://github.com/thefoundationsofgaming/kindling/actions/runs/49579055440
 
-## Earned tool laws
+Twelve real production iframe reloads initialized six daily dates from fresh saves at jump links 11 and 1201. Exact full board and definition signatures matched date-for-date across both sets; fixed rise stayed zero, and daily banners had no level number. Real token/room decode counts in both sets were 0/0, 0/0, 12/1, 12/0, 0/1, 0/0. These are decode counts, not cold-transfer byte measurements.
 
-No real money, purchases or ads, ever. Start with zero tool charges. Every three cleared levels award the next tool in this fixed order: Tongs, Hammer, Lantern, Bellows, repeat. Already-earned/replayed levels count. Each tool stores at most three. At cap, that tool remains three and the cycle still advances. No overflow conversion or alternate award. The earning decision is Ember's delegated ruling, Relic's to overrule.
+Final deployed-source controlled wins passed all six genres. Both mosaics used the verified winning queue through actual dispatch and simulation steps. Seek used actual target taps, memory pair taps, difference spot taps. Match-3 used injected completed goals then its real finish gate, not a claimed complete match-3 playthrough. Clear preserved exact active daily life state, tool counts/progress/cursor and existing normal records. Subsequent opposite-outcome writes could not replace the first result.
 
-The kindling-tools save stores progress 0 to 2 toward the next award, cursor 0 to 3 and four counts 0 to 3 through existing readSaved/writeSaved fallback. Existing level, lives, records and settings are not renumbered or cleared. A win can earn once per attempt, not again when its panel reopens. A confirmed full restart clears tools together with the game's other owned saves.
+A fresh production reload recovered six daily records, six recent-history rows and a six-day streak. It retained stored level 21 and the original normal record. All six deployed-source terminal failure gates recorded failure once with unchanged daily lives and tools. Real seek, pair and difference handlers accepted five wrong attempts without a terminal record and failed on the sixth. A zero-life seek daily stayed playable and timed out into a failure record while actual life count stayed zero. A stale in-memory record set could not replace an already persisted first clear.
 
-Only the applicable tool appears on the inherited ornate shelf, with its name and count. Empty tools are focusable, aria-disabled and explain "Earn a tool every three clears." Tap a tool to arm, then its board/card/chip target to use. Tap an armed tool again to tuck it away. Loading, errors, dialogs, loss/win, zero lives and incompatible phases spend nothing. All new sound uses the existing gate; reduced-motion glow is static. Ready tools have no fetch path.
+Injected UTC midnight checks covered pinned attempts and date refresh. Consecutive dates, yesterday grace, a missed date and a new attempt after a gap produced the expected streaks. Twenty thousand sampled adjacent date pairs, spaced across centuries from 1970, rotated correctly; additional explicit samples reached 4764. This is broad deterministic arithmetic coverage, not every possible date.
 
-- Tongs, both mosaic chapters: opens a bank tray. Choose a whole legal chip and normal pigment-wide hearth dispatch places the commitment. Only the first uncommitted chip of each pigment is considered. No active swarms. A copied-state proof consumes that full chip from currently exposed matching pixels, then replays remaining original witness ids through copied lane fronts to a complete clear. It is checked before offering and again before spending. Only that chip moves to its own lane front; other order and budgets stay intact. No tiny chip, new pigment or illegal placement is created. Declining a conservative proof costs nothing. Optimized level-one tray measured three choices in about 88.6ms in the fixture run, not a phone speed guarantee.
-- Hammer, match-3: tool then chosen tile, including existing keyboard route. Exactly one tile enters normal m3Clear, gravity, cascades, goals, win precedence and dead-board reshuffle. No move debit. Mid-cascade use is blocked.
-- Lantern, seek/difference: tool then picture illuminates one remaining location for about 4.2 seconds. Pointer-transparent DOM overlay, one on seek or both difference panes. No source image, found set, slip count or automatic mark is written. The player still finds it by tapping. It does not reuse or change passive quiet-hint timing.
-- Bellows, memory: tool then a face-down card reveals every identity for about two wall-clock seconds and settles. No pair, turn, slip, seeded identity or layout is changed. Existing open-card/mismatch waits prevent starting it, and taps cannot play during the peek. Navigation cancels transient visibility, not stored counts.
+Deployed seek, memory and difference each handled an injected image-resource loader rejection with clean retry copy, no ready scene, no record, no life/tool mutation and a successful retry after restoration. This exercises resource rejection, not every real outage, decoder or Safari behavior.
 
-## Verification completed for this build
+All forty-two deployed-source geometry cases passed across 390x844, 320x568, 375x667, 430x932, 768x1024, 1280x800 and 844x390. Daily controls fit without text overflow, measured at least 45.5 CSS pixels in both dimensions and did not overlap the board, queue, slots, hint or genre info. Daily shelf display was none; restored endless tools did not overlap the card. Five parallel fixture parse errors were rerun independently and passed; those harness errors were not called game successes. No canvas screenshot was used to judge appearance.
 
-Ninety-nine behavior assertions passed: 38 controlled-tool checks, 49 rule/failure checks and 12 final-source reload/input checks. Sixty-three viewport cases passed. These are bounded probes, not an exhaustive proof of all seeds, all player choices or human findability.
-
-### Method boundary
-
-The private-session pixel guard rejected production-source raster instrumentation before execution. Temporary explicit no-raster shell/token/seek-placement/difference constructors exercised the real engine and controls with isolated kindling-booster-test saves. The fixtures and harness are not shipped. Public room JPEG loading/decoding remained real; token fixture builds are not claimed as independent cutout verification. No canvas screenshots or independent page-pixel inspection were used and no guard was bypassed. Real production initialization was checked separately without substituting constructors.
-
-### Controlled rules and wins
-
-- Levels 1, 11, 21, 31, 41, 51 and 1201 each won with the applicable booster woven into real engine input and ten lives retained. Tongs included deep bank extraction, exact whole-budget dispatch and a winning continuation. Hammer used normal swaps/cascades and finished level 11 with 35 moves left.
-- Hammer did not debit a move and a second use mid-cascade spent no charge. Lantern changed no finds/slips; difference source object identities stayed intact and glow used two DOM overlays. Bellows revealed all cards without matching, locked input, settled after a 2100ms wait and preserved all identities before a controlled exact-pair win.
-- Forty-eight synthetic win events verified the fixed cycle, cap three and duplicate-panel guard. Three real repeated memory clears earned the next Tongs charge. Zero-charge use was blocked at all six genre starts.
-- Six injected loader faults, fetch/decode at seek/memory/difference, left lives and charges intact, showed retryable error state and recovered. Attempting the tool while loading also spent nothing. With the image loader set to throw if called, ready Lantern/Bellows uses made zero new requests. These are loader-seam fault injections, not a claimed actual network outage during play.
-- Real Next handlers crossed 10 to 11, 20 to 21, 30 to 31, 40 to 41, 50 to 51 and 60 to 61 after controlled win seams. Inventory stayed stable and armed/peek state cleared. These boundary probes are not represented as full human playthroughs of all boundary levels.
-- Memory/difference five misses remained free and the sixth spent one life. Post-loss input stayed inert. Zero-life Hammer could not change the board or count. One life returned per five minutes, capped ten. Seek paused in a dialog and consumed the expected synthetic second outside it. Muted tool sounds stayed silent; reduced-motion glow animation was none.
-- Final-source full isolated reload retained saved level 21 as seek, thirteen records, counts Tongs 1/Hammer 2/Lantern 3/Bellows 1, progress two and next Lantern. Final real shelf/tray/card/pane handlers, Hammer keyboard and synthetic pointerup routes passed. The pointerup probe primes pointer selection, so it does not establish physical pointer capture. Restart confirm/cancel preserved counts; confirmed isolated restart reset level one, ten lives, records and all tool counts.
-
-### Geometry, loading and unchanged source
-
-Nine levels, 1/11/21/31/41/51/1201/340/350, at all seven viewports 390x844, 320x568, 375x667, 430x932, 768x1024, 1280x800 and 844x390 passed DOM geometry. Exactly one applicable tool was in bounds, minimum height 45.5 CSS pixels, with no overlap against hint, info, board, queue, slots or six declared side-shelf boxes. Cards remained in bounds. This caught and fixed inherited CSS specificity hiding memory/difference footers. Geometry is not ornate appearance, contrast or real finger comfort.
-
-Final-source cold-entry fixture probes: 1 and 51 zero tokens/zero rooms, 11 zero/zero, 21 twelve/one, 31 twelve/zero, 41 zero/one. These are loader/decode invocations, not cold-transfer bytes. Separate live production probes below confirmed the same routing with the real constructors.
-
-Exact source-span comparisons retain difficulty definitions and caps, lives, minimum-ten queue planning, cascade resolution, records and gallery. Both scripts parse. No service-worker registration. Existing lazy-loading, error paths and untouched systems remain the baseline documented in append-only DESIGN.md, not silently rewritten here.
-
-## Live deployment evidence before this snapshot
-
-Engine Pages run 49482420393 completed successfully for 9a7b3ff9907286ebd18be50cc1fab4d4e5fea7e2:
-https://github.com/thefoundationsofgaming/kindling/actions/runs/49482420393
-
-Real deployed levels 1, 11, 21, 31, 41, 51 and 1201 each reported startup-ready, correct genre, exactly one applicable tool with zero new-save charges, the earning-law copy and unchanged credit. Real production token/room decode counts were 0/0, 0/0, 12/1, 12/0, 0/1, 0/0 and 0/0 respectively. No constructor substitution on these pages. No level was advanced. A temporary hidden DOM proof node read the exposed snapshot only. This proves operational initialization and routing, not visual quality or real-phone continuity. Final Pages confirmation for this separate snapshot belongs in the task report after committing it.
+Restart cancel preserved history. An isolated confirmed restart returned level one and ten lives and cleared records, daily history and tools. Test storage was then restored to its original browser snapshot. A normal full reload at the main URL reported startup-ready at saved level 21, one original record, ten lives, the original empty tool stock, no synthetic daily records and the Daily card. No endless level was advanced by this task.
 
 ## Still unverified on Relic's iPhone
 
-Glow visibility and pulse gentleness, ornate shelf appearance, painted memory-card readability, difference findability, pressure-dim target protection, physical tap accuracy/pointer capture, orientation/safe areas/browser chrome, hardware audio, frame pacing/memory pressure and reload continuity. The prior three visual caveats remain explicitly open. Relic's phone is the visual verdict; no canvas screenshot is substituted for it.
+The card's ornate appearance and small-text readability, glow visibility, painted memory-card readability, difference findability, pressure-dim target protection, real finger comfort and pointer capture, safe areas/orientation/browser chrome, hardware audio, frame pacing, memory pressure and actual iPhone reload continuity. Existing visual caveats remain open. Desktop-browser geometry and persistence are not a real-phone visual verdict.
 
 ## Live retest links
 
+Main screen with Daily card: https://thefoundationsofgaming.github.io/kindling/
 Mosaic: https://thefoundationsofgaming.github.io/kindling/index.html?level=1
 Match-3: https://thefoundationsofgaming.github.io/kindling/index.html?level=11
 Seek: https://thefoundationsofgaming.github.io/kindling/index.html?level=21
@@ -94,3 +67,5 @@ Memory: https://thefoundationsofgaming.github.io/kindling/index.html?level=31
 Difference: https://thefoundationsofgaming.github.io/kindling/index.html?level=41
 Forged mosaic: https://thefoundationsofgaming.github.io/kindling/index.html?level=51
 Far ladder: https://thefoundationsofgaming.github.io/kindling/index.html?level=1201
+
+Daily replays are entered through the card, not through a new numbered level link.
