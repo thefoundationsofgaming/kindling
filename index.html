@@ -167,6 +167,12 @@ footer button{width:18%;height:65px;padding:8px}
 #hint{visibility:hidden}#learn{position:absolute;bottom:96px;left:9%;width:82%;height:32px;padding:1px 5px;border:1px ridge #edb05d;border-radius:8px;background:linear-gradient(#713820,#351c18);color:#fbe0aa;font:12px/14px Georgia,serif;box-shadow:inset 0 1px 3px #fcbe0844}
 #game:is([data-mode="memory"],[data-mode="difference"]) #learn{bottom:100px;height:26px;font-size:11px;line-height:12px}
 
+
+/** Keep help reachable while a separate, one-tap goal occupies the same safe band. */
+#genre-goal{position:absolute;bottom:96px;left:9%;width:calc(82% - 106px);height:32px;padding:1px 4px;border:1px ridge #edb05d;border-radius:8px;background:linear-gradient(#713820,#351c18);color:#fbe0aa;font:11px/13px Georgia,serif;box-shadow:inset 0 1px 3px #fcbe0844}
+#genre-goal[hidden]{display:none}.onboarding-hint #learn{left:auto;right:9%;width:100px}
+#game:is([data-mode="memory"],[data-mode="difference"]) #genre-goal{bottom:100px;height:26px;font-size:11px;line-height:12px}
+
 </style></head><body style="background:#21120f;color:#ffedcd"><section id="boot-notice" role="alert" style="position:relative;z-index:100;display:block;margin:12px auto;padding:16px;max-width:440px;background:#54251c;color:#fff0ce;border:2px solid #eab25c;border-radius:12px;font:16px Georgia,serif"><strong id="boot-title">Warming the kiln...</strong><p id="boot-detail">The board should appear in a moment. If this message stays, reload the page.</p><button onclick="location.reload()" style="padding:10px 16px;background:#8b351f;color:#fff0ce;border:1px solid #eab25c;border-radius:10px">Reload game</button></section><noscript><p style="padding:20px;background:#54251c;color:#fff0ce">Kindling needs JavaScript to play. Enable JavaScript in Safari settings, then reload this page.</p></noscript><script>
 /** Install an independent, old-syntax error surface before parsing the game script. */
 (function(){
@@ -205,32 +211,32 @@ function onboardingRead(){
 }
 const onboarding=onboardingRead();
 const onboardingGoals=[
- 'Mosaic: choose chips from the bank to feed matching embers and fill the picture.',
- 'Matching kiln: swap neighbors to line up three. Gather the shown colors.',
- 'Atelier seek: find the painted tokens before the candle burns down.',
+ 'Mosaic: choose chips to feed matching colors into the picture.',
+ 'Matching kiln: swap neighbors to line up three.',
+ 'Atelier seek: find the painted tokens before time runs out.',
  'Memory pairs: turn over cards and find each matching pair.',
- 'Spot the difference: tap what changed between the two paintings.',
- 'Forged mosaic: feed the picture with matching chips on a finer grid.'
+ 'Spot the difference: tap what changed.',
+ 'Forged mosaic: feed matching chips into a finer grid.'
 ];
 let onboardingGenre=null;
 /** Write only the additive flag key. Never rewrite ladder, lives, tools or records. */
 function onboardingSave(){writeSaved('kindling-onboarding',JSON.stringify(onboarding));}
 /** Restore the always available entry without changing puzzle input or clocks. */
-function onboardingDismiss(){onboardingGenre=null;const b=$('learn');b.textContent='How to Play';b.setAttribute('aria-label','How to Play');}
+function onboardingDismiss(){onboardingGenre=null;$('game').classList.remove('onboarding-hint');$('genre-goal').hidden=true;const b=$('learn');b.textContent='How to Play';b.setAttribute('aria-label','How to Play');}
 /** Consume on first presentation, not on a win. A reload never repeats an offered hint. */
 function onboardingEnter(){
  if(!$('learn'))return;onboardingDismiss();const genre=endlessDefinition(level+1).block;
  if(onboarding.genres[genre])return;onboarding.genres[genre]=true;onboardingSave();onboardingGenre=genre;
  // Only the inherited hint band is used. No dialog, timer, art load or input lock belongs here.
- const b=$('learn');b.textContent=onboardingGoals[genre]+' Tap to tuck away.';b.setAttribute('aria-label',b.textContent);
+ const b=$('genre-goal');b.textContent=onboardingGoals[genre]+' Tuck away.';b.setAttribute('aria-label',b.textContent);b.hidden=false;$('game').classList.add('onboarding-hint');
 }
 /** Mount compact text-only help. All assets remain owned by their existing lazy paths. */
 function onboardingShell(){
- const b=document.createElement('button');b.id='learn';b.type='button';$('game').append(b);
+ const b=document.createElement('button');b.id='learn';b.type='button';const goal=document.createElement('button');goal.id='genre-goal';goal.type='button';goal.hidden=true;goal.onclick=onboardingDismiss;$('game').append(b,goal);
  const help=document.createElement('dialog');help.id='learn-card';help.className='onboarding-card';help.setAttribute('aria-labelledby','learn-title');
  help.innerHTML='<h2 id="learn-title">How to Play</h2><div class="onboarding-copy"><p><strong>Mosaic</strong> Choose chips from the bank. Their embers eat matching colors to fill the picture. Five can travel at once.</p><p><strong>Matching kiln</strong> Swap neighbors to line up three. Collect the shown colors before your moves run out.</p><p><strong>Atelier seek</strong> Find the painted tokens before the candle burns down.</p><p><strong>Memory pairs</strong> Turn over cards and match every pair.</p><p><strong>Spot the difference</strong> Tap what changed between the two paintings.</p><p><strong>Forged mosaic</strong> Another picture to feed, with a finer grid.</p><p><strong>A forgiving hearth</strong> Keep up to ten lives. One returns every five minutes. Seek, memory and difference forgive five misses; the sixth spends one life.</p><p><strong>Tools</strong> Every three endless clears earn Tongs, Hammer, Lantern, then Bellows. Each holds three charges. Tap a tool to learn its use.</p><p><strong>Daily</strong> One shared puzzle per UTC day, without lives or tools. Your first finished attempt stays. Replays are for joy.</p><p>Six kinds repeat endlessly. Progress saves on this browser automatically. Nothing to buy.</p></div><button id="learn-close">Back to the hearth</button>';
  const welcome=document.createElement('dialog');welcome.id='welcome-card';welcome.className='onboarding-card';welcome.setAttribute('aria-labelledby','welcome-title');welcome.innerHTML='<h1 id="welcome-title">Kindling</h1><p>A cozy endless game of six kinds of puzzles.</p><p>Your progress saves automatically on this browser. Nothing to buy.</p><button id="welcome-begin">Begin</button>';
- $('game').after(help,welcome);b.onclick=()=>{if(onboardingGenre!==null){onboardingDismiss();return;}openPanel(help);};$('learn-close').onclick=()=>closePanel(help);$('welcome-begin').onclick=()=>closePanel(welcome);
+ $('game').after(help,welcome);b.onclick=()=>openPanel(help);$('learn-close').onclick=()=>closePanel(help);$('welcome-begin').onclick=()=>closePanel(welcome);
  onboardingDismiss();
  if(!onboarding.welcome){onboarding.welcome=true;onboardingSave();openPanel(welcome);}else onboardingSave();
 }
