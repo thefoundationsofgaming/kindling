@@ -1,74 +1,72 @@
-# Kindling, a warm front door
+# Kindling working snapshot
 
-Snapshot written December 15, 2026. Cold stranger onboarding is the third delegated improvement. Relic supplied a fresh Go. These implementation choices are Ember's delegated rulings, each Relic's to overrule. DESIGN.md remains the append-only canon.
+December 15, 2026. Improvement four: lifetime warmth and milestone gifts.
 
-## Authority, rollback and commits
+## Source of truth
 
-Rollback before this improvement: 57df02ca33489c00bddc5466c3e0e2e824939e99.
+Repository: https://github.com/thefoundationsofgaming/kindling
+Live main screen: https://thefoundationsofgaming.github.io/kindling/
+Rollback before this improvement: 2fc475cd403ed9573dc11dd2e27d6a0a02bb62f7
 
-Initial engine: 01cc2b2aa89d594cbe0a39c1f8704a762fb3fc50
-https://github.com/thefoundationsofgaming/kindling/commit/01cc2b2aa89d594cbe0a39c1f8704a762fb3fc50
+Implementation: 0c32ec9c5084ea10a37e99b401df492b2eadb499
+https://github.com/thefoundationsofgaming/kindling/commit/0c32ec9c5084ea10a37e99b401df492b2eadb499
 
-Initial canon: a1cb00d708cef036acd4f55daa17129cb6436039
-https://github.com/thefoundationsofgaming/kindling/commit/a1cb00d708cef036acd4f55daa17129cb6436039
+Append-only canon: 8f460726a543aeaecc02cb7bf752bf10d1b67590
+https://github.com/thefoundationsofgaming/kindling/commit/8f460726a543aeaecc02cb7bf752bf10d1b67590
 
-An intermediate snapshot was committed at dbda0c81ca8d7747d142dc93455fd0c815225aa7 before the final direct-guide audit.
+This snapshot is committed separately after those changes. Read DESIGN.md as append-only canon. Each new design choice is my delegated ruling, Relic's to overrule. The original 269067-character canon prefix was preserved exactly; the complete 274537-character result matched the intended append on immutable readback. The 194227-character production source also matched exactly. The implementation Pages run succeeded:
+https://github.com/thefoundationsofgaming/kindling/actions/runs/49604148560
+The closing task report records this snapshot's commit and final deployment.
 
-Final engine: a299da5f773d6b4cb2b9d7a08d5c3fdca9da1950
-https://github.com/thefoundationsofgaming/kindling/commit/a299da5f773d6b4cb2b9d7a08d5c3fdca9da1950
+## What shipped
 
-Append-only clarification: e98c68d34b3b3f15c50c82b03b363fb6c8070d04
-https://github.com/thefoundationsofgaming/kindling/commit/e98c68d34b3b3f15c50c82b03b363fb6c8070d04
+Stats is a direct main-screen item beside How to Play, using only the inherited hint band. It is tucked away while the existing first-genre goal is offered so that the separate goal and direct guide retain their existing controls. The compact warm ledger uses a scrolling copy region with its close button outside that region. No new art, dependency, service worker or external request path was added. The source addition is about nine kilobytes. Credit remains Designed and Made by Relic & Ember Studios.
 
-This refreshed snapshot is its own final commit. Its SHA and final Pages outcome belong in the task report, not an invented self-reference here. The previous DESIGN.md prefix, all 260244 characters, is retained exactly. The initial append totaled 267249 characters; the clarification brings the exact preserved-prefix readback to 269067 characters. The full engine readback and deployed source both equal the intended 185044-character index.html exactly.
+The additive kindling-hearth key stores endless clears, six genre totals, daily days played and cleared, tools earned, chips eaten, treasures found, pairs brought together, differences spotted, moves, the reached ladder level, and pending and seen gift identities. Current and best daily warmth are derived from the durable daily history. The read-only kindling.hearth audit exposes detached numbers for instrumentation.
 
-## What a stranger sees
+My delegated ruling, Relic's to overrule: endless clears include replays and daily outcomes are counted separately. A daily day played is its first finished attempt, whether won or lost. Both daily warmth streaks follow the existing participation-day rule, not a new win-only streak. Daily action counters still count actual actions during replays, while first-finished daily totals remain immutable.
 
-WELCOME. My delegated ruling, Relic's to overrule: a fresh save receives a Kindling welcome, two short plain explanations of cozy endless puzzles and browser-local automatic saving, nothing to buy, and one Begin button. Begin closes immediately, even before art boot finishes. No mascot or forced sequence exists. Presentation consumes the welcome flag, so a mid-visit reload does not repeat it.
+My delegated ruling, Relic's to overrule: old cleared records credit one clear each in the correct repeating genre. The stored ladder is shown separately rather than invented as a total of clears. Daily records reconstruct finished days, successes and participation streak history. Earlier chips, tokens, pairs, differences, moves and tools are unknowable and begin at zero. Existing evidenced milestone thresholds are quietly honored instead of replaying a stack of old gifts. Migration never rewrites old ladder, lives, record, tool or daily keys.
 
-HELP. My delegated ruling, Relic's to overrule: the existing hint band contains the always-visible How to Play entry. A new-genre goal uses a separate button beside it. One tap tucks away only the goal; How to Play opens directly even while the goal is present. The compact guide explains all six goals, five concurrent mosaic commitments, match moves, lives and forgiving misses, tool earning and capacity, and the daily. The copy can scroll inside its bounded card; the close button remains visible. Nothing opens automatically for a returning player.
+My delegated ruling, Relic's to overrule: a chip is counted when its whole helping is consumed, not for each picture pixel. Tools count only actual charges added, not a shelf already full. A move is an accepted chip dispatch, valid match swap, two-card turn, or tap within a seek or difference painting. Finds and matches count only accepted events.
 
-GOALS. My delegated ruling, Relic's to overrule: six independent flags distinguish mosaic, match three, seek, memory, difference and forged mosaic. First entry offers a plain goal, consumed immediately on presentation. One tap dismisses it; ignoring it never locks the board or changes a clock. Daily entry uses the same genre flags. There is no second daily tutorial.
+My delegated ruling, Relic's to overrule: gifts mark the first endless clear of each genre; total endless clears at ten, twenty-five, fifty, one hundred, two hundred fifty, five hundred and each doubling thereafter; best daily participation streaks at three, seven, fourteen, thirty and one hundred days; and daily clears at ten, fifty and one hundred. Stable identities and a persisted queue prevent duplicate gifts. A shown gift is marked seen before presentation.
 
-RETURNING SAVES. My delegated ruling, Relic's to overrule: onboarding writes only kindling-onboarding. Its data is welcome plus six genre booleans. Before startup writes lives, an old level, lives, records, losses, tools or daily key without valid onboarding data conservatively marks all flags seen. Even an old save at level one stays quiet. A level link alone is not persisted progress. Valid existing flags continue to govern subsequent visits. The migration does not rewrite ladder, records, tools or daily data.
+My delegated ruling, Relic's to overrule: gifts appear only inside an already-open win panel, never in an active puzzle or running timer. Several crossings may share one card. Tuck away removes it in one tap; Next does not require dismissal. A queued gift may wait for the next win. A small CSS ink glow replaces heavier motes. The app motion setting and system reduced-motion preference both suppress it. The existing sound toggle gates the soft tone. No nag, notification, comparison, purchase, loss framing or pressure is introduced.
 
-FIT. My delegated ruling, Relic's to overrule: use the old hint band, not a puzzle target or the tool/Daily shelf. Wood, amber edging, cream copy and compact glass buttons stay within the inherited palette. No onboarding sound, animation, timer, image, dependency, service worker, purchase prompt or shame copy is introduced. Existing hint handlers still maintain their original hidden text. The warm restart's implementation is unchanged; no separate onboarding reset is introduced.
+## Invariants retained
 
-## Laws that remain
+Endless six-genre sixty-level cycles, capped difficulty and flourishes, minimum-ten chip law, ten lives and five-minute regeneration, forgiving slips and sixth-miss loss, all timers and tool effects, three-clear earning and three-charge caps remain. Daily keeps seeded UTC identity, rotating genre, fixed tuning, no lives or tools, first terminal record and replay for joy. Onboarding flags, existing-save silence, welcome and direct guide remain. Records, twenty-item gallery pages, sound and motion settings, jump links, warm restart confirmation and retryable resource failures remain. Intentional full restart resets the new ledger with the other Kindling save keys.
 
-One inline CSS/JS index.html, zero dependencies, static GitHub Pages. No service worker. No user-facing version numbers. No em or en dashes in added writing. JSDoc headers and intent comments support hand editing. Credit stays Designed and Made by Relic & Ember Studios.
+## Instrumented verification
 
-The endless sixty-level cycle repeats six ten-level genres forever with capped difficulty: mosaic, match three, seek, memory, difference, forged mosaic. Minimum-ten chip law and queue/commitment mechanics are intact. Lives cap at ten and regenerate one every five minutes. Seek, memory and difference forgive five misses and spend one life on the sixth. Existing timers, pause behavior, art, sound toggle and reduced-motion gates remain.
+Tests ran complete production source in same-origin frames with in-memory localStorage installed before any game script. No canvas screenshot supplied a verdict. Test state was never written through those frames to the owner's saved game.
 
-Tongs, Hammer, Lantern and Bellows retain their effects and applicable genres. Every three endless clears earn one in that fixed order, with three charges maximum each. Nothing is bought. Daily remains one seeded UTC-date puzzle, rotating genres, fixed moderate tuning, no lives or tools, first terminal attempt recorded, replay for joy, local streaks and recent history. Endless progress is restored after daily exit. Records, twenty-item gallery pagination, jump links, retryable resource errors and warm restart confirmation are unchanged.
+Thirty ledger checks passed, including fresh zero counts; a simulated level-twenty-one backfill with exactly four cleared records split two and two across its evidenced genres; zero invented action or tool history; ledger persistence; six genre increments; duplicate-win protection; active-puzzle gift refusal; one-tap dismissal with Next available; reduced-motion plain card; and once-only thresholds through two thousand clears. Daily history checks covered all requested streak and daily-clear thresholds, including one hundred consecutive participation days with only fifty successes.
 
-## Verification and its limits
+Eleven accepted-gameplay probes passed for mosaic dispatch, a whole consumed helping, valid match swap, memory pair and turn, difference find and tap, seek token and tap, and actual versus full-shelf tool earning. All required scenes became ready.
 
-Isolated same-origin frames ran the complete production source with Map-backed storage installed before scripts. Fresh welcome, immediate Begin, guide open/close, reload after dismissal, and reload with an offered-but-undismissed hint all passed. Each genre offered one hint and no repeat. Delaying boot before dismissal proved Begin works before the board loads; after reloading that save, welcome stayed dismissed and the first mosaic hint appeared normally. A real memory reveal was accepted while its hint remained visible with no open dialog.
+Stats bounds, row text overflow, horizontal copy overflow, scroll region and separate visible close passed all seven requested viewports: 390x844, 320x568, 375x667, 430x932, 768x1024, 1280x800 and 844x390. Forty-two additional button cases, six genres across those viewports, passed bounds, text overflow, separate-help overlap and puzzle, bank, slots, genre-control, tool-shelf and Daily-card overlap checks.
 
-A simulated level-twenty-one save with a record and tool counts received no welcome or hints across all six genres, preserving its original progress, record, tools and settings. A copy of the actual owner-save pattern also migrated quietly. These are isolated fixtures, not a reset of the owner's browser save.
+A complete seeded level-twenty-one boot preserved every supplied ladder, record, tools, lives and daily JSON string byte for byte, migrated onboarding silently, credited four supported clears, and kept unknown counters at zero. A new frame loaded a serialized ledger after a ten-clear gift had been shown and dismissed: ten clears and seen identities survived, pending stayed empty and the gift did not repeat.
 
-The initial forty-two genre/viewport cases passed. A final audit separated help from goal dismissal, then all forty-two split-band cases passed again, including direct guide opening before goal dismissal, clean guide closing and one-tap goal dismissal with help still visible. Hint buttons stay in bounds, do not overflow, and do not overlap board, slots, bank, genre controls, tool shelf or Daily card. Welcome and help fit all seven requested viewports: 390x844, 320x568, 375x667, 430x932, 768x1024, 1280x800 and 844x390. Help close stays visible and copy scrolling is intentional. No canvas screenshot supplied any verdict.
+Fresh independent genre fixtures matched the established token/room decode matrix: mosaic zero/zero; match three zero/zero; seek twelve/one; memory twelve/zero; difference zero/one; forged mosaic zero/zero. These are decode counts, not transfer-byte measurements. All six fixtures became ready. Original and candidate loader, seek-load, extra-load, endless-definition, timer, tool-read/spend, gallery, daily-definition/streak/start/exit, onboarding and life-regeneration function segments were byte-identical.
 
-Baseline/candidate token and room decode counts match: mosaic zero/zero, match three zero/zero, seek twelve/one, memory twelve/zero, difference zero/one, forged mosaic zero/zero. All scenes became ready with no captured script errors. Sound-off/reduced-motion fixtures retained those settings with zero sound events. These are decode counts, not transfer-byte measurements. Injected seek, memory and difference resource failures left no ready scene, clean retry copy and no spent life; original-loader restoration and retry succeeded. This is not every Safari decoder or network failure. Both production scripts parse. No engine simulation function was rewritten.
+Injected seek, memory and difference resource failures left no ready scene, retry copy and no spent life; restoring the original loader and retrying succeeded. The actual sound-off tone guard left the sound count unchanged. Direct daily-record probes proved that a first failure followed by a replay success still counts one played and zero cleared; a second day's first success followed by a replay failure yields two played and one cleared. Existing first-outcome behavior is intact.
 
-Engine Pages run succeeded:
-https://github.com/thefoundationsofgaming/kindling/actions/runs/49592670187
-Canon Pages run succeeded:
-https://github.com/thefoundationsofgaming/kindling/actions/runs/49593336063
-Live source was fetched and compared exactly, rather than inferred from a successful deploy alone. Final-engine and clarification deployment outcomes are recorded in the task report.
+## Save-protection inspection incident and limits
 
-## Owner save protection and inspection incident
+The original top-level seek page was inadvertently left running during early inspection and its ambient timer expired once. Its one added loss was reversed from five to four. Readback then confirmed the original zero-based ladder twenty, existing clear-record key twenty-one and ten lives. No original clear record, tool or daily edit or restart was made. The top-level game and all its child fixtures were closed, and remaining work used an inert manifest page. The entry life timestamp was not captured, so exact preservation of that timestamp is unverified and must not be claimed. Full lives had naturally regenerated before recovery. This was an inspection incident, not a shipped rule or test shortcut.
 
-The main inspection tab's ambient seek timer expired during work, changing its loss/life keys. Ladder and records did not change. The task-entry Kindling storage snapshot was restored byte for byte. A full-lives timestamp later kept refreshing from a remaining browser context, despite a temporary inspection write guard. The authenticated browser profile was therefore reconnected without clearing it, with only the inert manifest page open. The original lives value was restored again, and the complete fourteen-key storage fingerprint matched the task-entry snapshot. The game was not reopened at top level afterward. All original fixtures and gameplay inspection contexts were closed. Final split-band regression frames also used Map-backed storage; reloads and an owner-pattern fixture stayed quiet, and repeated full storage fingerprints still matched. No inspection guard or test seam was committed. Do not describe the owner's save as never touched; it was restored after ambient gameplay changed it.
+Real iPhone rendering, physical taps, hardware audio, VoiceOver behavior and pixel-dependent house-style judgment remain Relic's verdict. Geometry checks are not pixel or usability approval. Failure injection does not cover every Safari decoder or network fault. No claim is made of a complete captured browser-console-error census. No service worker is added.
 
-## Real iPhone verdict remains open
+## Retest entry points
 
-Relic's iPhone remains the visual verdict: ornate appearance, physical small-text readability, finger comfort, browser chrome, safe areas, orientation, hardware audio, frame pacing, memory pressure and actual phone reload continuity are unverified there. Instrumented geometry and desktop persistence do not settle them. Existing art/findability caveats remain open.
+Main and Stats: https://thefoundationsofgaming.github.io/kindling/
+Matching kiln: https://thefoundationsofgaming.github.io/kindling/?level=11
+Atelier seek: https://thefoundationsofgaming.github.io/kindling/?level=21
+Memory pairs: https://thefoundationsofgaming.github.io/kindling/?level=31
+Spot the difference: https://thefoundationsofgaming.github.io/kindling/?level=41
+Forged mosaic: https://thefoundationsofgaming.github.io/kindling/?level=51
 
-## Hand-edit map and retest
-
-onboardingRead owns conservative migration. onboardingSave writes only its flag key. onboardingEnter consumes a genre on presentation. onboardingDismiss hides only the separate goal, leaving the guide entry available. onboardingShell mounts only text controls. onboardingAudit exposes copied flags for instrumentation. The integration points are the load-entry hook, shell mount, CSS and read-only audit exposure. Existing gameplay functions remain the source of truth.
-
-Main screen: https://thefoundationsofgaming.github.io/kindling/
-Genre links: ?level=1, ?level=11, ?level=21, ?level=31, ?level=41 and ?level=51 on that page. Later-cycle retest: ?level=1201. Existing progress stays quiet intentionally. Use a genuinely separate fresh browser save for welcome testing; never erase the owner's save. Daily is entered from its card.
+Links select a displayed level for playtesting without replacing the stored ladder on entry. Advancing normally still saves as designed. Dismiss a first-genre goal to reveal Stats if needed. No unsafe solve shortcut or milestone trigger is exposed in production UI.
