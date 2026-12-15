@@ -1562,3 +1562,29 @@ Every size preserves synthetic ladder 20 and an unrelated owner-pattern sentinel
 The isolation prefix was syntax-validated before any frame existed. Fixtures ran on an inert example.com host with sandbox allow-scripts only, opaque origins, frame-local memory storage installed before game scripts, no network permitted by fixture CSP, suppressed automatic frame scheduling and fixture-only asset bootstrap replacement. Pixel export and read method references were disabled in fixtures. No canvas screenshots or pixel reads were used. No real game document or owner save was opened or inspected. Fixture save preservation is not a read of the owner's real save.
 
 His iPhone still settles actual bare-ink contrast against the painting, Safari rendering, safe-area appearance, physical touch feel and audible tone. Main retest: https://thefoundationsofgaming.github.io/kindling/ . Direct board retest: https://thefoundationsofgaming.github.io/kindling/?level=11 .
+
+
+## Home perimeter gilt removal
+
+December 15, 2026. Owner words: "Now there's a gold border around the edges of the entire screen see".
+
+- My delegated ruling, his to overrule: remove only the home container perimeter gilt, not the carved title frame painted into the owned artwork. The exact source was the home dress rule: border:4px solid with border-color:var(--house-rim-colors). Replace those declarations with border:4px solid transparent. The transparent structural border intentionally remains to preserve the painted background sizing, padding box and all furniture coordinates. It draws no visible gilt. No shared palette override, no replacement outline and no edge shadow.
+- My delegated ruling, his to overrule: keep level banner gilt and between-level room gilt unchanged. Keep the stage asset, title carving, rug band, bare cream controls, gear raise, lives left, sound right, Daily and Stats board placement, Play below the hearth, How to Play and Gallery on the rug, labels, handlers, aria and credit exactly as shipped. Approved short-strip target spill stays unchanged.
+- My delegated ruling, his to overrule: this is a home CSS-only pass with JSDoc-style intent and invariant comments. All markup and both scripts are byte-identical. No art, assets, dependencies, service worker or save changes. Credit remains Designed and Made by Relic & Ember Studios. Physical iPhone edge appearance remains his visual verdict.
+
+### Isolated evidence
+
+Both unchanged production scripts parse. Reversing the single commented home CSS replacement recovers the rollback index bytes exactly. Rollback: b397c745adc5661207c63808eddeff7893fb1172. Code commit: d3ed385e936b718518899f642f53009e3de5221d. Its diff contains only this home CSS rule and its intent header. Pinned full-source readback equals the intended index.
+
+Before and after opaque-origin allow-scripts-only sandbox fixtures ran on an inert example.com host. Isolation prefix was syntax-validated before any frame existed. Storage was memory-only with synthetic ladder 20 and an unrelated owner-pattern sentinel. Network was denied by fixture CSP, frame scheduling and timers suppressed, pixel export and pixel reads disabled. Fixture-only art bootstrap was replaced to avoid image decoding and pixel operations. The real game document and real owner save were never opened or inspected.
+
+At 390x844, 320x568, 375x667, 430x932, 768x1024, 1280x800 and 844x390: all four computed home border colors are rgba(0, 0, 0, 0), outline style none and box shadow none. The structural border is four pixels, not a painted border. All measured control, lives and credit rectangles and text remain identical before and after. Bounds pass, pairwise measured furniture collisions are absent, horizontal overflow is absent, every home button meets the 44px touch floor and synthetic save pattern survives. Banner border colors and shadow are identical before and after at every size. A level=11 fixture enters match3, hides home and retains the gold banner palette, while preserving ladder 20.
+
+Separate behavior instrumentation confirms empty memory opens welcome, Begin closes it into Level 1 home, and returning ladder 20 opens direct Level 21 home. Settings, Daily, Stats, How to Play and Gallery invoke their existing cards. Sound toggles off with aria-pressed false, then back on. Home ambient identity is hearth. Nine lives show 5:00, then ten and FULL after a synthetic five-minute tick. The actual Play click handler, with only the loader replaced by a fixture spy, requests Level 21 and hides home. No canvas screenshots or pixel judgments were used.
+
+### Retest boundaries
+
+Main: https://thefoundationsofgaming.github.io/kindling/
+Jump bypass: https://thefoundationsofgaming.github.io/kindling/?level=11
+
+The owner settles clean-edge appearance, painted rug continuity, Safari safe areas, physical touch feel and audible hearth tone on his iPhone. Save survival here is synthetic evidence and unchanged production bytes, not inspection of his personal save.
