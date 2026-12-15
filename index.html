@@ -1124,7 +1124,7 @@ function pictureForLevel(index){if(daily.active&&daily.genre===0)return {...MAPS
 
 function load(){
  hearthWon=false;$('hearth-gift')?.remove();
- onboardingEnter();forgeReset();mode=endlessDefinition(level+1).mode;$('game').dataset.mode=mode;forgeShelf();modeCopy();polishRoomCard();
+ onboardingEnter();forgeReset();mode=endlessDefinition(level+1).mode;$('game').dataset.mode=mode;roomAirSync();forgeShelf();modeCopy();polishRoomCard();
  if(mode==='mosaic'){$('hint').textContent='Choose a chunk. Five commitments. Open a path.';canvas.removeAttribute('tabindex');}
  pixels=[];swarms=[];pops=[];won=false;lost=false;locked=refreshLives()===0; if(locked)openPanel($('rest'));
  if(mode==='memory'||mode==='difference'){extraLoad();return;}
@@ -1592,12 +1592,108 @@ $('seek-again').onclick=()=>{closePanel($('seek-confirm'));load();};
 /** Persist optional feedback separately so existing progress keys remain untouched. */
 const polish={sound:readSaved('kindling-sound')!=='off',reduce:readSaved('kindling-reduce')===null?matchMedia('(prefers-reduced-motion: reduce)').matches:readSaved('kindling-reduce')==='on',audio:null,gesture:false,sounds:0,hints:0,finds:0};
 /** Audio is created only by a real first gesture, never by startup or a timer. */
-function polishUnlock(){polish.gesture=true;if(!polish.sound)return;try{const A=window.AudioContext||window.webkitAudioContext;if(A&&!polish.audio)polish.audio=new A();if(polish.audio?.state==='suspended')polish.audio.resume().catch(()=>{});}catch(error){/* Silent play remains fully supported. */}}
+function polishUnlock(event){if(!polish.gesture&&!event?.isTrusted)return;if(event&&!event.isTrusted)return;polish.gesture=true;if(!polish.sound||document.hidden)return;try{const A=window.AudioContext||window.webkitAudioContext;if(A&&!polish.audio){polish.audio=new A();polish.audio.addEventListener('statechange',roomAirSync);}roomAirResume();}catch(error){/* Silent play remains fully supported. */}}
 document.addEventListener('pointerdown',polishUnlock,{passive:true});document.addEventListener('keydown',polishUnlock);
+/** Room furniture only: transient graphs never enter a save or advance a game clock. */
+const roomAir={current:null,retiring:new Set(),serial:0};
+/** Fixed low mixes and slow unpitched motion distinguish rooms without a tune. */
+const ROOM_AIR={
+ hearth:{hum:86,air:250,level:.004,drift:.045,texture:.20},
+ mosaic:{hum:110,air:560,level:.007,drift:.07,texture:.35},
+ match3:{hum:392,air:980,level:.005,drift:.035,texture:.12},
+ seek:{hum:94,air:380,level:.005,drift:.05,texture:.16},
+ memory:{hum:130,air:460,level:.0045,drift:.032,texture:.24},
+ difference:{hum:174,air:320,level:.0045,drift:.04,texture:.14},
+ forged:{hum:65,air:720,level:.008,drift:.085,texture:.48}
+};
+/** Main-screen panels have a hearth; the six playable chapters retain their own air.
+ * @returns {string} Room identity, including the second mosaic chapter.
+ */
+function roomAirKey(){
+ if(!$('game').dataset.mode||document.querySelector('#prefs[open],#gallery[open],#hearth-stats[open],#welcome-card[open],#learn-card[open]'))return 'hearth';
+ const d=endlessDefinition(level+1);return d.block===5?'forged':d.mode;
+}
+/** Stop each source and disconnect every edge exactly once, even after a rapid toggle.
+ * @param {object} room Owned graph, including its cleanup timer.
+ */
+function roomAirDispose(room){
+ if(!room||room.disposed)return;room.disposed=true;clearTimeout(room.timer);
+ room.sources.forEach(n=>{try{n.stop();}catch(error){/* An ended source is already quiet. */}});
+ room.nodes.forEach(n=>n.disconnect());roomAir.retiring.delete(room);
+}
+/** Leave softly, except mute and background transitions which must release immediately.
+ * @param {boolean} immediate Whether silence must take effect now.
+ */
+function roomAirStop(immediate=false){
+ const room=roomAir.current;roomAir.current=null;
+ if(immediate){roomAirDispose(room);[...roomAir.retiring].forEach(roomAirDispose);return;}
+ if(!room)return;const t=polish.audio.currentTime,p=room.master.gain;
+ // Compute the scheduled entry value ourselves for older Safari AudioParam implementations.
+ const value=room.level*Math.min(1,Math.max(0,(t-room.born)/2.4));
+ p.cancelScheduledValues(t);p.setValueAtTime(value,t);p.linearRampToValueAtTime(0,t+1.8);
+ roomAir.retiring.add(room);room.timer=setTimeout(()=>roomAirDispose(room),1900);
+}
+/** Build a bounded, asset-free bed. All source starts occur behind the shared sound gate.
+ * @param {string} key Valid room identity.
+ * @returns {object} Complete graph ownership for deterministic cleanup.
+ */
+function roomAirBuild(key){
+ const a=polish.audio,c=ROOM_AIR[key],t=a.currentTime;
+ const room={key,nodes:[],sources:[],master:null,level:c.level,born:t,disposed:false,timer:0,id:++roomAir.serial};
+ const own=n=>{room.nodes.push(n);return n;};
+ const gain=(value)=>{const n=own(a.createGain());n.gain.setValueAtTime(value,t);return n;};
+ const osc=(hz,type='sine')=>{const n=own(a.createOscillator());n.type=type;n.frequency.setValueAtTime(hz,t);room.sources.push(n);return n;};
+ try{
+  const master=room.master=gain(0);master.connect(a.destination);master.gain.linearRampToValueAtTime(c.level,t+2.4);
+  const hum=osc(c.hum),body=gain(.38);hum.connect(body);body.connect(master);
+  const breath=osc(c.drift),depth=gain(.09);breath.connect(depth);depth.connect(body.gain);
+  // A long filtered noise loop avoids samples, downloads and per-frame audio allocations.
+  const buffer=a.createBuffer(1,a.sampleRate*8,a.sampleRate),data=buffer.getChannelData(0);let warm=0;
+  for(let i=0;i<data.length;i++){warm=(warm+(Math.random()*2-1)*.035)/1.035;data[i]=warm*4;}
+  const noise=own(a.createBufferSource());noise.buffer=buffer;noise.loop=true;room.sources.push(noise);
+  const filter=own(a.createBiquadFilter());filter.type='lowpass';filter.frequency.setValueAtTime(c.air,t);filter.Q.setValueAtTime(.4,t);
+  const air=gain(c.texture);noise.connect(filter);filter.connect(air);air.connect(master);
+  const sway=osc(c.drift*.61),sweep=gain(c.air*.18);sway.connect(sweep);sweep.connect(filter.frequency);
+  if(key==='match3'){
+   // Detuned partials shimmer continuously; no note sequencer or repeated melody.
+   const glass=osc(c.hum*2.003),veil=gain(.07),glint=osc(.027),shimmer=gain(.025);
+   glass.connect(veil);veil.connect(master);glint.connect(shimmer);shimmer.connect(veil.gain);
+  }
+  if(key==='seek'){
+   // A rounded distant clock swells, rather than a transient ticking sound.
+   const clock=osc(220),felt=gain(.045),pendulum=osc(.48),swing=gain(.025);
+   clock.connect(felt);felt.connect(master);pendulum.connect(swing);swing.connect(felt.gain);
+  }
+  if(key==='mosaic'||key==='forged'){
+   // Low ember grain is smoothed noise, not sharp impulse crackles.
+   const grain=osc(key==='forged'?2.3:1.4),flicker=gain(.10);grain.connect(flicker);flicker.connect(air.gain);
+  }
+  room.sources.forEach(n=>n.start(t));return room;
+ }catch(error){roomAirDispose(room);return null;}
+}
+/** Reconcile from existing UI and audio state only; never request audio before a gesture. */
+function roomAirSync(){
+ const a=polish.audio;
+ if(!polish.sound||!polish.gesture||document.hidden||!a||a.state!=='running'){roomAirStop(true);return;}
+ const key=roomAirKey();if(roomAir.current?.key===key)return;
+ roomAirStop();roomAir.current=roomAirBuild(key);
+}
+/** Resume an existing context only. A rejected browser resume leaves silent play intact. */
+function roomAirResume(){
+ if(!polish.sound||!polish.gesture||document.hidden||!polish.audio)return;
+ const a=polish.audio;if(a.state!=='running')a.resume().then(roomAirSync).catch(()=>{});else roomAirSync();
+}
+/** Visibility and modal observation do not poll, load assets or touch saved progress. */
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){roomAirStop(true);if(polish.audio?.state==='running')polish.audio.suspend().catch(()=>{});}
+ else roomAirResume();
+});
+new MutationObserver(roomAirSync).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+
 /** One synthesized voice per event with a quiet exponential tail. */
 function polishTone(pitch=660){if(!polish.sound||!polish.gesture||!polish.audio||polish.audio.state!=='running')return;const a=polish.audio,t=a.currentTime,o=a.createOscillator(),v=a.createGain();o.type='sine';o.frequency.setValueAtTime(pitch,t);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.055,t+.018);v.gain.exponentialRampToValueAtTime(.0001,t+.42);o.connect(v);v.connect(a.destination);o.start(t);o.stop(t+.44);o.onended=()=>{o.disconnect();v.disconnect();};polish.sounds++;}
 /** Settings expose feedback without changing the existing restart or about controls. */
-function polishSettings(){const host=document.createElement('div');host.id='polish-settings';const sound=document.createElement('button'),motion=document.createElement('button');function sync(){sound.textContent='Sound: '+(polish.sound?'on':'off');sound.setAttribute('aria-pressed',String(polish.sound));motion.textContent='Reduce motion: '+(polish.reduce?'on':'off');motion.setAttribute('aria-pressed',String(polish.reduce));document.documentElement.classList.toggle('reduce-motion',polish.reduce);}sound.onclick=()=>{polish.sound=!polish.sound;writeSaved('kindling-sound',polish.sound?'on':'off');if(polish.sound)polishUnlock();sync();};motion.onclick=()=>{polish.reduce=!polish.reduce;writeSaved('kindling-reduce',polish.reduce?'on':'off');sync();};host.append(sound,motion);const about=$('prefs');if(about)about.insertBefore(host,about.querySelector('.settings-actions'));sync();}
+function polishSettings(){const host=document.createElement('div');host.id='polish-settings';const sound=document.createElement('button'),motion=document.createElement('button');function sync(){sound.textContent='Sound: '+(polish.sound?'on':'off');sound.setAttribute('aria-pressed',String(polish.sound));motion.textContent='Reduce motion: '+(polish.reduce?'on':'off');motion.setAttribute('aria-pressed',String(polish.reduce));document.documentElement.classList.toggle('reduce-motion',polish.reduce);}sound.onclick=event=>{polish.sound=!polish.sound;writeSaved('kindling-sound',polish.sound?'on':'off');if(polish.sound)polishUnlock(event);else{roomAirStop(true);if(polish.audio?.state==='running')polish.audio.suspend().catch(()=>{});}sync();};motion.onclick=()=>{polish.reduce=!polish.reduce;writeSaved('kindling-reduce',polish.reduce?'on':'off');sync();};host.append(sound,motion);const about=$('prefs');if(about)about.insertBefore(host,about.querySelector('.settings-actions'));sync();}
 /** Feedback uses the existing scene clock and never advances the game. */
 function seekPolishTick(dt){const s=seek;if(!s)return;s.quiet+=dt;if(!s.hinted&&s.quiet>=45000){s.hinted=true;s.hintAt=performance.now();s.hintTarget=s.scene.targets.find(t=>!s.found.has(t.id));polish.hints++;}}
 /** Draw only transient light, never alter ownership or the findability raster. */
