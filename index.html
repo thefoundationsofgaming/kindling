@@ -275,9 +275,13 @@ body.at-home #game{visibility:hidden;pointer-events:none}
 /* Transparent hit boxes preserve handlers; compact cream ink sits directly on wood. */
 #home #home-lives{justify-self:start;align-self:start;height:min(40px,calc(var(--beam-band) - 4px));display:flex;align-items:center;padding:0 2px;margin:2px 0 0;font-size:12px;line-height:14px;border:0;border-radius:0;background:none;box-shadow:none;color:#fbe0aa;text-shadow:0 1px 2px #000,0 0 3px #000}
 #home .home-top button{position:relative;isolation:isolate;min-width:44px;min-height:44px;height:44px;margin:0;padding:0 6px calc(44px - min(40px,var(--beam-band) - 4px)) ;border:0;border-radius:10px;background:none;box-shadow:none;color:#fbe0aa;text-shadow:0 1px 2px #000;font-size:14px;line-height:min(40px,calc(var(--beam-band) - 4px));white-space:nowrap}
-/* A pale fired-glass face and gilt edge, never a brown panel or bar backing. */
-#home .home-top button::before{content:'';position:absolute;z-index:-1;left:2px;right:2px;top:2px;height:min(40px,calc(var(--beam-band) - 4px));border:1px solid #fcbe08;border-radius:9px;background:linear-gradient(#ffffff40,#ffffff08 45%,#fcbe0818);box-shadow:inset 0 1px #fbe0aa88,0 1px 2px #0006;pointer-events:none}
-#home #home-settings{width:44px;font-size:16px}
+/** Keep pale fired-glass fills without an amber border or inset edge. */
+#home .home-top button::before{content:'';position:absolute;z-index:-1;left:2px;right:2px;top:2px;height:min(40px,calc(var(--beam-band) - 4px));border:0;border-radius:9px;background:linear-gradient(#ffffff40,#ffffff08 45%,#fcbe0818);box-shadow:0 1px 2px #0006;pointer-events:none}
+/** Raise only gear ink and glaze by two pixels; the transparent target stays put.
+ * Invariant: top zero keeps the face in even the shortest conservative beam band.
+ */
+#home #home-settings{width:44px;font-size:16px;display:flex;align-items:center;justify-content:center;padding-bottom:calc(48px - min(40px,var(--beam-band) - 4px))}
+#home #home-settings::before{top:0}
 #home #home-sound{justify-self:end}
 /* Existing short-wide title position stays authoritative; no backdrop resizing. */
 </style></head><body style="background:#21120f;color:#ffedcd"><section id="boot-notice" role="alert" style="position:relative;z-index:100;display:block;margin:12px auto;padding:16px;max-width:440px;background:#54251c;color:#fff0ce;border:2px solid #eab25c;border-radius:12px;font:16px Georgia,serif"><strong id="boot-title">Warming the kiln...</strong><p id="boot-detail">The board should appear in a moment. If this message stays, reload the page.</p><button onclick="location.reload()" style="padding:10px 16px;background:#8b351f;color:#fff0ce;border:1px solid #eab25c;border-radius:10px">Reload game</button></section><noscript><p style="padding:20px;background:#54251c;color:#fff0ce">Kindling needs JavaScript to play. Enable JavaScript in Safari settings, then reload this page.</p></noscript><script>
