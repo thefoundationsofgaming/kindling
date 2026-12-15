@@ -110,6 +110,11 @@ footer button{width:18%;height:65px;padding:8px}
 .seek-pressure .seek-clock,.seek-caution .seek-mark{animation:ember-breathe 2.4s ease-in-out infinite}
 .reduce-motion *,.reduce-motion *::before,.reduce-motion *::after{animation:none!important;transition:none!important}
 #polish-settings{display:grid;gap:6px;margin:8px 0}#polish-settings button{padding:6px}
+
+@keyframes forged-pan{from{transform:scale(1.12) translateX(-2%)}to{transform:scale(1.12) translateX(2%)}}
+@keyframes forged-shine{from{left:-50%}to{left:120%}}
+.forged-moment{height:76px;position:relative;overflow:hidden;border-radius:8px;margin:5px 0;background:#402414}.forged-moment canvas{width:100%;height:100%;object-fit:contain;animation:forged-pan 3s ease-in-out alternate 2}.forged-moment:after{content:'';position:absolute;top:0;width:25%;height:100%;background:linear-gradient(90deg,transparent,#ffe0a044,transparent);animation:forged-shine 2.5s ease-out}.forged-moment strong{position:absolute;right:6px;bottom:4px;color:#ffe2a2;font-size:12px;transform:rotate(-5deg);border:1px solid;padding:3px;background:#402414aa}
+.commit-warning .stack.live,#m3-ui.low-moves>strong{animation:ember-breathe 2.4s ease-in-out infinite}.m3-goals span{position:relative;overflow:hidden}.m3-goals span i{background:linear-gradient(to top,var(--ink) var(--fill),#3b251c var(--fill))!important;box-shadow:inset 0 0 0 1px #ffe1a0;transition:background .3s}
 </style></head><body style="background:#21120f;color:#ffedcd"><section id="boot-notice" role="alert" style="position:relative;z-index:100;display:block;margin:12px auto;padding:16px;max-width:440px;background:#54251c;color:#fff0ce;border:2px solid #eab25c;border-radius:12px;font:16px Georgia,serif"><strong id="boot-title">Warming the kiln...</strong><p id="boot-detail">The board should appear in a moment. If this message stays, reload the page.</p><button onclick="location.reload()" style="padding:10px 16px;background:#8b351f;color:#fff0ce;border:1px solid #eab25c;border-radius:10px">Reload game</button></section><noscript><p style="padding:20px;background:#54251c;color:#fff0ce">Kindling needs JavaScript to play. Enable JavaScript in Safari settings, then reload this page.</p></noscript><script>
 /** Install an independent, old-syntax error surface before parsing the game script. */
 (function(){
@@ -136,7 +141,7 @@ let storageAvailable=true;
 function readSaved(key){try{const value=window.localStorage.getItem(key);if(value!==null)memoryStore[key]=value;return value===null?(memoryStore[key]||null):value;}catch(error){storageAvailable=false;return memoryStore[key]||null;}}
 function writeSaved(key,value){memoryStore[key]=String(value);try{window.localStorage.setItem(key,String(value));return true;}catch(error){storageAvailable=false;return false;}}
 /** Native dialog is optional. Older Safari gets a semantic fixed overlay instead. */
-function openPanel(panel){if(typeof panel.showModal==='function'){panel.showModal();}else{panel.setAttribute('open','');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');document.body.classList.add('dialog-open');const button=panel.querySelector('button');if(button)button.focus();}}
+function openPanel(panel){if(panel.id==='win')polishWin();if(typeof panel.showModal==='function'){panel.showModal();}else{panel.setAttribute('open','');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');document.body.classList.add('dialog-open');const button=panel.querySelector('button');if(button)button.focus();}}
 function closePanel(panel){if(typeof panel.close==='function')panel.close();else panel.removeAttribute('open');document.body.classList.remove('dialog-open');}
 if(!ctx)throw new Error('Canvas could not start. Try reloading Safari.');
 let lost=false,locked=false;
@@ -573,7 +578,7 @@ function renderBank(changedColumn){
  document.querySelectorAll('.stack').forEach(b=>{
   b.addEventListener('click',()=>dispatch(Number(b.dataset.chip)));
   // Only the selected column moves. Transform X is always zero.
-  if(Number(b.dataset.column)===changedColumn&&b.animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(Number(b.dataset.column)===changedColumn&&b.animate&&!polish.reduce){
    const old=previous.get(b.dataset.chip),dy=old===undefined?8:old-b.offsetTop;
    b.animate([{transform:'translateY('+dy+'px)',opacity:old===undefined?0:1},{transform:'translateY(0)',opacity:1}],{duration:180,easing:'ease-out'});
   }
@@ -990,11 +995,12 @@ function load(){
  // Pigment runs stay in one lane; transitions never reserve a picture piece.
  columns=arrangePigmentColumns(ordered);
  renderBank();
- paintMosaic();
+ paintMosaic();polishMosaicCache();
  fit();update();announce('Level '+(level+1)+'. '+map.title+'. Choose a pigment chip.');
 }
 /** UI mirrors the model. Busy slots include returning swarms until they enter the kiln. */
 function update(){
+ $('stacks').classList.toggle('commit-warning',mode==='mosaic'&&swarms.length>=4&&!won&&!lost);
  if(mode==='seek'){seekUI();return;}
  if(mode==='match3'){m3UI();return;}
  document.querySelectorAll('.stack').forEach(b=>{const c=chips[Number(b.dataset.chip)],live=columns.some(stock=>stock[0]===c.id);b.disabled=!live||won||lost||locked;b.setAttribute('aria-label',(live?'Ready: ':'Queued: ')+NAMES[c.color]+', '+c.count+' pixels');});
@@ -1124,7 +1130,7 @@ function draw(){
    ctx.drawImage(pose,x-18,y-28+bob,36,40);painted.draws[carrying?'carry':'empty']++;
   }else ember(x,y,s.color,7);
  });
- pops.forEach(p=>{const t=p.age/450;ctx.strokeStyle=COLORS[p.color];ctx.globalAlpha=1-t;ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,5+t*24,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;});
+ pops.forEach(p=>{const t=p.age/450;polishCrumbs(p,t);if(polish.reduce)return;ctx.strokeStyle=COLORS[p.color];ctx.globalAlpha=1-t;ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,5+t*24,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;});
 }
 /** Clamp wake-up time after a background tab, avoiding a burst of queued bites. */
 function frame(time){const dt=Math.min(80,time-(last||time))*speed;last=time;step(dt);draw();if(!window.KindlingBoot.ready)window.KindlingBoot.done();requestAnimationFrame(frame);}
@@ -1176,11 +1182,11 @@ function modeCopy(){if(mode==='seek'){$('loss').querySelector('p').textContent='
 /** Reuse the existing frame, life gate, fit law and dialogs. */
 function m3Load(){m3=m3Create(level+1);chips=[];chunks=[];columns=[[],[],[],[]];$('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Feed the kiln';$('banner').textContent='Level '+(level+1)+' · beginner';canvas.setAttribute('aria-label','Matching kiln. Use arrow keys and Space, tap two neighboring chips, or drag.');canvas.tabIndex=0;$('hint').textContent='Tap neighbors or drag. Match 3 inks to feed the kiln.';m3UI();fit();announce('Level '+(level+1)+'. Feed the kiln. '+m3.moves+' moves.');}
 /** Goals update only at state boundaries, never allocating DOM on each frame. */
-function m3UI(){if(!m3)return;const s=m3;$('m3-ui').innerHTML='<strong>'+s.moves+' moves · Feed the kiln</strong><div class="m3-goals">'+s.def.goals.map(g=>'<span style="--ink:'+M3_INKS[g.color]+'"><i></i>'+M3_NAMES[g.color]+' <b>'+Math.max(0,g.need-s.collected[g.color])+'</b></span>').join('')+'</div><small>'+(s.chain>1?'Cozy cascade ×'+s.chain:'Collect the inks shown. Every clear counts.')+'</small>';}
+function m3UI(){if(!m3)return;const s=m3;$('m3-ui').classList.toggle('low-moves',s.moves<=5&&!won&&!lost);$('m3-ui').innerHTML='<strong>'+s.moves+' moves · Feed the kiln</strong><div class="m3-goals">'+s.def.goals.map(g=>'<span style="--ink:'+M3_INKS[g.color]+';--fill:'+Math.min(100,100*s.collected[g.color]/g.need)+'%"><i></i>'+M3_NAMES[g.color]+' <b>'+Math.max(0,g.need-s.collected[g.color])+'</b></span>').join('')+'</div><small>'+(s.chain>1?'Cozy cascade ×'+s.chain:'Collect the inks shown. Every clear counts.')+'</small>';}
 /** Resolve a real adjacent swap, with no cost for a nonmatching or locked attempt. */
-function m3Swap(a,b){const s=m3;if(mode!=='match3'||!s||s.phase!=='idle'||won||lost||locked||document.querySelector('dialog[open]')||refreshLives()===0)return false;const hits=m3Trial(s.board,a,b);s.selected=-1;if(!hits.length){toast('Try neighbors that make a line of three. No move spent.');return false;}const t=s.board[a];s.board[a]=s.board[b];s.board[b]=t;s.moves--;s.chain=0;m3Clear(s,hits);return true;}
+function m3Swap(a,b){const s=m3;if(mode!=='match3'||!s||s.phase!=='idle'||won||lost||locked||document.querySelector('dialog[open]')||refreshLives()===0)return false;const hits=m3Trial(s.board,a,b);s.selected=-1;if(!hits.length){polishInvalid();toast('Try neighbors that make a line of three. No move spent.');return false;}const t=s.board[a];s.board[a]=s.board[b];s.board[b]=t;s.moves--;s.chain=0;m3Clear(s,hits);return true;}
 /** Each cascade collects once, before gravity. Intersections cannot double-feed a goal. */
-function m3Clear(s,hits){s.hits=hits;s.phase='clear';s.age=0;s.chain++;if(s.chain>1)s.cascades++;for(const i of hits){s.collected[s.board[i]]++;s.cleared++;}m3UI();announce(hits.length+' chips feed the kiln. Cascade '+s.chain+'. '+s.moves+' moves remain.');}
+function m3Clear(s,hits){s.hits=hits;s.phase='clear';s.age=0;s.chain++;polishTone(Math.min(1200,440+s.chain*90));if(s.chain>1)s.cascades++;for(const i of hits){s.collected[s.board[i]]++;s.cleared++;}m3UI();announce(hits.length+' chips feed the kiln. Cascade '+s.chain+'. '+s.moves+' moves remain.');}
 /** Win takes precedence on the final move; loss spends one life, once. */
 function m3Finish(){const s=m3;if(s.def.goals.every(g=>s.collected[g.color]>=g.need)){won=true;metrics.wins++;openPanel($('win'));announce('A well-fed kiln! Next level is ready.');}else if(s.moves<=0&&!lost){lost=true;refreshLives();if(lifeState.count===10)lifeState.at=Date.now();lifeState.count=Math.max(0,lifeState.count-1);refreshLives();openPanel($('loss'));announce('The kiln needs another try. One life spent.');}else m3Ensure(s,true);m3UI();}
 /** Timed phases use the shared speed multiplier; there are no per-frame board clones. */
@@ -1435,6 +1441,17 @@ function seekPolishTick(dt){const s=seek;if(!s)return;s.quiet+=dt;if(!s.hinted&&
 /** Draw only transient light, never alter ownership or the findability raster. */
 function seekPolishDraw(s){const now=performance.now();ctx.save();if(s.left<=30000&&!won&&!lost){ctx.fillStyle='rgba(20,10,5,.08)';ctx.fillRect(0,0,600,450);}if(!polish.reduce){if(s.hintTarget&&now-s.hintAt<4200&&!s.found.has(s.hintTarget.id)){const a=s.hintTarget.anchor,p=(now-s.hintAt)/4200,g=ctx.createRadialGradient(a.x,a.y,2,a.x,a.y,40);g.addColorStop(0,'rgba(255,204,112,'+(.24*Math.sin(Math.PI*p))+')');g.addColorStop(1,'rgba(255,204,112,0)');ctx.fillStyle=g;ctx.fillRect(a.x-40,a.y-40,80,80);}for(const f of s.sparkles){const t=(now-f.at)/650;if(t<0||t>1)continue;ctx.globalAlpha=1-t;ctx.fillStyle='#ffe0a0';for(let i=0;i<7;i++){const a=i*Math.PI*2/7;ctx.fillRect(f.x+Math.cos(a)*t*23-1.5,f.y+Math.sin(a)*t*23-1.5,3,3);}}}ctx.restore();s.sparkles=s.sparkles.filter(f=>now-f.at<650);}
 polishSettings();
+
+
+/** Cache the complete mosaic before a bite, once per level and not per frame. */
+let polishedMosaic=null;
+function polishMosaicCache(){polishedMosaic=document.createElement('canvas');polishedMosaic.width=600;polishedMosaic.height=450;polishedMosaic.getContext('2d').drawImage(mosaic,0,0);}
+/** A completed-picture keepsake is presentation only; Next retains its old action. */
+function polishWin(){const old=$('win').querySelector('.forged-moment');if(old)old.remove();if(mode!=='mosaic'||!polishedMosaic)return;const box=document.createElement('div');box.className='forged-moment';const c=document.createElement('canvas');c.width=600;c.height=450;c.getContext('2d').drawImage(polishedMosaic,0,0);const stamp=document.createElement('strong');stamp.textContent='Forged with care';box.append(c,stamp);$('win').insertBefore(box,$('next'));polishTone(523);}
+/** Lightweight, bounded fragments share the existing bite-pop lifetime. */
+function polishCrumbs(p,t){if(polish.reduce)return;ctx.save();ctx.globalAlpha=Math.max(0,1-t);ctx.shadowColor=COLORS[p.color];ctx.shadowBlur=7;ctx.fillStyle=COLORS[p.color];for(let i=0;i<4;i++){const a=i*Math.PI/2+.6;ctx.fillRect(p.x+Math.cos(a)*t*16-2,p.y+Math.sin(a)*t*16+t*t*9-2,4*(1-t),4*(1-t));}ctx.restore();}
+/** A gentle invalid-swap cue never spends a move. */
+function polishInvalid(){if(polish.reduce)return;canvas.animate?.([{transform:'translateX(0)'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],{duration:210,easing:'ease-in-out'});}
 
 /** Read-only instrumentation supports live checks without granting a solve or state mutation shortcut. */
 window.kindling={snapshot:()=>({polish:{sound:polish.sound,reduce:polish.reduce,gesture:polish.gesture,sounds:polish.sounds,hints:polish.hints,finds:polish.finds},mode,tokens:{build:SEEK_BUILD,...seekTokenStats},seekAssets:{...seekPaintStats,cachedLevels:[...seekPaintings.keys()]},seek:mode==='seek'&&seek?{definition:seek.scene.def,placementSeed:seek.scene.placementSeed,visibleIds:seek.scene.targets.filter(t=>!seek.found.has(t.id)).map(t=>t.id),objectCount:seek.scene.objects.length,remainingMs:seek.left,strikes:seek.strikes,found:[...seek.found],signature:seek.scene.signature,rules:SEEK_RULES,stats:{...seekStats},paintings:{...seekPaintStats},targets:seek.scene.targets.map(t=>({id:t.id,subject:FORGE_SUBJECTS[t.subject].name,anchor:t.anchor,audit:t.audit}))}:null,match3:mode==='match3'?{definition:m3.def,board:m3.board.slice(),moves:m3.moves,collected:m3.collected.slice(),phase:m3.phase,chain:m3.chain,cascades:m3.cascades,cleared:m3.cleared,reshuffles:m3.reshuffles}:null,forge:{...forgeStats,current:pictureForLevel(level).forge||null},deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:visiblePigmentRun(stock),offstage:stock.slice(visiblePigmentRun(stock).length),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:pictureForLevel(level).tier,tierParameters:TIERS[pictureForLevel(level).tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:pictureForLevel(level).title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
