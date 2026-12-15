@@ -205,6 +205,26 @@ body.at-home #game{visibility:hidden;pointer-events:none}
 
 /** Keep the primary door visible while long grouped gifts scroll above it. */
 #win[open]{display:flex;flex-direction:column}#win .room-content{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 2px}#win #next,#win .room-doors{flex-shrink:0}
+
+/** Dress the front room with the existing painted cache and fired-glass furniture. */
+#home{background:#32150d var(--house-backdrop) center/100% 100% no-repeat;border:4px solid;border-color:var(--house-rim-colors)}
+/* The same glaze and gilt as the banner, with no extra art or moving layers. */
+.home-title,.home-top,.home-top button,#home-lives,.home-door,#home-level{
+ --shell-face:linear-gradient(180deg,#bd4536,#8e2026 65%,#741321);
+ border-style:solid;border-color:var(--house-rim-colors);
+ background:linear-gradient(180deg,#ffffff3b 0%,#ffffff08 27%,#0000000a 62%,#00000030 100%),var(--shell-face);
+ box-shadow:inset 0 2px 1px #fff2c999,inset 1px 0 1px #ffe3a944,inset -1px 0 1px #3c160e55,inset 0 -5px 1px #38130955,0 3px 5px #210b0bb3;
+ text-shadow:0 1px 1px #35170b;
+}
+/* Keep the shipped grid and touch boxes: decoration never steals door space. */
+.home-title{border-width:4px;border-radius:40px;padding:2px 12px;align-self:center;min-width:60%;color:#fcbe08}
+.home-top{--shell-face:linear-gradient(135deg,#38211de6,#633b24c9);border-width:1px;border-radius:22px;padding:3px;gap:4px}
+.home-top button{--shell-face:linear-gradient(180deg,#ce6c31,#9b3722);flex-shrink:0}
+#home-lives{--shell-face:linear-gradient(135deg,#38211de6,#633b24c9);font-size:13px;padding:12px 6px;min-width:0}
+.home-door{--shell-face:linear-gradient(180deg,#854822,#442219);border-width:3px;color:#fbe0aa}
+#home-level{--shell-face:linear-gradient(180deg,#bd4536,#8e2026 65%,#741321);border-width:5px;color:var(--ink)}
+.home-door i,#home-number,#home-genre{color:var(--ink);text-shadow:0 2px 3px #21120f}
+.home-subtitle,#home-credit{color:#fbe0aa;text-shadow:0 1px 3px #21120f,0 0 6px #21120f}
 </style></head><body style="background:#21120f;color:#ffedcd"><section id="boot-notice" role="alert" style="position:relative;z-index:100;display:block;margin:12px auto;padding:16px;max-width:440px;background:#54251c;color:#fff0ce;border:2px solid #eab25c;border-radius:12px;font:16px Georgia,serif"><strong id="boot-title">Warming the kiln...</strong><p id="boot-detail">The board should appear in a moment. If this message stays, reload the page.</p><button onclick="location.reload()" style="padding:10px 16px;background:#8b351f;color:#fff0ce;border:1px solid #eab25c;border-radius:10px">Reload game</button></section><noscript><p style="padding:20px;background:#54251c;color:#fff0ce">Kindling needs JavaScript to play. Enable JavaScript in Safari settings, then reload this page.</p></noscript><script>
 /** Install an independent, old-syntax error surface before parsing the game script. */
 (function(){
