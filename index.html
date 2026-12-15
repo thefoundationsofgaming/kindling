@@ -1233,40 +1233,66 @@ function seekContrast(a,b){return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);}
 function seekCells(o){const out=[];FORGE_SUBJECTS[o.subject].rows.forEach((row,y)=>{for(let x=0;x<16;x++)if(row[x]!=='.')out.push({x:o.x+x*o.size,y:o.y+y*o.size,w:o.size,h:o.size,role:Number(row[x])-1});});return out;}
 /** Measure whole sprite area, not just convenient center samples. */
 function seekMeasure(o,owners,inks){let visible=0,qualified=0,minContrast=Infinity,total=0;for(const c of o.cells){for(let y=c.y;y<c.y+c.h;y++)for(let x=c.x;x<c.x+c.w;x++){const p=y*600+x;total++;if(owners[p]===o.id){visible++;if(o.under[p]>=SEEK_RULES.contrast){qualified++;minContrast=Math.min(minContrast,o.under[p]);}}}}return {visible:visible/total,qualified:qualified/total,minContrast,total};}
-/** Back-to-front ownership and contrast are frozen before painting each target. */
+/** Approved painted scenes, indexed by displayed level. Sources stay local to Pages. */
+const SEEK_PAINTINGS=['21-hearth','22-workshop','23-garden','24-boathouse','25-library','26-pantry','27-harbor','28-forest','29-attic','30-great-hall'];
+const seekPaintings=new Map(),seekPaintStats={decodes:0,paints:0,sources:[]};
+/** Decode once, center-cover into logical coordinates, then release the large image. */
+async function loadSeekPaintings(){
+ await Promise.all(SEEK_PAINTINGS.map(async(name,i)=>{
+  const image=new Image();image.src='assets/seek/'+name+'.jpg';await image.decode();seekPaintStats.decodes++;
+  const art=document.createElement('canvas');art.width=600;art.height=450;const ac=art.getContext('2d',{willReadFrequently:true});
+  const scale=Math.max(600/image.naturalWidth,450/image.naturalHeight),w=image.naturalWidth*scale,h=image.naturalHeight*scale;
+  ac.drawImage(image,(600-w)/2,(450-h)/2,w,h);seekPaintStats.paints++;
+  seekPaintStats.sources.push({level:i+21,name:image.src,width:image.naturalWidth,height:image.naturalHeight});seekPaintings.set(i+21,art);
+ }));
+}
+/** Read RGB luminance from actual raster samples, including painted texture and tokens. */
+function seekRGB(data,p){const at=p*4;let lum=0;for(let k=0;k<3;k++){let c=data[at+k]/255;c=c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);lum+=c*[.2126,.7152,.0722][k];}return lum;}
+/** A single silhouette shadow and inward exposed-edge bevel keep the forge contour intact. */
+function seekToken(ac,o){
+ const path=new Path2D();for(const c of o.cells)path.rect(c.x,c.y,c.w,c.h);
+ ac.save();ac.shadowColor='rgba(35,16,8,.42)';ac.shadowBlur=3;ac.shadowOffsetX=1;ac.shadowOffsetY=2;ac.fillStyle='#684026';ac.fill(path);ac.restore();
+ const occupied=new Set(o.cells.map(c=>c.x+','+c.y));
+ for(const c of o.cells){ac.fillStyle=M3_INKS[c.ink??o.palette[c.role]];ac.fillRect(c.x,c.y,c.w,c.h);
+  // Warm light and umber shade sit INSIDE the outline, never a white border.
+  if(!occupied.has(c.x+','+(c.y-c.h))){ac.fillStyle='rgba(251,224,170,.18)';ac.fillRect(c.x,c.y,c.w,1);}
+  if(!occupied.has(c.x+','+(c.y+c.h))){ac.fillStyle='rgba(61,27,12,.22)';ac.fillRect(c.x,c.y+c.h-1,c.w,1);}
+  if(!occupied.has((c.x+c.w)+','+c.y)){ac.fillStyle='rgba(61,27,12,.12)';ac.fillRect(c.x+c.w-1,c.y,1,c.h);}
+ }
+}
+/** Back-to-front tokens are audited against the exact painted raster under and around them. */
 function seekGenerate(n){
- const def=seekDefinition(n),rng=m3Random(def.seed),owners=new Int16Array(270000),inks=new Uint8Array(270000),objects=[],targets=[];
- const bg=n%3,bands=[[6,3,6],[6,1,6],[3,6,3]][bg];
- for(let y=0;y<450;y++)for(let x=0;x<600;x++)inks[y*600+x]=bands[y<100?0:y<300+Math.floor(x/75)%2*14?1:2];
+ const def=seekDefinition(n),rng=m3Random(def.seed),owners=new Int16Array(270000),objects=[],targets=[];
+ const art=document.createElement('canvas');art.width=600;art.height=450;const ac=art.getContext('2d',{willReadFrequently:true});
+ if(!seekPaintings.has(n))throw new Error('Painted seek scene is not ready');ac.drawImage(seekPaintings.get(n),0,0);
  const subjects=Array.from({length:12},(_,i)=>i);for(let i=11;i>0;i--){const j=Math.floor(rng()*(i+1));[subjects[i],subjects[j]]=[subjects[j],subjects[i]];}
  const wanted=subjects.slice(0,def.count),other=subjects.slice(def.count);
- function paint(o){o.id=objects.length+1;for(const c of o.cells)for(let y=c.y;y<c.y+c.h;y++)for(let x=c.x;x<c.x+c.w;x++){const p=y*600+x;owners[p]=o.id;inks[p]=c.ink??o.palette[c.role];}objects.push(o);}
- // Dense undergrowth deliberately repeats inks and silhouettes, but never target subjects.
+ function paint(o){o.id=objects.length+1;for(const c of o.cells)for(let y=c.y;y<c.y+c.h;y++)for(let x=c.x;x<c.x+c.w;x++)owners[y*600+x]=o.id;seekToken(ac,o);objects.push(o);}
+ // Distractors share precisely the same crafted material and authored silhouettes.
  for(let i=0;i<46;i++){const size=2+Math.floor(rng()*4),o={subject:other[Math.floor(rng()*other.length)],size,x:Math.floor(rng()*(600-16*size)),y:Math.floor(rng()*(450-14*size)),palette:[0,0,0].map(()=>Math.floor(rng()*7))};o.cells=seekCells(o);paint(o);}
  const slots=Array.from({length:12},(_,i)=>i);for(let i=11;i>0;i--){const j=Math.floor(rng()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}
+ // Nonoverlapping target regions prevent later shadows from corrupting an earlier audit.
  for(let i=0;i<wanted.length;i++){
-  const slot=slots[i],size=3+Math.floor(rng()*2),o={subject:wanted[i],size,x:slot%4*145+12+Math.floor(rng()*12),y:Math.floor(slot/4)*142+10+Math.floor(rng()*12),palette:[],under:{},target:true};o.cells=seekCells(o);
-  // Choose each authored role's strongest aggregate contrast to its real underpaint.
-  for(let role=0;role<3;role++){const scores=Array(7).fill(0);for(const c of o.cells.filter(c=>c.role===role))for(let y=c.y;y<c.y+c.h;y++)for(let x=c.x;x<c.x+c.w;x++){const p=y*600+x;for(let k=0;k<7;k++)if(seekContrast(seekLum[k],seekLum[inks[p]])>=SEEK_RULES.contrast)scores[k]++;}const best=Math.max(...scores),choices=scores.map((s,k)=>s===best?k:-1).filter(k=>k>=0);o.palette.push(choices[Math.floor(rng()*choices.length)]);}
-  // A tiny cell may cross busy undergrowth. Reassign that cell, not its silhouette, when the role ink is too close.
-  for(const c of o.cells){const scores=Array(7).fill(0);for(let y=c.y;y<c.y+c.h;y++)for(let x=c.x;x<c.x+c.w;x++){const p=y*600+x;for(let k=0;k<7;k++)if(seekContrast(seekLum[k],seekLum[inks[p]])>=SEEK_RULES.contrast)scores[k]++;}c.ink=o.palette[c.role];if(scores[c.ink]<c.w*c.h*.85)c.ink=scores.indexOf(Math.max(...scores));for(let y=c.y;y<c.y+c.h;y++)for(let x=c.x;x<c.x+c.w;x++){const p=y*600+x;o.under[p]=seekContrast(seekLum[c.ink],seekLum[inks[p]]);}}
-  paint(o);targets.push(o);
+  let accepted=false;
+  for(let attempt=0;attempt<80&&!accepted;attempt++){
+   const slot=slots[i],size=3+Math.floor(rng()*2),o={subject:wanted[i],size,x:slot%4*145+12+Math.floor(rng()*65),y:Math.floor(slot/4)*142+10+Math.floor(rng()*65),palette:[],under:{},target:true,attempts:attempt+1};o.cells=seekCells(o);
+   const before=ac.getImageData(0,0,600,450),data=before.data;
+   // Keep each role assignment, with the existing local ink fallback on difficult cells.
+   for(let role=0;role<3;role++){const scores=Array(7).fill(0);for(const c of o.cells.filter(c=>c.role===role))for(let y=c.y;y<c.y+c.h;y++)for(let x=c.x;x<c.x+c.w;x++){const lum=seekRGB(data,y*600+x);for(let k=0;k<7;k++)if(seekContrast(seekLum[k],lum)>=SEEK_RULES.contrast)scores[k]++;}const best=Math.max(...scores),choices=scores.map((s,k)=>s===best?k:-1).filter(k=>k>=0);o.palette.push(choices[Math.floor(rng()*choices.length)]);}
+   for(const c of o.cells){const scores=Array(7).fill(0);for(let y=c.y;y<c.y+c.h;y++)for(let x=c.x;x<c.x+c.w;x++){const lum=seekRGB(data,y*600+x);for(let k=0;k<7;k++)if(seekContrast(seekLum[k],lum)>=SEEK_RULES.contrast)scores[k]++;}c.ink=o.palette[c.role];if(scores[c.ink]<c.w*c.h*.85)c.ink=scores.indexOf(Math.max(...scores));}
+   seekToken(ac,o);const rendered=ac.getImageData(0,0,600,450).data;let qualified=0,total=0,minContrast=Infinity;
+   // Compare the REAL beveled face to underpaint and its four two-pixel neighbours.
+   for(const c of o.cells)for(let y=c.y;y<c.y+c.h;y++)for(let x=c.x;x<c.x+c.w;x++){const p=y*600+x,lum=seekRGB(rendered,p);let ratio=Infinity;for(const q of [p,y*600+Math.max(0,x-2),y*600+Math.min(599,x+2),Math.max(0,y-2)*600+x,Math.min(449,y+2)*600+x])ratio=Math.min(ratio,seekContrast(lum,seekRGB(data,q)));o.under[p]=ratio;total++;if(ratio>=SEEK_RULES.contrast){qualified++;minContrast=Math.min(minContrast,ratio);}}
+   ac.putImageData(before,0,0);
+   if(qualified/total<SEEK_RULES.qualified)continue;
+   paint(o);targets.push(o);accepted=true;
+  }
+  if(!accepted)throw new Error('No honest painted placement for level '+n+' subject '+wanted[i]);
  }
- // A small foreground scatter is accepted only if every target remains findable.
- for(let i=0;i<24;i++){
-  const size=2+Math.floor(rng()*3),o={subject:other[Math.floor(rng()*other.length)],size,x:Math.floor(rng()*(600-16*size)),y:Math.floor(rng()*(450-14*size)),palette:[0,0,0].map(()=>Math.floor(rng()*7))};o.cells=seekCells(o);
-  const changed=[];for(const c of o.cells)for(let y=c.y;y<c.y+c.h;y++)for(let x=c.x;x<c.x+c.w;x++){const p=y*600+x;changed.push([p,owners[p]]);owners[p]=-1;}
-  const ok=targets.every(t=>{const m=seekMeasure(t,owners,inks);return m.visible>=SEEK_RULES.visible&&m.qualified>=SEEK_RULES.qualified;});for(const [p,id]of changed)owners[p]=id;if(ok)paint(o);
- }
- for(const t of targets){t.audit=seekMeasure(t,owners,inks);if(t.audit.visible<SEEK_RULES.visible||t.audit.qualified<SEEK_RULES.qualified)throw new Error('Seek findability invariant failed');
-  // The visible anchor supports repeatable hit tests, never a visible hint.
-  let best=Infinity;for(const c of t.cells){const x=c.x+c.w/2,y=c.y+c.h/2,p=Math.floor(y)*600+Math.floor(x);if(owners[p]!==t.id)continue;const d=(x-(t.x+8*t.size))**2+(y-(t.y+7*t.size))**2;if(d<best){best=d;t.anchor={x,y};}}delete t.under;
- }
- const art=document.createElement('canvas');art.width=600;art.height=450;const ac=art.getContext('2d');
- // Draw identical stepped forge bands, then authored sprite rectangles once.
- for(let y=0;y<450;y++){for(let x=0;x<600;x+=75){ac.fillStyle=M3_INKS[bands[y<100?0:y<300+Math.floor(x/75)%2*14?1:2]];ac.fillRect(x,y,75,1);}}
- for(const o of objects)for(const c of o.cells){ac.fillStyle=M3_INKS[c.ink??o.palette[c.role]];ac.fillRect(c.x,c.y,c.w,c.h);}
- const signature=JSON.stringify(objects.map(o=>[o.subject,o.size,o.x,o.y,o.palette,o.target?o.cells.map(c=>c.ink):null]));return {def,objects,targets,owners,art,signature};
+ // Foreground tokens avoid the entire target region plus a conservative shadow moat.
+ for(let i=0;i<24;i++){const size=2+Math.floor(rng()*3),o={subject:other[Math.floor(rng()*other.length)],size,x:Math.floor(rng()*(600-16*size)),y:Math.floor(rng()*(450-14*size)),palette:[0,0,0].map(()=>Math.floor(rng()*7))};if(targets.some(t=>o.x< t.x+16*t.size+12&&o.x+16*size+12>t.x&&o.y<t.y+14*t.size+12&&o.y+14*size+12>t.y))continue;o.cells=seekCells(o);paint(o);}
+ for(const t of targets){t.audit=seekMeasure(t,owners);if(t.audit.visible<SEEK_RULES.visible||t.audit.qualified<SEEK_RULES.qualified)throw new Error('Painted seek findability invariant failed');let best=Infinity;for(const c of t.cells){const x=c.x+c.w/2,y=c.y+c.h/2,p=Math.floor(y)*600+Math.floor(x);if(owners[p]!==t.id)continue;const d=(x-(t.x+8*t.size))**2+(y-(t.y+7*t.size))**2;if(d<best){best=d;t.anchor={x,y};}}delete t.under;}
+ const signature=JSON.stringify([SEEK_PAINTINGS[n-21],objects.map(o=>[o.subject,o.size,o.x,o.y,o.palette,o.target?o.cells.map(c=>c.ink):null])]);return {def,objects,targets,owners,art,signature};
 }
 /** Keep at most the ten authored seek scenes. Rendering never rebuilds their art. */
 function seekScene(n){if(seekCache.has(n)){seekStats.hits++;return seekCache.get(n);}const s=seekGenerate(n);seekCache.set(n,s);seekStats.builds++;return s;}
@@ -1295,7 +1321,7 @@ $('seek-cancel').onclick=()=>closePanel($('seek-confirm'));
 $('seek-again').onclick=()=>{closePanel($('seek-confirm'));load();};
 
 /** Read-only instrumentation supports live checks without granting a solve or state mutation shortcut. */
-window.kindling={snapshot:()=>({mode,seek:mode==='seek'?{definition:seek.scene.def,remainingMs:seek.left,strikes:seek.strikes,found:[...seek.found],signature:seek.scene.signature,rules:SEEK_RULES,stats:{...seekStats},targets:seek.scene.targets.map(t=>({id:t.id,subject:FORGE_SUBJECTS[t.subject].name,anchor:t.anchor,audit:t.audit}))}:null,match3:mode==='match3'?{definition:m3.def,board:m3.board.slice(),moves:m3.moves,collected:m3.collected.slice(),phase:m3.phase,chain:m3.chain,cascades:m3.cascades,cleared:m3.cleared,reshuffles:m3.reshuffles}:null,forge:{...forgeStats,current:pictureForLevel(level).forge||null},deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:visiblePigmentRun(stock),offstage:stock.slice(visiblePigmentRun(stock).length),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:pictureForLevel(level).tier,tierParameters:TIERS[pictureForLevel(level).tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:pictureForLevel(level).title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
+window.kindling={snapshot:()=>({mode,seek:mode==='seek'?{definition:seek.scene.def,remainingMs:seek.left,strikes:seek.strikes,found:[...seek.found],signature:seek.scene.signature,rules:SEEK_RULES,stats:{...seekStats},paintings:{...seekPaintStats},targets:seek.scene.targets.map(t=>({id:t.id,subject:FORGE_SUBJECTS[t.subject].name,anchor:t.anchor,audit:t.audit}))}:null,match3:mode==='match3'?{definition:m3.def,board:m3.board.slice(),moves:m3.moves,collected:m3.collected.slice(),phase:m3.phase,chain:m3.chain,cascades:m3.cascades,cleared:m3.cleared,reshuffles:m3.reshuffles}:null,forge:{...forgeStats,current:pictureForLevel(level).forge||null},deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:visiblePigmentRun(stock),offstage:stock.slice(visiblePigmentRun(stock).length),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:pictureForLevel(level).tier,tierParameters:TIERS[pictureForLevel(level).tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:pictureForLevel(level).title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
 /** Start only after both owned art sources decode, then reuse all existing game rules. */
-Promise.all([loadPainted(),loadCastleArt()]).then(()=>{load();requestAnimationFrame(frame);}).catch(error=>window.KindlingBoot.fail(error.message));
+Promise.all([loadPainted(),loadCastleArt(),loadSeekPaintings()]).then(()=>{load();requestAnimationFrame(frame);}).catch(error=>window.KindlingBoot.fail(error.message));
 </script></body></html>
