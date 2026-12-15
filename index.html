@@ -179,6 +179,18 @@ footer button{width:18%;height:65px;padding:8px}
 #game:is([data-mode="memory"],[data-mode="difference"]) #stats-open{bottom:100px;height:26px;font-size:11px}.onboarding-hint #stats-open{visibility:hidden}
 #hearth-stats{overflow:hidden}#hearth-stats .onboarding-copy{overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}#hearth-numbers{margin:10px 0}#hearth-numbers>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #edb05d44}#hearth-numbers dt{min-width:0}#hearth-numbers dd{margin:0;color:#fcbe08;text-align:right;flex-shrink:0}#hearth-gift{margin:12px 0;padding:12px;border:2px ridge #fcbe08;border-radius:16px;background:radial-gradient(ellipse at top,#713820,#351c18);color:#fbe0aa;overflow-wrap:anywhere}#hearth-gift h2{font-size:19px;margin:0 0 8px}#hearth-gift p{font-size:14px;line-height:1.3}.hearth-glow{animation:hearth-warmth 1.8s ease-out 1}@keyframes hearth-warmth{from{box-shadow:inset 0 0 22px #fcbe0888,0 0 12px #17dabb55}to{box-shadow:inset 0 0 0 transparent,0 0 0 transparent}}.reduce-motion #hearth-gift{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){#hearth-gift{animation:none!important;transition:none!important}}
 #win{max-height:calc(100svh - 24px);overflow:auto}
+
+/** The front door uses viewport space, never the board's scaled touch targets. */
+#home[hidden],#home-daily[hidden]{display:none!important}
+body.at-home #game{visibility:hidden;pointer-events:none}
+#home{position:fixed;inset:0;z-index:10;margin:auto;max-width:720px;display:flex;flex-direction:column;padding: max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));gap:8px;overflow:auto;background:radial-gradient(ellipse at 50% 42%,#c77b3944,transparent 65%),repeating-linear-gradient(2deg,transparent 0 5px,#32160c55 6px,transparent 8px),repeating-linear-gradient(0deg,#70341c 0,#8c4726 48px,#4c2316 50px,#ad6334 53px,#6b301b 56px);border-inline:4px ridge #be8247;color:#fbe0aa}
+.home-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}.home-top button{min-width:48px;min-height:48px;padding:6px;border-radius:16px;background:radial-gradient(ellipse at top,#b96c2c,#632819);font-size:17px}#home-lives{margin:0;font: bold 15px Georgia,serif;white-space:nowrap;border:2px ridge #edb05d;padding:12px 8px;border-radius:24px;background:#47251c}
+.home-title{text-align:center;margin:0;font-size:clamp(25px,5vh,42px);color:#fcbe08;text-shadow:0 3px 3px #32160c}.home-subtitle{text-align:center;margin:0;font-size:14px}
+.home-table{flex:1;min-height:290px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(70px,1fr) minmax(118px,1.5fr) minmax(70px,1fr);gap:8px 14px;align-items:center;justify-items:center;width:100%;max-width:480px;max-height:620px;margin:auto;padding:6px 0}
+.home-door{width:100%;max-width:188px;min-height:66px;padding:6px;border:3px ridge var(--ink,#edb05d);border-radius:22px 12px 24px 12px;background:radial-gradient(ellipse at 40% 5%,#bb783d,#54291b 70%);color:#fbe0aa;box-shadow:inset 0 2px 5px #fff5,0 5px 6px #25110ddd;font-size:17px;overflow-wrap:anywhere}.home-door i{font-style:normal;color:var(--ink);font-size:25px;display:block;line-height:27px;text-shadow:0 1px 5px #21120f}.home-door small{display:block;font-size:12px;line-height:14px}
+#home-level{grid-column:1/3;grid-row:2;width:min(100%,300px);min-height:118px;padding:12px;border:5px ridge var(--ink);border-radius:48% 48% 38% 38%;background:radial-gradient(ellipse at 42% 12%,#ffedcd44,transparent 55%),linear-gradient(#854822,#442219);box-shadow:inset 0 3px 9px #fff5,0 7px 10px #21120fbb;color:var(--ink);font-size:21px;text-shadow:0 2px 3px #21120f}#home-level strong{display:block;font-size:34px}#home-level span{display:block;color:#fbe0aa;font-size:16px}#home-credit{text-align:center;margin:0;font-size:12px;flex-shrink:0}
+#home-daily #daily-card{position:static;width:100%;height:auto;min-height:110px;grid-template-columns:minmax(0,1fr) 84px}#home-daily #daily-enter{min-height:96px}#home-daily-close{min-height:44px;width:100%}
+@media(max-height:460px) and (min-width:600px){#home{max-width:900px;gap:3px}.home-title{font-size:26px}.home-subtitle{display:none}.home-table{max-width:760px;min-height:190px;grid-template-columns:minmax(0,1fr) minmax(200px,1.4fr) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:10px 18px}#home-level{grid-column:2;grid-row:1/3;min-height:140px}#home-stats{grid-column:3;grid-row:1}#home-gallery{grid-column:3;grid-row:2}#home-help{grid-column:1;grid-row:2}.home-door{min-height:66px}#home-credit{font-size:11px}}
 </style></head><body style="background:#21120f;color:#ffedcd"><section id="boot-notice" role="alert" style="position:relative;z-index:100;display:block;margin:12px auto;padding:16px;max-width:440px;background:#54251c;color:#fff0ce;border:2px solid #eab25c;border-radius:12px;font:16px Georgia,serif"><strong id="boot-title">Warming the kiln...</strong><p id="boot-detail">The board should appear in a moment. If this message stays, reload the page.</p><button onclick="location.reload()" style="padding:10px 16px;background:#8b351f;color:#fff0ce;border:1px solid #eab25c;border-radius:10px">Reload game</button></section><noscript><p style="padding:20px;background:#54251c;color:#fff0ce">Kindling needs JavaScript to play. Enable JavaScript in Safari settings, then reload this page.</p></noscript><script>
 /** Install an independent, old-syntax error surface before parsing the game script. */
 (function(){
@@ -299,6 +311,7 @@ function openPanel(panel){if(panel.id==='win')hearthClear();if(daily.active&&pan
 function closePanel(panel){if(typeof panel.close==='function')panel.close();else panel.removeAttribute('open');document.body.classList.remove('dialog-open');}
 if(!ctx)throw new Error('Canvas could not start. Try reloading Safari.');
 let lost=false,locked=false;
+let hubActive=false;
 let level=0,speed=1,pixels=[],chunks=[],swarms=[],pops=[],last=0,elapsed=0,won=false;
 const metrics={dispatches:0,rejected:0,eaten:0,returns:0,maxActive:0,wins:0};
 const saved=Number(readSaved(STORAGE));if(Number.isSafeInteger(saved)&&saved>=0)level=saved;
@@ -333,6 +346,7 @@ function refreshLives(now=Date.now()){
  const timer=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
  $('lives').textContent='♥ '+lifeState.count+'/10'+(lifeState.count<10?' · '+timer:'');
  $('life-wait').textContent='A new spark in '+timer+'.';
+ hubRefresh();
  if(locked&&lifeState.count>0){locked=false;closePanel($('rest'));update();}
  return lifeState.count;
 }
@@ -1123,6 +1137,7 @@ function forgePicture(number){
 function pictureForLevel(index){if(daily.active&&daily.genre===0)return {...MAPS[1+daily.seed%2],tier:'easy'};if(index<3)return MAPS[index];const d=endlessDefinition(index+1),base=forgePicture(index+1),tier=Object.keys(TIERS)[Math.min(4,Math.floor(d.k/2)+Math.floor(d.rise/2))];return {...base,tier};}
 
 function load(){
+ hubHide();
  hearthWon=false;$('hearth-gift')?.remove();
  onboardingEnter();forgeReset();mode=endlessDefinition(level+1).mode;$('game').dataset.mode=mode;roomAirSync();forgeShelf();modeCopy();polishRoomCard();
  if(mode==='mosaic'){$('hint').textContent='Choose a chunk. Five commitments. Open a path.';canvas.removeAttribute('tabindex');}
@@ -1294,7 +1309,7 @@ function draw(){
  pops.forEach(p=>{const t=p.age/450;polishCrumbs(p,t);if(polish.reduce)return;ctx.strokeStyle=COLORS[p.color];ctx.globalAlpha=1-t;ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,5+t*24,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;});
 }
 /** Clamp wake-up time after a background tab, avoiding a burst of queued bites. */
-function frame(time){const dt=Math.min(80,time-(last||time))*speed;last=time;step(dt);draw();if(!window.KindlingBoot.ready)window.KindlingBoot.done();requestAnimationFrame(frame);}
+function frame(time){if(hubActive){last=time;if(!window.KindlingBoot.ready)window.KindlingBoot.done();requestAnimationFrame(frame);return;}const dt=Math.min(80,time-(last||time))*speed;last=time;step(dt);draw();if(!window.KindlingBoot.ready)window.KindlingBoot.done();requestAnimationFrame(frame);}
 $('retry').onclick=()=>{closePanel($('loss'));load();};
 setInterval(refreshLives,1000);
 $('settings').onclick=()=>openPanel($('prefs'));$('close').onclick=()=>closePanel($('prefs'));
@@ -1610,7 +1625,7 @@ const ROOM_AIR={
  * @returns {string} Room identity, including the second mosaic chapter.
  */
 function roomAirKey(){
- if(!$('game').dataset.mode||document.querySelector('#prefs[open],#gallery[open],#hearth-stats[open],#welcome-card[open],#learn-card[open]'))return 'hearth';
+ if(hubActive||!$('game').dataset.mode||document.querySelector('#prefs[open],#gallery[open],#hearth-stats[open],#welcome-card[open],#learn-card[open]'))return 'hearth';
  const d=endlessDefinition(level+1);return d.block===5?'forged':d.mode;
 }
 /** Stop each source and disconnect every edge exactly once, even after a rapid toggle.
@@ -1901,8 +1916,50 @@ function hearthRender(){const list=$('hearth-numbers');list.replaceChildren();co
 /** Share the inherited help band, with an always reachable close outside the scroll region. */
 function hearthShell(){const d=document.createElement('dialog');d.id='hearth-stats';d.className='onboarding-card';d.setAttribute('aria-labelledby','hearth-title');d.innerHTML='<h2 id="hearth-title">Warmth gathered</h2><div class="onboarding-copy"><p>Endless clears include replays. Old records credit one clear each. The ladder is shown separately, not invented as clears.</p><dl id="hearth-numbers"></dl><p>Daily days are first finished attempts, win or lose. Daily warmth follows those days, just like the Daily card.</p><p>Tools, chips, treasures, pairs, differences and moves count from this addition onward. Earlier actions were not recorded. A move is a chip sent, a valid swap, a pair turn, or a seek or difference tap inside the painting. Chips count when their whole helping is eaten. Tools count actual charges added, not a full shelf.</p></div><button id="hearth-close">Back to the hearth</button>';$('game').after(d);const b=document.createElement('button');b.id='stats-open';b.textContent='Stats';b.onclick=()=>{hearthRender();openPanel(d);};$('game').append(b);$('hearth-close').onclick=()=>closePanel(d);hearthSave();}
 
-forgeShell();dailyShell();onboardingShell();hearthShell();
+
+/** Refresh only the front door copy. No new durable state or asset request belongs here. */
+function hubRefresh(){
+ if(!$('home'))return;
+ const d=endlessDefinition(level+1),inks=['#fcbe08','#f1281e','#17dabb','#d83ef7','#f87c97','#027def'];
+ $('home-level').style.setProperty('--ink',inks[d.block]);
+ $('home-number').textContent='Level '+(level+1);$('home-genre').textContent=DAILY_GENRES[d.block];
+ $('home-lives').textContent=$('lives').textContent+(lifeState.count===10&&!daily.active?' · FULL':'');
+ $('home-sound').textContent='Sound '+(polish.sound?'on':'off');$('home-sound').setAttribute('aria-pressed',String(polish.sound));
+ $('home-daily-hint').textContent=DAILY_GENRES[dailyDefinition().genre]+' · '+dailyStreak()+' day streak';
+}
+/** Entering a board always removes the front door first, including Daily and Next. */
+function hubHide(){
+ hubActive=false;document.body.classList.remove('at-home');if(!$('home'))return;
+ $('home').hidden=true;if($('home-daily').open)closePanel($('home-daily'));
+ $('game').append($('daily-card'));
+}
+/** Return without advancing or rewriting the ladder. In-flight rooms are discarded safely. */
+function hubShow(){
+ document.querySelectorAll('dialog[open]').forEach(p=>{if(p.id!=='welcome-card')closePanel(p);});
+ if(daily.active){level=daily.endlessLevel;daily.active=false;if($('best-record'))$('best-record').hidden=false;}
+ seekLoadTicket++;extraTicket++;onboardingDismiss();hubActive=true;last=0;
+ document.body.classList.add('at-home');$('home').hidden=false;$('home-daily-body').append($('daily-card'));
+ refreshLives();hubRefresh();roomAirSync();window.KindlingBoot.done();
+ if(!$('welcome-card').open)$('home-level').focus({preventScroll:true});
+}
+/** Route to existing cards and controls, retaining their handlers and exact rules. */
+function hubShell(){
+ const home=document.createElement('section');home.id='home';home.hidden=true;home.setAttribute('aria-label','Kindling home');
+ home.innerHTML='<div class="home-top"><p id="home-lives" aria-live="polite"></p><button id="home-settings" aria-label="Settings">⚙</button><button id="home-sound" aria-pressed="true">Sound on</button></div><h1 class="home-title">Kindling</h1><p class="home-subtitle">A little warmth. A world of wonders.</p><nav class="home-table" aria-label="Your hearth"><button id="home-daily-open" class="home-door" style="--ink:#17dabb"><i aria-hidden="true">☀</i>Daily<small id="home-daily-hint"></small></button><button id="home-stats" class="home-door" style="--ink:#d83ef7"><i aria-hidden="true">✦</i>Stats</button><button id="home-level"><strong id="home-number"></strong><b id="home-genre"></b><span>Play</span></button><button id="home-help" class="home-door" style="--ink:#fbe0aa"><i aria-hidden="true">❧</i>How to Play</button><button id="home-gallery" class="home-door" style="--ink:#f87c97"><i aria-hidden="true">▧</i>Gallery</button></nav><p id="home-credit">Designed and Made by Relic &amp; Ember Studios</p>';
+ const card=document.createElement('dialog');card.id='home-daily';card.className='onboarding-card';card.innerHTML='<h2>Daily warmth</h2><div id="home-daily-body"></div><button id="home-daily-close">Back to the hearth</button>';
+ document.body.append(home,card);
+ $('home-level').onclick=()=>load();$('home-settings').onclick=()=>$('settings').click();
+ $('home-sound').onclick=()=>{$('polish-settings').querySelector('button').click();hubRefresh();};
+ $('home-daily-open').onclick=()=>openPanel(card);$('home-daily-close').onclick=()=>closePanel(card);
+ $('home-stats').onclick=()=>$('stats-open').click();$('home-help').onclick=()=>$('learn').click();
+ $('home-gallery').onclick=()=>{openPanel($('gallery'));polishGallery();};
+ const back=document.createElement('button');back.id='home-return';back.textContent='Back to home';back.onclick=hubShow;$('prefs').querySelector('.settings-actions').prepend(back);
+ // Reuse sound synchronization even when changed from the inherited settings card.
+ new MutationObserver(hubRefresh).observe($('polish-settings'),{subtree:true,childList:true,characterData:true});
+}
+
+forgeShell();dailyShell();onboardingShell();hearthShell();hubShell();
 
 
-Promise.all([loadPainted(),loadCastleArt()]).then(()=>{load();requestAnimationFrame(frame);}).catch(error=>window.KindlingBoot.fail(error.message));
+Promise.all([loadPainted(),loadCastleArt()]).then(()=>{if(jumpLevel!==null)load();else hubShow();requestAnimationFrame(frame);}).catch(error=>window.KindlingBoot.fail(error.message));
 </script></body></html>
