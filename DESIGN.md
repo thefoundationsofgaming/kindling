@@ -984,3 +984,90 @@ TIMING RERUN. Same m3Random(level*3127),100samples per level, orientation8to15se
 All levels look generous and possibly over-timed on paper; no timer was shortened. The prescribed pace model has no screen-density term, so removing distractors does not mathematically improve these sample rates. Recognition may be faster for real players, but no unmeasured human speedup is claimed. All100/100 rates are model samples, not guaranteed human success.
 
 REAL IPHONE CHECK REMAINS. Fresh retest: https://thefoundationsofgaming.github.io/kindling/index.html?level=21 . Physical Safari touch comfort, Bird recognition, room readability/search difficulty, rotation, browser chrome/safe areas, memory and frame pacing remain the owner's real-device judgments. Desktop instrumentation and iframe geometry do not certify them.
+
+## December 14 and 15, 2026: owner-delegated complete polish pass
+
+Owner requests, verbatim:
+
+> What polish can we add to it? Give me your ideas to improve it
+
+> What can we do to polish all three game types and the overall functionality
+
+> You choose let's do it all
+
+The owner delegated the choices and authorized all stages. Implemented and instrumented on the deployed static game, with final clean-profile audits on December 15 before private sign-in.
+
+### Rulings and implementation
+
+- Seek gets one soft synthesized chime and a small sparkle burst at each correct find as the original token disappears. WebAudio is created/resumed only after a pointer or keyboard gesture. One voice per event, no external audio. Sound defaults on and persists.
+- After 45000 active milliseconds with no correct find, one warm hint breathes near an unfound target for 4200 milliseconds. Once per attempt, reset on a fresh attempt, never finds an object automatically. Correct finds reset the quiet clock.
+- Last 30 seconds get gentle timer pressure and a slight room dim. Each unfound target rectangle plus three logical pixels is restored from the cached scene after the dim so contrast qualification remains intact. Four spent slips get a soft mark pulse. Five slips remain forgiven; the sixth charges one life only.
+- Mosaic bites get bounded crumble squares, pop and cube glow. At four of the existing five committed slots, front bank chips warn gently. This expresses actual commitment capacity, not a new artificial queue-column cap. Completion shows a slow pan of the existing finished picture, warm shine and Forged stamp. No rule change.
+- Match-3 gets a counted rising cascade chime, gentle invalid-swap wiggle, soft low-move pressure at five moves, and filling ink bottles. Invalid swaps still spend no move. Existing cascades and budgets remain unchanged.
+- Level entry gets a short existing subject or room-name card, auto-fading after 2.6 seconds and dismissible by tap. Gallery reuses committed painted rooms and mosaic subjects, unlocked only by actual recorded clears. Legacy saves contain no full clear history, so no fictional gallery unlock history is inferred.
+- Best seek time and fewest slips are independent minima; match-3 records fewest moves; mosaic records fewest lives lost across attempts for that level, resetting its separate loss tally after a clear. End moments and gallery show the records.
+- Existing preferences remain. New separate storage keys preserve sound, reduce motion, records and per-level losses without migrating away the original progress. Reduce motion defaults to prefers-reduced-motion only if no saved preference exists, and disables pulses, sparkles, shake, hint animation and existing queue/bob motion. Static pressure dim remains. Restart clears Kindling data, not unrelated host storage.
+- Manifest plus 192 and 512 pixel icons derived from the existing hearth painting support home-screen installation. Fullscreen declaration, relative scope/start URL, Apple touch link and mobile metadata. No service worker. No external script or dependency. Game logic and styling stay inline in index.html, with JSDoc and intent comments.
+- Existing credit stays Designed and Made by Relic & Ember Studios. No user-facing version numbers. No new art, no rule changes, no threshold weakening, no timer or move-budget changes, no offline cache and no new genre invented for levels 31 to 40.
+
+### Ordered implementation commits
+
+1. Seek feedback: d9290c1a7f9a280aa686151dbca2234d6be3325b
+2. Mosaic and match-3 feedback: 0d7ae98d4ff96fc2bb5fc1a4c8e86a0b514e1dd2
+3. Room cards, gallery and records: 8f17382bd034c258e60691ba51245056c3d31cd8
+4. Smaller token sources: 98cd0f068467bcc9b1dafa8d02c049c72547feba
+5. Existing-art icons: f769519e0482fae0d7a5de6301800cb8f8bf653e
+6. Manifest: ef056329e1e87033acb9cdd0fb0670adc37a8004
+7. Manifest links and compact landscape preferences: a30a7b336321f7df98f85749d257a66c40803961
+8. Smaller rooms: af309eae402c31e0539989af68391422bce4062c
+9. Pressure contrast protection: 1e441301576ad4fb9c667870bdf3247ef3f247cf
+
+All source commits were read back at immutable refs; asset hashes and lengths were checked against actual delivered bytes. Stage deploys were inspected and instrumented. Final gameplay deployment succeeded: https://github.com/thefoundationsofgaming/kindling/actions/runs/49469281640 .
+
+### Actual deployed payload, bytes
+
+| File | Before | After |
+| --- | ---: | ---: |
+| assets/seek/token-sources/photo-9faa46d7.jpg | 288800 | 222618 |
+| assets/seek/token-sources/photo-4fd66f3e.jpg | 273859 | 205166 |
+| assets/seek/token-sources/photo-138b35b3.jpg | 388399 | 304540 |
+| assets/seek/token-sources/photo-1151a328.jpg | 315292 | 237986 |
+| assets/seek/token-sources/photo-3968097a.jpg | 291205 | 225186 |
+| assets/seek/token-sources/photo-0e8b6007.jpg | 291651 | 224690 |
+| assets/seek/token-sources/photo-99c3ccd8.jpg | 289161 | 224932 |
+| assets/seek/token-sources/photo-5a7a14e3.jpg | 189424 | 145517 |
+| assets/seek/token-sources/photo-9e43c32e.jpg | 422321 | 336416 |
+| assets/seek/token-sources/photo-687c1f5e.jpg | 532495 | 430272 |
+| assets/seek/token-sources/photo-26186c3d.jpg | 200106 | 148289 |
+| assets/seek/token-sources/photo-3e89577b.jpg | 197035 | 147513 |
+| assets/seek/21-hearth.jpg | 426675 | 277793 |
+| assets/seek/22-workshop.jpg | 388553 | 250276 |
+| assets/seek/23-garden.jpg | 480386 | 311450 |
+| assets/seek/24-boathouse.jpg | 399374 | 260452 |
+| assets/seek/25-library.jpg | 400310 | 260474 |
+| assets/seek/26-pantry.jpg | 410034 | 267706 |
+| assets/seek/27-harbor.jpg | 454821 | 294377 |
+| assets/seek/28-forest.jpg | 466614 | 302958 |
+| assets/seek/29-attic.jpg | 402790 | 264379 |
+| assets/seek/30-great-hall.jpg | 405297 | 263379 |
+
+Tokens: 3679748 -> 2853125. Rooms: 4234854 -> 2753244. All 22: 7914602 -> 5606369, about 29.2 percent less. First seek artwork, one room plus twelve sources: 4106423 -> 3130918, about 23.8 percent less. The measured baseline exceeds the brief's rough 3.7 MB. These are artwork bytes, not the whole shell or manifest. All 22 files shrank; none was left larger. Rooms retain framing at 960 by 720, giving 1.6 times headroom over the 600 by 450 game raster.
+
+The early in-memory 2269721-byte candidate was not the delivered result: the file export path normalized JPEGs. Oversize candidate rooms and duplicate token attempts were canceled, not committed. The actual delivered files above supersede that estimate and were audited again in a clean profile.
+
+### Final numerical verification
+
+- All twelve delivered sources and their JPEG re-encode probes at 0.9, 0.75 and 0.5 passed: 48 of 48. Same per-hole limit four pixels, total repair cap 32, main fraction at least 0.98. Main fraction was 1 throughout; no unexpected holes, interior loss, near-magenta residue or fallback, and violet preserved. Delivered repairs: Bird 3, Butterfly 3, Boat 1, all others 0. At 0.9: Bird 3, Butterfly 3, Boat 2, House 1. At 0.75: Bird 2, Butterfly 4, Boat 2, House 1. At 0.5: Bird 1, Butterfly 3, Boat 2, House 1. Other subjects zero. No threshold was relaxed.
+- Thirty fresh scenes, three each for levels 21 through 30, all accepted. Only find-list targets, no distractors. Minimum visible fraction 1, minimum qualified fraction 0.7007042253521126, minimum qualifying contrast 1.5000111346674452. Existing thresholds 0.8 visible, 0.7 qualified, 1.5 contrast and 10 CSS pixel hit target unchanged.
+- Numeric last-30-second comparison found zero target-neighborhood mismatches while 253593 background pixels changed. Five real anchor taps each found exactly one target; removed token pixels matched pristine room, zero mismatches; remaining target occupied pixels were unchanged.
+- Fresh levels 1 and 11 fetched zero seek resources and decoded zero seek tokens. Fresh 21 fetched exactly thirteen seek artwork resources. All twelve tokens decoded and built once; 600 draws left counts at 12/12 and cache size twelve.
+- Seven exact native iframe viewport sizes: 390x844, 320x568, 375x667, 430x932, 768x1024, 1280x800, 844x390. All 21 mode geometry checks and 49 dialog checks fit with no document overflow; final compact landscape settings needed no internal scroll. Geometry and numeric raster instrumentation, never canvas screenshots.
+- Handler fixtures confirmed five slips free, sixth costs one life once, retry fresh, Seek again fresh, canceled actions stable, restart returns level 1 and ten lives, transition 20 to 21 seek and 30 to 31 mosaic, zero-life taps inert and one life regenerated after 300001 milliseconds. Transitions were controlled fixtures, not natural full solves of levels 20 and 30.
+- Fresh untouched startup had no gesture, audio context or sounds. Correct find made one tone and one sparkle event. Sound-off suppressed tones. Reduce-motion suppressed sparkles and timer animation. Hint absent at 44999 milliseconds, appears at 45000 and never repeats later in that attempt. Valid match swap made three clear-event tones for chain three, costing one move; invalid swap cost zero.
+- Gallery matched the three actual test clears 1, 11 and 21. Seek, matching and mosaic records persisted across reload. Final reload reconfirmed saved level 21, seek record and sound-off/reduce-on preferences. The temporary test profile is not shipped data.
+- Same prescribed timing model, m3Random(level*3127), 100 samples each: levels 21 through 30 each remain 100/100 within unchanged 225,225,260,260,295,295,330,330,365,365 seconds. Means 139.138,137.575,165.561,166.830,187.734,190.685,210.289,214.863,234.574,237.132 seconds. Generous on paper, no human guarantee or invented recognition speedup.
+- Manifest HTTP 200, linked correctly, fullscreen, relative start and scope. Icon dimensions match 192 and 512 declarations. Zero service worker registrations and zero external scripts.
+
+### Deliberate limits and physical iPhone check
+
+No service worker, rule changes, new art, external audio, dependencies or weakened cutout/findability thresholds. No physical iPhone Safari success claimed. Remaining real-device judgments: sound volume and mute behavior, touch/drag comfort, image quality and recognition/search feel, reduced-motion comfort, safe areas and browser chrome, rotation, frame pacing/memory, Add to Home Screen and fullscreen launch. Retest https://thefoundationsofgaming.github.io/kindling/index.html?level=21 .
