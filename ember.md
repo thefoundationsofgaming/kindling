@@ -1,45 +1,43 @@
 # Kindling working snapshot
 
-December 15, 2026. Smaller Daily and Stats doors aligned within the painted board window. These are Ember's delegated rulings, Relic's to overrule. Build autonomously and report each result. The physical iPhone remains his visual verdict.
+December 15, 2026. Bare smaller home controls seated on the existing painted top beam. Build autonomously and report each result. The physical iPhone remains the owner's visual verdict.
 
 ## Commits and rollback
 
-Rollback: 33fb53db50650ee009ec133e9f6fa5464e971c8b
+Rollback: 77d6533e464ca087f947598954d6d357194648a6
 
-1. fc509d5d8b5912d68b603f02992b1463ef562f85: home CSS only, smaller centered doors, crop-derived placement and compact short-wide title.
-2. 7358807f021a29fb106365fa7638ab8340d4f7e4: append delegated rulings and evidence to DESIGN.md. Its complete 313185-character prefix is preserved byte for byte. The appendix matches intended prose with one fewer separating blank line.
+1. b034ef7bdcbc9e89aa1ee428a8af53edbfa52c15: home CSS only, transparent bar and lives display, smaller glazed controls on the crop-derived beam, comfortable transparent targets.
+2. e0c6a35d0bce5e2dc78fa0dd0afca1cecbfe1bb6: append owner ruling, delegated rules, exact formulas and isolated evidence to DESIGN.md. The complete 318813-character prefix is preserved byte for byte. The appendix has one fewer separating blank line than intended, with identical prose.
 3. This snapshot is its own final commit. Its SHA belongs in the closeout report.
 
-Source: https://github.com/thefoundationsofgaming/kindling/blob/fc509d5d8b5912d68b603f02992b1463ef562f85/index.html
-Canon: https://github.com/thefoundationsofgaming/kindling/blob/7358807f021a29fb106365fa7638ab8340d4f7e4/DESIGN.md
+Source: https://github.com/thefoundationsofgaming/kindling/blob/b034ef7bdcbc9e89aa1ee428a8af53edbfa52c15/index.html
+Canon: https://github.com/thefoundationsofgaming/kindling/blob/e0c6a35d0bce5e2dc78fa0dd0afca1cecbfe1bb6/DESIGN.md
+
+## Exact rules
+
+- Owner ruling: at 320x568 and 844x390, keep visible controls on the strip and let transparent 44px targets extend below it. Do not resize the home backdrop. This overrides only complete hit-box containment where the strip is too short.
+- My delegated ruling, his to overrule: remove the brown lives pill and bar. All real top bar boxes have no background, border or panel shadow. Keep cream ink with soft black text shadow. Gear and sound have smaller pale white and amber glaze faces with a one-pixel amber edge. No brown replacement plates.
+- My delegated ruling, his to overrule: paintShell starts the frame at cache y=58. fit uses min(1,width/480,height/720). The conservative beam band is calc(min(58px,12.0833333333vw,8.0555555556svh) - 1px). The inward pixel covers cache ceiling and home border stretch. Place the bar at top zero inside the home border, 8px side insets, 4px gaps, equal flexible outer columns and a 44px center. Lives left, gear centered, sound right.
+- My delegated ruling, his to overrule: button hit boxes are 44px tall, gear 44px wide. Gear glyph 16px, sound 14px and lives 12px, formerly 17px, 17px and 13px. Sound width 70.96875px instead of 87.609375px; lives width 93.078125px instead of 112.5px. Faces inset 2px on each side, height min(40px,beam band minus 4px). Lives height uses the same cap. Normal title flow reserves max(44px,beam band) plus 10px; the existing short-wide title remains authoritative.
+- My delegated ruling, his to overrule: only the home CSS block changed. Both scripts, markup, level top bars, room between levels, Daily and Stats geometry, level and rug doors, lives, saves, sound and all game systems are byte-identical to rollback. No new art, dependency or service worker. Credit remains Designed and Made by Relic & Ember Studios.
+
+## Evidence
+
+Pinned committed index exactly matches the intended 223748-character source. Removing the appended home CSS recovers rollback byte for byte. Both unchanged script bodies parse. Fresh full content was read before each commit and committed content read back after each. The CSS Pages deployment succeeded, and a credentials-omitted, no-cache fetch of the live HTML as text exactly matches the committed source. No live game document was run.
+
+All seven rooms passed: 390x844, 320x568, 375x667, 430x932, 768x1024, 1280x800 and 844x390. Visible ink and glaze sit inside the measured top beam. Actual beam heights are approximately 46.668, 38.122, 44.756, 51.481, 57.547, 57.420 and 30.772 CSS pixels. Every gear and sound target is at least 44px. Bar, lives and button computed backgrounds are none with transparent color and no panel shadow. Pale glaze exists only in the smaller button pseudo-elements. No element collisions or text-box overflow; transformed source-derived fire rectangles are clear. The compact two short-strip faces preserve full-size invisible touch areas without changing the backdrop.
+
+At every size, synthetic returning Level 21 enters home directly, labels the correct level and keeps ladder 20 and its sentinel. Settings, Daily, Stats, help and Gallery open their existing cards. Sound toggles preference, label and aria, stops ambient identity when off and restores the preference. Home identity is hearth. Play exercised with a fixture-only load spy calls level 21 and hides home. Nine lives show 5:00, then ten and FULL after the five-minute tick. Empty-memory welcome closes into home at Level 1. Synthetic level=11 passed the unchanged parser and actual match-three loader, bypassed home and preserved ladder 20. A separate synthetic save retained its cleared level 21 record, loss count, sound-off preference and unrelated sentinel unchanged.
+
+## Isolation and limits
+
+Prefixes were syntax-validated before frames existed. The inert host was example.com. Sandboxes allowed scripts without same-origin access; both storage objects pointed only to frame-local memory. CSP denied assets and connections. Asset bootstrap and frame scheduling were suppressed only in fixtures; dormant canvas pixel read and export methods were disabled there. Production source was not instrumented. No real save was inspected or run.
+
+No screenshot or pixel-read judgment substitutes for the owner's view. Physical iPhone Safari, nonzero safe-area insets, actual speaker output, pleasing painted balance, full art bootstrap and complete gameplay remain unverified. This pass cannot retroactively certify earlier isolation incidents recorded in prior canon.
+
+## Private-tab visual retest
+
 Home: https://thefoundationsofgaming.github.io/kindling/
 Mosaic: https://thefoundationsofgaming.github.io/kindling/?level=1
 Match-three: https://thefoundationsofgaming.github.io/kindling/?level=11
 Atelier seek: https://thefoundationsofgaming.github.io/kindling/?level=21
-
-## Exact delegated rules
-
-- My delegated ruling, his to overrule: keep the same icons, labels, Daily genre and streak hints, glass, gilt and handlers. Both doors are 64px high with a 44px touch floor. Regular width is min(168px, calc(40vw - 12px)), centered about a 16px gap. Glyphs are 21px, labels 16px, hints 11px.
-- My delegated ruling, his to overrule: follow fit and the actual native inner crop [100,164,822,466], not a guessed percentage. The crop maps to x 46.875 and width 385.3125 in the 480-wide cache. Its bottom is 58 + 505*(hearthTop - 58)/530. fit clamps picture height from 240 to 340 at 31 percent of logical height; hearthTop is 77.76 plus that picture height. Its scale is min(1, width/480, height/720). The actual crop overrides any nominal board-width shorthand in comments when deriving bounds.
-- My delegated ruling, his to overrule: --board-floor uses the unscaled clamp 305.5071698113px, calc(29.5377358491svh + 76.8279245283px), 400.7901886792px. Narrow portraits use 63.647327044vw, calc(29.5377358491svh + 16.00581761vw), 83.4979559748vw. Height-limited stages use 42.4315513627svh. Regular door tops are that floor minus 74px.
-- My delegated ruling, his to overrule: preserve side-by-side symmetry on short wide screens. At height at most 460 and width at least 600, width is calc(26.7578125svh - 9px), top is board-floor minus 70px and height remains 64px. Glyphs are 17px, labels 14px, hints 10px with 11px line height. Only the home title additionally compresses: absolute top 70px, font 18px, line height 20px, border 2px and centered. This clears the title above the pair without reducing targets.
-- My delegated ruling, his to overrule: everything outside the home CSS block is byte-identical to rollback. Both scripts and all markup are untouched. So are the painted stage asset, top bar, level button positioning, rug doors, room between levels, lives, Daily, onboarding, sound and all game systems. No new asset, dependency, animation or service worker. Credit stays Designed and Made by Relic & Ember Studios.
-- My delegated ruling, his to overrule: retain grouped formula and intent comments for the next pass. The painted visual balance belongs to the owner's phone verdict.
-
-## Instrumented evidence
-
-Pinned committed index exactly matched the intended 221690-character source. Both script bodies parse and are byte-identical to rollback. Fresh source was read before each commit and committed content read back afterwards. The CSS Pages deployment succeeded. A credentials-omitted, no-cache fetch of live HTML as text matched the intended source exactly. The live game document was never opened or executed.
-
-All seven sizes passed: 390x844, 320x568, 375x667, 430x932, 768x1024, 1280x800, 844x390. Door widths respectively are 144, 116, 138, 160, 168, 168 and 95.34375 CSS pixels. Heights are 64 at every size, down from Daily 79 and Stats 66; both widths are smaller than baseline at every size. The pair is entirely inside the actual inner board window at every size. All home buttons meet the 44px floor. Pairwise control and credit rectangles, top bar, title, subtitle and source-derived fire bounds are clear. Element overflow was absent, including all six genre names with a synthetic 999-day streak. The expanded title check caught a subpixel landscape intrusion before commit; moving its top to 70px cleared it.
-
-Returning Level 21 enters home directly, retains ladder 20, routes Play to 21 and hides home. Daily, Stats, help, Gallery and settings open their real existing cards. Sound toggles its preference and aria state and restores them; home ambient identity remains hearth. Empty memory saves show welcome, then home and Level 1. A synthetic level=11 query passes through the unchanged startup parser and actual loader, enters match-three and bypasses home without changing the returning ladder. These are routing checks, not completed games.
-
-A separate synthetic returning save retained ladder 20, cleared record, loss count, sound-off preference and unrelated sentinel. A fixture-only nine-life clock showed 9/10 and 5:00, then 10/10 and FULL after one five-minute tick, at all seven sizes. No real save was inspected or run.
-
-## Isolation and limits
-
-Every isolation prefix was syntax-parsed before creating any frame. Frames allowed scripts but no same-origin access, so their origins were opaque. Local and session storage pointed only to frame-local memory. The inert host was example.com. Asset bootstrap and automatic frame scheduling were suppressed only inside fixtures; paintShell's actual geometry statements were retained without canvas pixel reads or exports. Play routing used a temporary fixture-only load spy; the jump test used the unchanged loader. Production rendering and storage code were never replaced.
-
-Physical iPhone Safari, nonzero safe-area insets, painted aesthetics, visual comfort, actual speaker output, full art bootstrap and complete gameplay remain unverified. No screenshots or canvas judgments stand in for that verdict. Main and query links above are for the owner's private-tab visual retest.
-
-The earlier home-dress incident recorded in prior canon and snapshot history is not erased by this pass. This pass performed no real-save inspection and cannot retroactively certify that earlier run.
