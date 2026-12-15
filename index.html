@@ -118,6 +118,20 @@ footer button{width:18%;height:65px;padding:8px}
 
 #room-card{animation:room-story 2.6s ease both;position:absolute;z-index:4;top:14%;left:12%;width:76%;padding:10px 6px;border:1px solid #d99b54;border-radius:10px;background:#3d2117ed;color:#ffe3ad;font-size:15px;box-shadow:0 3px 12px #0006}@keyframes room-story{0%{opacity:0}12%,82%{opacity:1}100%{opacity:0}}#room-card[hidden]{display:none}#best-record{font-size:12px;margin:6px 0}#gallery{width:min(92vw,420px);max-height:85svh;overflow:auto}#gallery-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}#gallery figure{margin:0;padding:5px;background:#432819;border-radius:8px}#gallery canvas{width:100%;height:78px;object-fit:contain}#gallery figcaption{font-size:11px}#gallery-close{position:sticky;bottom:0}#win{max-height:calc(100svh - 16px);overflow:auto}
 @media(max-height:500px){#prefs{padding:12px}#prefs h1{font-size:22px;margin:0 0 6px}#prefs p{font-size:12px;margin:6px 0}#prefs .settings-actions{gap:6px}#prefs button{padding:6px;font-size:13px}#polish-settings{grid-template-columns:1fr 1fr;gap:5px;margin:6px 0}}
+
+/** New boards own only the former picture and bank area, with no clipped room crop. */
+#endless-stage,#endless-info{display:none}
+#game:is([data-mode="memory"],[data-mode="difference"]) :is(#board,#slots,#stacks,#chapter,footer){display:none!important}
+#game:is([data-mode="memory"],[data-mode="difference"]) #hint{bottom:8px}
+#game:is([data-mode="memory"],[data-mode="difference"]) #endless-stage{display:grid;position:absolute;top:100px;bottom:128px;left:8%;width:84%;gap:7px;min-height:0}
+#game:is([data-mode="memory"],[data-mode="difference"]) #endless-info{display:block;position:absolute;bottom:42px;left:8%;width:84%;text-align:center;font:15px/1.2 Georgia,serif;background:#34180fee;border-radius:12px;padding:6px}
+#endless-count{margin:0 0 4px}#endless-retry{padding:5px 14px;border-radius:14px;background:#71331e;color:#ffe4b0}
+#endless-stage.pair-grid{grid-template-columns:repeat(var(--pair-cols),minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+.pair-card{min-width:0;min-height:0;overflow:hidden;padding:3px;background:linear-gradient(140deg,#9b5432,#4c241c);color:#ffe3a0;border:2px solid #d49550;border-radius:9px;font-size:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .3s}
+.pair-card.turned{background:#f5ddb1;color:#381b17}.pair-card.paired{border-color:#65b7a0}.pair-card canvas{min-height:0;max-height:calc(100% - 19px);width:100%;object-fit:contain}.pair-card small{font:11px/13px Georgia,serif;text-align:center;max-width:100%}.extra-hint{box-shadow:inset 0 0 0 4px #ffe7a8}
+#endless-stage.difference-panes{grid-template-rows:1fr 1fr;gap:10px}.difference-pane{padding:0;border:0;background:#2b160f;min-height:0;min-width:0;position:relative}.difference-pane canvas{width:100%;height:100%;object-fit:contain;display:block}
+
+.pair-card{position:relative}.extra-sparkle{pointer-events:none;position:absolute;left:50%;top:40%;color:#ffb829;font-size:30px;text-shadow:0 0 8px #fff4cb;animation:extra-found .65s ease-out both}@keyframes extra-found{from{opacity:1;transform:translate(-50%,-50%) scale(.5)}to{opacity:0;transform:translate(-50%,-95%) scale(1.7)}}.extra-pressure{border:2px solid #f4ae63;animation:ember-breathe 2.4s ease-in-out infinite}#game:is([data-mode="memory"],[data-mode="difference"]) #room-card{top:11%;font-size:14px}
 </style></head><body style="background:#21120f;color:#ffedcd"><section id="boot-notice" role="alert" style="position:relative;z-index:100;display:block;margin:12px auto;padding:16px;max-width:440px;background:#54251c;color:#fff0ce;border:2px solid #eab25c;border-radius:12px;font:16px Georgia,serif"><strong id="boot-title">Warming the kiln...</strong><p id="boot-detail">The board should appear in a moment. If this message stays, reload the page.</p><button onclick="location.reload()" style="padding:10px 16px;background:#8b351f;color:#fff0ce;border:1px solid #eab25c;border-radius:10px">Reload game</button></section><noscript><p style="padding:20px;background:#54251c;color:#fff0ce">Kindling needs JavaScript to play. Enable JavaScript in Safari settings, then reload this page.</p></noscript><script>
 /** Install an independent, old-syntax error surface before parsing the game script. */
 (function(){
@@ -144,13 +158,13 @@ let storageAvailable=true;
 function readSaved(key){try{const value=window.localStorage.getItem(key);if(value!==null)memoryStore[key]=value;return value===null?(memoryStore[key]||null):value;}catch(error){storageAvailable=false;return memoryStore[key]||null;}}
 function writeSaved(key,value){memoryStore[key]=String(value);try{window.localStorage.setItem(key,String(value));return true;}catch(error){storageAvailable=false;return false;}}
 /** Native dialog is optional. Older Safari gets a semantic fixed overlay instead. */
-function openPanel(panel){if(panel.id==='win'){polishRecord();polishWin();}if(typeof panel.showModal==='function'){panel.showModal();}else{panel.setAttribute('open','');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');document.body.classList.add('dialog-open');const button=panel.querySelector('button');if(button)button.focus();}}
+function openPanel(panel){if(panel.id==='win'){polishRecord();polishWin();const n=level+1;$('win').querySelector('h1').textContent=n%60===0?'A whole hearth rekindled!':n%10===0?'A chapter glowing!':'A little wonder rekindled!';$('win').querySelector('p').textContent=n%60===0?'Sixty more little wonders are waiting. There is no last level.':n%10===0?'A new kind of wonder is waiting in the next chapter.':'Another little wonder is waiting.';$('next').textContent='Next level';}if(typeof panel.showModal==='function'){panel.showModal();}else{panel.setAttribute('open','');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');document.body.classList.add('dialog-open');const button=panel.querySelector('button');if(button)button.focus();}}
 function closePanel(panel){if(typeof panel.close==='function')panel.close();else panel.removeAttribute('open');document.body.classList.remove('dialog-open');}
 if(!ctx)throw new Error('Canvas could not start. Try reloading Safari.');
 let lost=false,locked=false;
 let level=0,speed=1,pixels=[],chunks=[],swarms=[],pops=[],last=0,elapsed=0,won=false;
 const metrics={dispatches:0,rejected:0,eaten:0,returns:0,maxActive:0,wins:0};
-const saved=Number(readSaved(STORAGE));if(Number.isSafeInteger(saved)&&saved>=0)level=Math.min(saved,999999);
+const saved=Number(readSaved(STORAGE));if(Number.isSafeInteger(saved)&&saved>=0)level=saved;
 /** Read a displayed playtest level once, leaving invalid links on the saved level.
  * @returns {number|null} A zero-based level, or null when no valid jump is present.
  */
@@ -159,7 +173,7 @@ function startupLevel(){
  // Require a whole decimal level. Do not turn garbage or out-of-range links into a jump.
  if(raw===null||!/^\d+$/.test(raw))return null;
  const value=Number(raw);
- return Number.isSafeInteger(value)&&value>=1&&value<=50?Math.min(50,Math.max(1,value))-1:null;
+ return Number.isSafeInteger(value)&&value>=1?value-1:null;
 }
 const jumpLevel=startupLevel();
 // Reuse normal progression and saving after this one-time startup override.
@@ -604,7 +618,7 @@ function attemptPigmentPlan(seed){
    const todo=left.filter(p=>p.neighbors.some(n=>!n||cleared.has(n))),seen=new Set(todo);
    for(let i=0;i<todo.length;i++)for(const n of todo[i].neighbors)if(n&&n.color===color&&!cleared.has(n)&&!seen.has(n)){seen.add(n);todo.push(n);}
    const minimum=pool.length<10?pool.length:10;
-   let count=Math.min(30,seen.size,left.length);
+   let count=Math.min(endlessDefinition(level+1).chipCap,seen.size,left.length);
    // Reserve a complete final budget, never strand a one-to-nine tail.
    if(left.length>count&&left.length-count<minimum)count=left.length-minimum;
    if(count>=minimum)viable.push({color,count,base:pool[0].base});
@@ -931,9 +945,9 @@ function forgePalette(rank){
  */
 function forgePicture(number){
  if(forgeCache.has(number)){forgeStats.hits++;return forgeCache.get(number);}
- const start=performance.now(),grand=(number-1)%3===0,w=grand?75:38,h=grand?50:25;
+ const start=performance.now(),difficulty=endlessDefinition(number),grand=(number-1)%3===0||(difficulty.rise>0&&number%3===2&&difficulty.k>=difficulty.grandExtraThreshold),w=grand?75:38,h=grand?50:25;
  // Count within each class so all twelve subjects appear in both rhythms.
- const offset=number-4,ordinal=grand?Math.floor(offset/3):Math.floor(offset/3)*2+offset%3-1;
+ const ordinal=number-1;
  let rank=(ordinal*7919)%3265920;
  const take=n=>{const v=rank%n;rank=Math.floor(rank/n);return v;};
  const subject=take(12),position=take(9),mirror=!!take(2),paletteRank=take(5040),background=take(3);
@@ -965,14 +979,15 @@ function forgePicture(number){
  forgeCache.set(number,map);return map;
 }
 /** Preserve the opening heroes and the existing grand, quick, quick rhythm.
- * The fifty-level genre arc remains future work, not a new forged rotation.
+ * Endless chapters preserve the opening heroes and cap complexity after five cycles.
  */
-function pictureForLevel(index){return index<3?MAPS[index]:forgePicture(index+1);}
+function pictureForLevel(index){if(index<3)return MAPS[index];const d=endlessDefinition(index+1),base=forgePicture(index+1),tier=Object.keys(TIERS)[Math.min(4,Math.floor(d.k/2)+Math.floor(d.rise/2))];return {...base,tier};}
 
 function load(){
- mode=level>=20&&level<=29?'seek':level>=10&&level<=19?'match3':'mosaic';$('game').dataset.mode=mode;modeCopy();polishRoomCard();
+ mode=endlessDefinition(level+1).mode;$('game').dataset.mode=mode;modeCopy();polishRoomCard();
  if(mode==='mosaic'){$('hint').textContent='Choose a chunk. Five commitments. Open a path.';canvas.removeAttribute('tabindex');}
  pixels=[];swarms=[];pops=[];won=false;lost=false;locked=refreshLives()===0; if(locked)openPanel($('rest'));
+ if(mode==='memory'||mode==='difference'){extraLoad();return;}
  if(mode==='seek'){seekLoad();return;}
  if(mode==='match3'){m3Load();return;}
  const original=pictureForLevel(level);
@@ -1004,6 +1019,7 @@ function load(){
 /** UI mirrors the model. Busy slots include returning swarms until they enter the kiln. */
 function update(){
  $('stacks').classList.toggle('commit-warning',mode==='mosaic'&&swarms.length>=4&&!won&&!lost);
+ if(mode==='memory'||mode==='difference'){extraUI();return;}
  if(mode==='seek'){seekUI();return;}
  if(mode==='match3'){m3UI();return;}
  document.querySelectorAll('.stack').forEach(b=>{const c=chips[Number(b.dataset.chip)],live=columns.some(stock=>stock[0]===c.id);b.disabled=!live||won||lost||locked;b.setAttribute('aria-label',(live?'Ready: ':'Queued: ')+NAMES[c.color]+', '+c.count+' pixels');});
@@ -1024,6 +1040,7 @@ function dispatch(id){
 }
 /** Elapsed animation time never substitutes for real life regeneration time. */
 function step(dt){
+ if(mode==='memory'||mode==='difference'){elapsed+=dt;extraTick();return;}
  if(mode==='seek'){elapsed+=dt;seekTick();return;}
  if(mode==='match3'){elapsed+=dt;m3Step(dt);return;}
  elapsed+=dt;
@@ -1116,6 +1133,7 @@ function eraseTile(p){const t=p.tile;tileContext.clearRect(t.x,t.y,t.w,t.h);mosa
 
 /** Render is pure with respect to game state. Cleared pixels reveal the wooden board. */
 function draw(){
+ if(mode==='memory'||mode==='difference')return;
  ctx.clearRect(0,0,600,480);
  ctx.drawImage(woodReveal,PICTURE.x,PICTURE.y);woodStats.draws++;
  if(mode==='seek'){seekDraw();return;}
@@ -1163,7 +1181,7 @@ const M3_W=10,M3_H=6,M3_INKS=['#fcbe08','#f1281e','#17dabb','#d83ef7','#f87c97',
 const M3_NAMES=['Amber','Red','Teal','Violet','Rose','Cream','Blue'];
 let mode='mosaic',m3=null;
 /** Stable definitions use displayed levels. Refills advance their own seeded stream. */
-function m3Definition(n){const k=n-11,seed=Math.imul(n,0x45d9f3b)>>>0,colors=[k%7,(k+2)%7,(k+4)%7];return {level:n,seed,moves:52+k*5,goals:colors.slice(0,k<5?2:3).map(color=>({color,need:12+k*2}))};}
+function m3Definition(n){const d=endlessDefinition(n),k=d.k,colors=[k%7,(k+2)%7,(k+4)%7];return {level:n,seed:d.seed,moves:Math.max(48,52+k*5-d.rise*3),goals:colors.slice(0,k<5?2:3).map(color=>({color,need:12+k*2+d.rise*2}))};}
 /** Small reproducible random stream; retrying a level recreates its opening exactly. */
 function m3Random(seed){return function(){seed=(seed+0x6d2b79f5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t^=t+Math.imul(t^t>>>7,61|t);return ((t^t>>>14)>>>0)/4294967296;};}
 /** Union straight runs of at least three. Crossing L and T runs count each chip once. */
@@ -1181,7 +1199,7 @@ function m3Gravity(s,hits){const gone=new Set(hits),from=Array(60).fill(0);for(l
 function m3Ensure(s,notify){if(m3Legal(s.board).length)return false;s.board=m3Fresh(s.rng);s.reshuffles++;if(notify){toast('A gentle stir. Fresh paths, no move spent.');announce('The kiln stirred the chips. No move spent.');}return true;}
 function m3Create(n,seed){const def=m3Definition(n),rng=m3Random(seed===undefined?def.seed:seed);return {def,rng,board:m3Fresh(rng),moves:def.moves,collected:Array(7).fill(0),selected:-1,phase:'idle',age:0,hits:[],from:[],chain:0,cascades:0,cleared:0,reshuffles:0};}
 /** Keep original copy byte-for-byte outside this new mode and its two transitions. */
-function modeCopy(){if(mode==='seek'){$('loss').querySelector('p').textContent='The treasures will wait. One life spent.';$('retry').textContent='Seek this scene again';$('win').querySelector('h1').textContent='Every treasure rekindled!';$('win').querySelector('p').innerHTML=level===29?'The atelier is glowing.<br>Next, another mosaic picture is waiting.':'A warm eye and a patient heart.<br>Another atelier is waiting.';$('next').textContent=level===29?'Return to pictures':'Next atelier';return;}const match=mode==='match3';$('loss').querySelector('p').textContent=match?'The kiln still needs a few inks. One life spent.':'Five embers are waiting for a path. One life spent.';$('retry').textContent=match?'Try this kiln again':'Try a fresh picture';$('win').querySelector('h1').textContent=match?'A well-fed kiln!':'A lovely feast!';$('win').querySelector('p').innerHTML=level===9?'The embers are full.<br>Next, swap glass chips and feed the kiln with matching inks.':level===19?'The kiln is glowing.<br>Next, seek hidden treasures in the busy atelier.':match?'Those lovely inks warmed the hearth.<br>Another kiln is waiting.':'The embers are full.<br>Another little wonder is waiting.';$('next').textContent=level===9?'Try the matching kiln':level===19?'Seek the atelier':match&&level<19?'Next kiln':'Next picture';}
+function modeCopy(){const labels={mosaic:'Picture',match3:'Matching kiln',seek:'Atelier',memory:'Pairs by the hearth',difference:'Two little wonders'};$('loss').querySelector('p').textContent=mode==='mosaic'?'Five embers are waiting for a path. One life spent.':'The little wonders will wait. One life spent.';$('retry').textContent='Try this level again';$('win').querySelector('h1').textContent='A little wonder rekindled!';$('win').querySelector('p').textContent='Another little wonder is waiting.';$('next').textContent='Next level';$('banner').textContent='Level '+(level+1)+' · '+labels[mode];}
 /** Reuse the existing frame, life gate, fit law and dialogs. */
 function m3Load(){m3=m3Create(level+1);chips=[];chunks=[];columns=[[],[],[],[]];$('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Feed the kiln';$('banner').textContent='Level '+(level+1)+' · beginner';canvas.setAttribute('aria-label','Matching kiln. Use arrow keys and Space, tap two neighboring chips, or drag.');canvas.tabIndex=0;$('hint').textContent='Tap neighbors or drag. Match 3 inks to feed the kiln.';m3UI();fit();announce('Level '+(level+1)+'. Feed the kiln. '+m3.moves+' moves.');}
 /** Goals update only at state boundaries, never allocating DOM on each frame. */
@@ -1244,7 +1262,7 @@ function seekAttemptSeed(){let seed=crypto.getRandomValues(new Uint32Array(1))[0
 let seek=null;
 /** Beginner gives five targets first, then one more every other level. */
 const SEEK_BEGINNER={firstCount:5,levelsPerTarget:2,firstSeconds:225,secondsPerTarget:35};
-function seekDefinition(n){const d=SEEK_BEGINNER,count=d.firstCount+Math.floor((n-21)/d.levelsPerTarget);return {level:n,count,seconds:d.firstSeconds+(count-d.firstCount)*d.secondsPerTarget,tier:'beginner',seed:Math.imul(n,7919)>>>0};}
+function seekDefinition(n){const d=endlessDefinition(n);return {level:n,count:d.seekCount,seconds:d.seekSeconds,tier:'beginner',seed:d.seed};}
 /** WCAG relative luminance is used numerically, not as an accessibility claim. */
 function seekLuma(hex){const c=hex.match(/\w\w/g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));return c[0]*.2126+c[1]*.7152+c[2]*.0722;}
 const seekLum=M3_INKS.map(seekLuma);
@@ -1338,7 +1356,7 @@ let seekLoadTicket=0;
 function loadSeekPainting(n){
  if(seekPaintingLoads.has(n))return seekPaintingLoads.get(n);
  const pending=(async()=>{
-  const name=SEEK_PAINTINGS[n-21];if(!name)throw new Error('Unknown seek room');
+  const name=SEEK_PAINTINGS[endlessDefinition(n).k];if(!name)throw new Error('Unknown seek room');
   const image=await seekImage('assets/seek/'+name+'.jpg');seekPaintStats.decodes++;
   const art=document.createElement('canvas');art.width=600;art.height=450;const ac=art.getContext('2d',{willReadFrequently:true});
   const scale=Math.max(600/image.naturalWidth,450/image.naturalHeight),w=image.naturalWidth*scale,h=image.naturalHeight*scale;
@@ -1376,7 +1394,7 @@ function seekGenerate(n){
   if(!accepted)throw new Error('No honest painted placement for level '+n+' subject '+wanted[i]);
  }
  for(const t of targets){t.audit=seekMeasure(t,owners);if(t.audit.visible<SEEK_RULES.visible||t.audit.qualified<SEEK_RULES.qualified)throw new Error('Painted seek findability invariant failed');let best=Infinity;for(const c of t.cells){const x=c.x+c.w/2,y=c.y+c.h/2,p=Math.floor(y)*600+Math.floor(x);if(owners[p]!==t.id)continue;const d=(x-(t.x+8*t.size))**2+(y-(t.y+7*t.size))**2;if(d<best){best=d;t.anchor={x,y};}}delete t.under;}
- const signature=JSON.stringify([SEEK_PAINTINGS[n-21],objects.map(o=>[o.subject,o.size,o.x,o.y,o.palette,o.target?o.cells.map(c=>c.ink):null])]);return {def,placementSeed,objects,targets,owners,art,signature};
+ const signature=JSON.stringify([SEEK_PAINTINGS[endlessDefinition(n).k],objects.map(o=>[o.subject,o.size,o.x,o.y,o.palette,o.target?o.cells.map(c=>c.ink):null])]);return {def,placementSeed,objects,targets,owners,art,signature};
 }
 /** Every load is a fresh layout. Only decoded source art remains cached. */
 function seekScene(n){const s=seekGenerate(n);seekStats.builds++;return s;}
@@ -1425,7 +1443,7 @@ function seekDraw(){const s=seek;if(!s){ctx.save();ctx.fillStyle='#432718';ctx.f
 canvas.addEventListener('pointerup',e=>{if(mode==='seek')seekTap(e.clientX,e.clientY);});
 document.addEventListener('visibilitychange',()=>{if(seek)seek.stamp=performance.now();});
 /** Retry this scene without erasing the run, behind the existing warm confirmation. */
-$('seek-restart').onclick=()=>openPanel($('seek-confirm'));
+$('seek-restart').onclick=()=>{$('seek-confirm').querySelector('p').textContent='The same treasures will wait. Reset the ember time and five forgiving slips?';openPanel($('seek-confirm'));};
 $('seek-cancel').onclick=()=>closePanel($('seek-confirm'));
 $('seek-again').onclick=()=>{closePanel($('seek-confirm'));load();};
 
@@ -1463,21 +1481,102 @@ let polishRecords=polishRead('kindling-records',{}),polishLosses=polishRead('kin
 /** Count losses across retries, not just the final successful attempt. */
 function polishLoss(){const key=String(level+1);polishLosses[key]=(Number(polishLosses[key])||0)+1;writeSaved('kindling-losses',JSON.stringify(polishLosses));}
 /** Store each best independently so fast and careful attempts both matter. */
-function polishRecord(){const key=String(level+1),old=polishRecords[key]||{},r={...old,cleared:true};if(mode==='seek'&&seek){r.time=Math.min(old.time??Infinity,Math.round((seek.scene.def.seconds*1000-seek.left)/1000));r.slips=Math.min(old.slips??Infinity,seek.strikes);}else if(mode==='match3'&&m3){r.moves=Math.min(old.moves??Infinity,m3.def.moves-m3.moves);}else r.losses=Math.min(old.losses??Infinity,Number(polishLosses[key])||0);polishRecords[key]=r;delete polishLosses[key];writeSaved('kindling-records',JSON.stringify(polishRecords));writeSaved('kindling-losses',JSON.stringify(polishLosses));let note=$('best-record');if(!note){note=document.createElement('p');note.id='best-record';$('win').insertBefore(note,$('next'));}note.textContent='Best: '+polishRecordText(r);}
+function polishRecord(){const key=String(level+1),old=polishRecords[key]||{},r={...old,cleared:true};if(mode==='seek'&&seek){r.time=Math.min(old.time??Infinity,Math.round((seek.scene.def.seconds*1000-seek.left)/1000));r.slips=Math.min(old.slips??Infinity,seek.strikes);}else if((mode==='memory'||mode==='difference')&&extra){r.time=Math.min(old.time??Infinity,Math.round(extra.elapsed/1000));r.slips=Math.min(old.slips??Infinity,extra.misses);}else if(mode==='match3'&&m3){r.moves=Math.min(old.moves??Infinity,m3.def.moves-m3.moves);}else r.losses=Math.min(old.losses??Infinity,Number(polishLosses[key])||0);polishRecords[key]=r;delete polishLosses[key];writeSaved('kindling-records',JSON.stringify(polishRecords));writeSaved('kindling-losses',JSON.stringify(polishLosses));let note=$('best-record');if(!note){note=document.createElement('p');note.id='best-record';$('win').insertBefore(note,$('next'));}note.textContent='Best: '+polishRecordText(r);}
 /** Compact strings are shared by end moments and the gallery. */
 function polishRecordText(r){return r.time!==undefined?r.time+'s · '+r.slips+' slips':r.moves!==undefined?r.moves+' moves':r.losses+' lives lost';}
 /** Titles reuse existing room and picture names, not new paintings or lore assets. */
-function polishTitle(){return mode==='seek'?['The Hearth Room','The Quiet Workshop','The Walled Garden','The Old Boathouse','The Lamplit Library','The Winter Pantry','The Lantern Harbor','The Whispering Forest','The Dusty Attic','The Great Hall'][level-20]:mode==='match3'?"The Inkkeeper's Kiln":pictureForLevel(level).title;}
+function polishTitle(){const d=endlessDefinition(level+1);return mode==='seek'||mode==='difference'?['The Hearth Room','The Quiet Workshop','The Walled Garden','The Old Boathouse','The Lamplit Library','The Winter Pantry','The Lantern Harbor','The Whispering Forest','The Dusty Attic','The Great Hall'][d.k]:mode==='memory'?'Pairs by the hearth':mode==='match3'?"The Inkkeeper's Kiln":pictureForLevel(level).title;}
 /** The card never blocks input or starts a second timer. */
 function polishRoomCard(){clearTimeout(polishCardTimer);let card=$('room-card');if(!card){card=document.createElement('button');card.id='room-card';card.onclick=()=>card.hidden=true;$('game').append(card);}card.textContent=polishTitle();card.setAttribute('aria-label',card.textContent+'. Dismiss room title');card.hidden=false;polishCardTimer=setTimeout(()=>{card.hidden=true;},2600);polishOpened++;}
 /** Lazy gallery canvases reuse committed pictures and load only unlocked rooms. */
-async function polishGallery(){const box=$('gallery-grid');box.replaceChildren();const keys=Object.keys(polishRecords).filter(k=>polishRecords[k].cleared).sort((a,b)=>a-b);if(!keys.length){box.textContent='Clear a level to keep its little wonder here.';return;}for(const key of keys){const n=Number(key),r=polishRecords[key],item=document.createElement('figure'),caption=document.createElement('figcaption');caption.textContent='Level '+n+' · '+polishRecordText(r);if(n>=21&&n<=30){try{await loadSeekPainting(n);const c=document.createElement('canvas');c.width=240;c.height=180;c.getContext('2d').drawImage(seekPaintings.get(n),0,0,240,180);item.append(c);}catch(error){const p=document.createElement('p');p.textContent='Painting is resting. Reopen the gallery to retry.';item.append(p);}}else if(n<=10||n>=31){const map=coarsePicture(pictureForLevel(n-1)),c=document.createElement('canvas');c.width=240;c.height=160;const g=c.getContext('2d'),h=160/map.rows.length,w=240/map.rows[0].length;map.rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){g.fillStyle=map.forged?FORGE_INKS[Number(ch)]:map.painted?painted.inks[Number(ch)]:COLORS[Number(ch)];g.fillRect(x*w,y*h,w+.1,h+.1);}}));item.append(c);}else{const p=document.createElement('p');p.textContent="The Inkkeeper's Kiln";item.append(p);}item.append(caption);box.append(item);}}
+let galleryTicket=0;
+/** Paginate unlocked clears so long runs never mount thousands of paintings.
+ * @param {number} page Zero-based gallery page. @returns {Promise<void>} Page rendering.
+ */
+async function polishGallery(page=0){
+ const ticket=++galleryTicket,box=$('gallery-grid'),keys=Object.keys(polishRecords).filter(k=>polishRecords[k].cleared).sort((a,b)=>Number(a)-Number(b)),pages=Math.max(1,Math.ceil(keys.length/20));page=Math.max(0,Math.min(pages-1,Math.floor(page)));box.replaceChildren();
+ if(!keys.length){box.textContent='Clear a level to keep its little wonder here.';return;}
+ const nav=document.createElement('nav');nav.style.gridColumn='1 / -1';const previous=document.createElement('button'),next=document.createElement('button'),label=document.createElement('p');previous.textContent='Previous wonders';next.textContent='More wonders';previous.disabled=page===0;next.disabled=page+1>=pages;previous.onclick=()=>polishGallery(page-1);next.onclick=()=>polishGallery(page+1);label.textContent=keys.length+' cleared wonders · Page '+(page+1)+' of '+pages;nav.append(label,previous,next);box.append(nav);
+ for(const key of keys.slice(page*20,page*20+20)){if(ticket!==galleryTicket)return;const n=Number(key),r=polishRecords[key],d=endlessDefinition(n),item=document.createElement('figure'),caption=document.createElement('figcaption');caption.textContent='Level '+n+' · '+polishRecordText(r);
+ if(d.mode==='seek'||d.mode==='difference'){try{await loadSeekPainting(n);if(ticket!==galleryTicket)return;const c=document.createElement('canvas');c.width=240;c.height=180;c.getContext('2d').drawImage(seekPaintings.get(n),0,0,240,180);item.append(c);}catch(error){const p=document.createElement('p');p.textContent='Painting is resting. Reopen the gallery to retry.';item.append(p);}}
+ else if(d.mode==='mosaic'){const map=coarsePicture(pictureForLevel(n-1)),c=document.createElement('canvas');c.width=240;c.height=160;const g=c.getContext('2d'),h=160/map.rows.length,w=240/map.rows[0].length;map.rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){g.fillStyle=map.forged?FORGE_INKS[Number(ch)]:map.painted?painted.inks[Number(ch)]:COLORS[Number(ch)];g.fillRect(x*w,y*h,w+.1,h+.1);}}));item.append(c);}
+ else{const p=document.createElement('p');p.textContent=d.mode==='memory'?'Pairs by the hearth':"The Inkkeeper's Kiln";item.append(p);}item.append(caption);box.append(item);
+ }
+}
 /** Gallery navigation is separate from progression and cannot unlock a level. */
 function polishShell(){const dialog=document.createElement('dialog');dialog.id='gallery';dialog.innerHTML='<h2>Little wonders</h2><div id="gallery-grid"></div><button id="gallery-close">Back to the hearth</button>';$('game').after(dialog);$('gallery-close').onclick=()=>closePanel(dialog);const button=document.createElement('button');button.textContent='Gallery';button.onclick=()=>{closePanel($('prefs'));openPanel(dialog);polishGallery();};$('prefs').querySelector('.settings-actions').prepend(button);}
 polishShell();
 
 /** Read-only instrumentation supports live checks without granting a solve or state mutation shortcut. */
-window.kindling={snapshot:()=>({polish:{records:JSON.parse(JSON.stringify(polishRecords)),opened:polishOpened,sound:polish.sound,reduce:polish.reduce,gesture:polish.gesture,sounds:polish.sounds,hints:polish.hints,finds:polish.finds},mode,tokens:{build:SEEK_BUILD,...seekTokenStats},seekAssets:{...seekPaintStats,cachedLevels:[...seekPaintings.keys()]},seek:mode==='seek'&&seek?{definition:seek.scene.def,placementSeed:seek.scene.placementSeed,visibleIds:seek.scene.targets.filter(t=>!seek.found.has(t.id)).map(t=>t.id),objectCount:seek.scene.objects.length,remainingMs:seek.left,strikes:seek.strikes,found:[...seek.found],signature:seek.scene.signature,rules:SEEK_RULES,stats:{...seekStats},paintings:{...seekPaintStats},targets:seek.scene.targets.map(t=>({id:t.id,subject:FORGE_SUBJECTS[t.subject].name,anchor:t.anchor,audit:t.audit}))}:null,match3:mode==='match3'?{definition:m3.def,board:m3.board.slice(),moves:m3.moves,collected:m3.collected.slice(),phase:m3.phase,chain:m3.chain,cascades:m3.cascades,cleared:m3.cleared,reshuffles:m3.reshuffles}:null,forge:{...forgeStats,current:pictureForLevel(level).forge||null},deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:visiblePigmentRun(stock),offstage:stock.slice(visiblePigmentRun(stock).length),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:pictureForLevel(level).tier,tierParameters:TIERS[pictureForLevel(level).tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:pictureForLevel(level).title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
+window.kindling={endlessAudit,definition:endlessDefinition,snapshot:()=>({polish:{records:JSON.parse(JSON.stringify(polishRecords)),opened:polishOpened,sound:polish.sound,reduce:polish.reduce,gesture:polish.gesture,sounds:polish.sounds,hints:polish.hints,finds:polish.finds},mode,tokens:{build:SEEK_BUILD,...seekTokenStats},seekAssets:{...seekPaintStats,cachedLevels:[...seekPaintings.keys()]},seek:mode==='seek'&&seek?{definition:seek.scene.def,placementSeed:seek.scene.placementSeed,visibleIds:seek.scene.targets.filter(t=>!seek.found.has(t.id)).map(t=>t.id),objectCount:seek.scene.objects.length,remainingMs:seek.left,strikes:seek.strikes,found:[...seek.found],signature:seek.scene.signature,rules:SEEK_RULES,stats:{...seekStats},paintings:{...seekPaintStats},targets:seek.scene.targets.map(t=>({id:t.id,subject:FORGE_SUBJECTS[t.subject].name,anchor:t.anchor,audit:t.audit}))}:null,match3:mode==='match3'?{definition:m3.def,board:m3.board.slice(),moves:m3.moves,collected:m3.collected.slice(),phase:m3.phase,chain:m3.chain,cascades:m3.cascades,cleared:m3.cleared,reshuffles:m3.reshuffles}:null,forge:{...forgeStats,current:pictureForLevel(level).forge||null},deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:visiblePigmentRun(stock),offstage:stock.slice(visiblePigmentRun(stock).length),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:pictureForLevel(level).tier,tierParameters:TIERS[pictureForLevel(level).tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:pictureForLevel(level).title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
 /** Start only after both owned art sources decode, then reuse all existing game rules. */
+
+/** Endless parameters depend only on displayed level, never on saved clear count.
+ * @param {number} n Positive safe displayed level.
+ * @returns {object} Bounded six-genre definition.
+ */
+function endlessDefinition(n){
+ const slot=(n-1)%60,block=Math.floor(slot/10),k=slot%10,cycle=Math.floor((n-1)/60),rise=Math.min(5,cycle);
+ const modes=['mosaic','match3','seek','memory','difference','mosaic'];
+ return {level:n,slot,block,k,cycle,rise,mode:modes[block],room:21+k,
+ pairs:[6,6,8,8,10,10,12,12,15,15][Math.min(9,k+rise)],
+ differences:Math.min(6,3+Math.floor(k/3)+Math.floor(rise/2)),tint:80-3*rise-Math.floor(k/3),
+ seekCount:Math.min(12,5+Math.floor(k/2)+rise),seekSeconds:225+35*Math.floor(k/2)+15*rise,
+ mosaicTier:Math.min(4,Math.floor(k/2)+Math.floor(rise/2)),chipCap:30-2*rise,grandExtraThreshold:10-2*rise,seed:Math.imul(n,7919)>>>0};
+}
+/** New attempts have fresh layouts while a supplied seed reproduces the entire board.
+ * @param {number} n Displayed level. @param {number} seed Attempt seed.
+ * @returns {object} Shuffled pair identities.
+ */
+function memoryDefinition(n,seed){const d=endlessDefinition(n),rng=m3Random(seed),cards=[];for(let p=0;p<d.pairs;p++)cards.push(p,p);for(let i=cards.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}return {cards,cols:d.pairs<=8?4:d.pairs<=12?6:6,seed};}
+let extra=null,extraTicket=0;
+/** Mount semantic cards and room controls without changing mosaic geometry. */
+/** Feedback uses the existing sound gate and never covers an unfound target.
+ * @param {HTMLElement} parent Found card or room pane.
+ * @param {number} x Horizontal room point. @param {number} y Vertical room point.
+ * @param {boolean} room Whether coordinates belong to the 600 by 450 room.
+ */
+function extraSpark(parent,x=0,y=0,room=false){if(polish.reduce)return;const star=document.createElement('span');star.className='extra-sparkle';star.setAttribute('aria-hidden','true');star.textContent='✦';if(room){const s=Math.min(parent.clientWidth/600,parent.clientHeight/450);star.style.left=((parent.clientWidth-600*s)/2+x*s)+'px';star.style.top=((parent.clientHeight-450*s)/2+y*s)+'px';}parent.append(star);setTimeout(()=>star.remove(),650);}
+function extraShell(){const stage=document.createElement('section');stage.id='endless-stage';stage.setAttribute('aria-label','Puzzle board');const info=document.createElement('section');info.id='endless-info';info.innerHTML='<p id="endless-count" aria-live="polite"></p><button id="endless-retry">Look afresh</button>';$('game').append(stage,info);$('endless-retry').onclick=()=>{$('seek-confirm').querySelector('p').textContent='This level will wait. Begin a fresh layout and reset the five forgiving misses?';openPanel($('seek-confirm'));};}
+/** Decode failures leave controls inert and spend no life. Navigation invalidates tickets. */
+async function extraLoad(){
+ const n=level+1,ticket=++extraTicket,d=endlessDefinition(n);extra=null;chips=[];chunks=[];columns=[[],[],[],[]];$('slots').replaceChildren();$('stacks').replaceChildren();$('endless-stage').replaceChildren();$('endless-count').textContent='Warming the painting. No life spent.';$('chapter').textContent=d.mode==='memory'?'Pairs by the hearth':'Two little wonders';$('hint').textContent='Five misses are forgiven. Look afresh asks before restarting.';fit();
+ try{if(d.mode==='memory')await loadSeekTokens();else await loadSeekPainting(d.room);if(level+1!==n||mode!==d.mode||ticket!==extraTicket)return;
+ const seed=seekAttemptSeed();extra={def:d,seed,found:new Set(),open:[],misses:0,turns:0,wait:0,quiet:0,stamp:performance.now(),elapsed:0,error:null,hint:false};
+ if(mode==='memory'){Object.assign(extra,memoryDefinition(n,seed));memoryMount();}else{Object.assign(extra,differenceBuild(d,seed));differenceMount();}extraUI();fit();
+ }catch(error){if(level+1!==n||mode!==d.mode||ticket!==extraTicket)return;extra=null;$('endless-stage').textContent='The painting is resting.';$('endless-count').textContent='Could not load or decode this painting. No life spent. Look afresh to retry.';announce('Painting unavailable. No life spent.');}
+}
+/** The ink variant carries a visible label as well as color, never color alone. */
+function memoryMount(){const s=extra,root=$('endless-stage');root.className='pair-grid';root.style.setProperty('--pair-cols',s.cols);s.cards.forEach((pair,i)=>{const b=document.createElement('button');b.className='pair-card';b.dataset.card=i;b.setAttribute('aria-label','Card '+(i+1)+', face down');b.onclick=()=>memoryTap(i);root.append(b);});memoryRender();}
+/** Render only after a state change, not once per animation frame. */
+function memoryRender(){if(!extra||mode!=='memory')return;const s=extra;document.querySelectorAll('.pair-card').forEach((b,i)=>{const pair=s.cards[i],up=s.open.includes(i)||s.found.has(pair),fresh=s.found.has(pair)&&!b.classList.contains('paired');b.replaceChildren();b.classList.toggle('turned',up);b.classList.toggle('paired',s.found.has(pair));b.classList.toggle('extra-hint',s.hint&&!s.found.has(pair)&&pair===s.cards.find(p=>!s.found.has(p)));if(!up){b.textContent='✦';b.setAttribute('aria-label','Card '+(i+1)+', face down');return;}const c=document.createElement('canvas'),token=seekTokens.get(pair%12);c.width=100;c.height=90;const ac=c.getContext('2d'),scale=Math.min(96/token.width,70/token.height);if(pair>=12)ac.filter='hue-rotate(95deg)';ac.drawImage(token,(100-token.width*scale)/2,2,token.width*scale,token.height*scale);b.append(c);const label=document.createElement('small');label.textContent=(pair>=12?'Ink ':'')+FORGE_SUBJECTS[pair%12].name;b.append(label);if(fresh)extraSpark(b);b.setAttribute('aria-label','Card '+(i+1)+', '+label.textContent+(s.found.has(pair)?', paired':''));});}
+/** Two reveals are atomic. A sixth wrong pair, not a sixth card, spends one life.
+ * @param {number} i Card index. @returns {boolean} Whether a card was revealed.
+ */
+function memoryTap(i){const s=extra;if(!extraCanPlay()||s.wait||!Number.isInteger(i)||i<0||i>=s.cards.length||s.open.includes(i)||s.found.has(s.cards[i]))return false;s.quiet=0;s.hint=false;s.open.push(i);if(s.open.length===2){s.turns++;const [a,b]=s.open;if(s.cards[a]===s.cards[b]){s.found.add(s.cards[a]);s.open=[];polishTone(660+s.found.size*24);if(s.found.size===s.def.pairs)extraWin();}else{s.misses++;s.wait=performance.now()+(polish.reduce?900:1100);if(s.misses>5)seekFail('The cards will wait.');}}memoryRender();extraUI();return true;}
+/** Pure difference placement measures the original and altered raster, not a guessed palette.
+ * @param {object} d Definition. @param {number} seed Attempt seed.
+ * @returns {object} Altered room, nonoverlapping patches and actual-pixel audits.
+ */
+function differenceBuild(d,seed){const original=seekPaintings.get(d.room),altered=document.createElement('canvas');altered.width=600;altered.height=450;const ac=altered.getContext('2d',{willReadFrequently:true});ac.drawImage(original,0,0);const rng=m3Random(seed),spots=[],positions=[];for(let y=0;y<2;y++)for(let x=0;x<3;x++)positions.push({x:30+x*190+Math.floor(rng()*12),y:32+y*215+Math.floor(rng()*12)});for(let i=positions.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[positions[i],positions[j]]=[positions[j],positions[i]];}
+ for(let i=0;i<d.differences;i++){const p={...positions[i],w:112,h:112,id:i},im=ac.getImageData(p.x,p.y,p.w,p.h),before=new Uint8ClampedArray(im.data);let luma=0;for(let q=0;q<before.length;q+=4)luma+=.2126*before[q]+.7152*before[q+1]+.0722*before[q+2];const direction=luma/(p.w*p.h)>127?-1:1;let sum=0,visible=0;for(let q=0;q<before.length;q+=4){let change=0;for(let c=0;c<3;c++){im.data[q+c]=Math.max(0,Math.min(255,before[q+c]+direction*d.tint));change+=Math.abs(im.data[q+c]-before[q+c]);}sum+=change/3;if(change/3>=32)visible++;}p.audit={meanRGB:sum/(p.w*p.h),fraction:visible/(p.w*p.h),minimumMean:40,minimumFraction:.75,logicalSide:112};if(p.audit.meanRGB<40||p.audit.fraction<.75)throw new Error('Difference contrast validation failed');ac.putImageData(im,p.x,p.y);spots.push(p);}return {original,altered,spots};}
+/** Both panes contain the whole painting. Hit geometry uses the same contain transform. */
+function differenceMount(){const root=$('endless-stage');root.className='difference-panes';['original','altered'].forEach((key,i)=>{const b=document.createElement('button');b.className='difference-pane';b.setAttribute('aria-label',(i?'Changed':'Original')+' room. Tap a difference.');const c=document.createElement('canvas');c.width=600;c.height=450;b.append(c);b.onclick=e=>differenceTap(e.clientX,e.clientY,b);root.append(b);});differenceRender();}
+/** Marks do not cover untouched differences and respect reduced motion. */
+function differenceRender(){if(!extra||mode!=='difference')return;const s=extra;document.querySelectorAll('.difference-pane canvas').forEach((c,i)=>{const ac=c.getContext('2d');ac.clearRect(0,0,600,450);ac.drawImage(i?s.altered:s.original,0,0);for(const p of s.spots){if(!s.found.has(p.id)&&(!s.hint||p.id!==s.spots.find(t=>!s.found.has(t.id))?.id))continue;ac.strokeStyle=s.found.has(p.id)?'#79fff0':'#ffe5a0';ac.lineWidth=5;ac.strokeRect(p.x-4,p.y-4,p.w+8,p.h+8);}});}
+/** Correct contain offsets ensure letterboxes never count as incorrect taps. */
+function differenceTap(clientX,clientY,pane){if(!extraCanPlay())return false;const r=pane.getBoundingClientRect(),scale=Math.min(r.width/600,r.height/450),x=(clientX-r.left-(r.width-600*scale)/2)/scale,y=(clientY-r.top-(r.height-450*scale)/2)/scale;if(x<0||y<0||x>600||y>450)return false;const s=extra,p=s.spots.find(p=>x>=p.x-8&&x<=p.x+p.w+8&&y>=p.y-8&&y<=p.y+p.h+8);if(p&&s.found.has(p.id))return false;s.quiet=0;s.hint=false;if(p){s.found.add(p.id);document.querySelectorAll('.difference-pane').forEach(b=>extraSpark(b,p.x+p.w/2,p.y+p.h/2,true));polishTone(690+s.found.size*30);if(s.found.size===s.def.differences)extraWin();}else if(++s.misses>5)seekFail('The little differences will wait.');differenceRender();extraUI();return !!p;}
+/** One gate is shared by pointer, keyboard buttons, timer and life lock. */
+function extraCanPlay(){return extra&&!won&&!lost&&!locked&&!document.querySelector('dialog[open]')&&refreshLives()>0;}
+/** New genres are untimed. Quiet hints pause in dialogs and hidden tabs. */
+function extraTick(){if(!extra)return;const s=extra,now=performance.now(),dt=Math.max(0,now-s.stamp);s.stamp=now;if(!extraCanPlay()||document.hidden)return;s.elapsed+=dt;s.quiet+=dt;if(mode==='memory'&&s.wait&&now>=s.wait){s.open=[];s.wait=0;memoryRender();}if(s.quiet>=45000&&!s.hint){s.hint=true;polish.hints++;if(mode==='memory')memoryRender();else differenceRender();}}
+/** Compact progress is live text; no timer pressures memory learning. */
+function extraUI(){if(!extra)return;const s=extra;$('endless-info').classList.toggle('extra-pressure',s.misses>=4&&!won&&!lost);$('endless-count').textContent=s.found.size+' / '+(mode==='memory'?s.def.pairs:s.def.differences)+' '+(mode==='memory'?'pairs':'differences')+' found · '+Math.max(0,5-s.misses)+' forgiving misses left';}
+/** Every tenth clear and sixtieth clear replaces a fixed ending. */
+function extraWin(){won=true;metrics.wins++;openPanel($('win'));}
+/** Fit audit returns model and DOM geometry, never a screenshot. */
+function endlessAudit(){const s=extra,root=$('endless-stage'),r=root.getBoundingClientRect(),cards=[...document.querySelectorAll('.pair-card')].map(b=>{const q=b.getBoundingClientRect();return {x:q.x,y:q.y,w:q.width,h:q.height,inside:q.left>=r.left-.1&&q.right<=r.right+.1&&q.top>=r.top-.1&&q.bottom<=r.bottom+.1};}),panes=[...document.querySelectorAll('.difference-pane')].map(b=>{const q=b.getBoundingClientRect(),scale=Math.min(q.width/600,q.height/450);return {w:q.width,h:q.height,patchCSS:112*scale};});return {definition:endlessDefinition(level+1),seed:s?.seed,cards,panes,found:s?[...s.found]:[],misses:s?.misses,wait:s?.wait,spots:s?.spots?.map(p=>({...p})),identities:s?.cards?.slice(),error:!s,elapsed:s?.elapsed};}
+extraShell();
+
 Promise.all([loadPainted(),loadCastleArt()]).then(()=>{load();requestAnimationFrame(frame);}).catch(error=>window.KindlingBoot.fail(error.message));
 </script></body></html>
