@@ -1,52 +1,68 @@
-# Ember snapshot
+# Ember snapshot: endless Kindling
 
-December 15, 2026. Kindling complete owner-delegated polish pass.
+Updated December 15, 2026. Single dependency-free index.html, inline CSS/JS, static GitHub Pages. No service worker, analytics or runtime packages. Credit remains "Designed and Made by Relic & Ember Studios".
 
-## Live and repository
+## Authority and commits
 
-https://thefoundationsofgaming.github.io/kindling/index.html?level=21
-https://github.com/thefoundationsofgaming/kindling
+Owner: "I want the game to have an unlimited amount of levels"; chose B, endless from level one with no fixed arc; "Both a and b" approves memory pairs and spot the difference. Later B explicitly authorizes deployment with three visual checks unverified, pending his real iPhone verdict. The five separate delegated improvements are not included.
 
-Single inline index.html, zero dependencies, static Pages. DESIGN.md remains append-only; full polish rulings, exact owner requests, per-file payload table and final evidence appended in bf3c6270c9e5ec9b4dcf01f49d42e21aaba5b4aa. This snapshot is intentionally its own commit.
+Rollback main HEAD: 02f177c3d1a4f202c1798136bec9576035d1fecb.
+Engine: a8778a7ac1b52a0367224bdafdabe00631bfa290.
+Append-only canon: 7b54baa0606e57d539ca72e5f6b269d96a853a11.
+This snapshot is committed separately after those changes. Engine readback equals all 157178 candidate characters; full pinned-range canon readback equals original 221642-character prefix plus the 12721-character appendix. Existing canon was not rewritten.
 
-## Ordered implementation history
+## Endless structure
 
-1. Seek feedback: d9290c1a7f9a280aa686151dbca2234d6be3325b
-2. Mosaic and match-3 feedback: 0d7ae98d4ff96fc2bb5fc1a4c8e86a0b514e1dd2
-3. Room cards, gallery and records: 8f17382bd034c258e60691ba51245056c3d31cd8
-4. Smaller token sources: 98cd0f068467bcc9b1dafa8d02c049c72547feba
-5. Existing-art icons: f769519e0482fae0d7a5de6301800cb8f8bf653e
-6. Manifest: ef056329e1e87033acb9cdd0fb0670adc37a8004
-7. Manifest links and compact landscape preferences: a30a7b336321f7df98f85749d257a66c40803961
-8. Smaller rooms: af309eae402c31e0539989af68391422bce4062c
-9. Pressure contrast protection: 1e441301576ad4fb9c667870bdf3247ef3f247cf
+Repeat six blocks of ten forever: mosaic 1-10, match-3 11-20, seek 21-30, memory pairs 31-40, spot the difference 41-50, forged mosaic 51-60. The forged move from 41-50 is Ember's delegated ruling, the owner's to overrule. Chapter celebration every ten, larger cycle celebration every sixty, no final level. Any positive safe decimal integer works with ?level=N or ?lvl=N; invalid values fall back to saved index. Existing saves are not renumbered or discarded. Level 21 remains seek.
 
-## Shipped
+## Exact bounded curves
 
-Seek synthesized gesture-gated chime, find sparkles, one quiet-45-second hint per attempt, gentle last-30-second pressure with target-neighborhood contrast protection, and four-slip marks. Mosaic crumble/pop/glow, capacity warning on four of five real commitment slots, finished-picture pan/shine/Forged stamp. Match-3 rising counted cascade chimes, invalid-swap wiggle, low-move pressure and ink bottles. Room cards, actual-clear gallery using existing art, independent meaningful bests and persisted sound/reduce-motion settings. Old saves preserved without progress migration. Legacy clear history is not invented. New bests start recording now. Existing credit preserved.
+n is displayed level, k=(n-1)%10, r=min(5,floor((n-1)/60)). Difficulty plateaus after five completed cycles, starting the sixth cycle at 301. Each local ten-slot ramp still repeats.
 
-Manifest fullscreen declaration, existing-hearth-art icons 192 and 512 pixels, Apple touch metadata. No service worker, offline cache, external audio, dependencies, new art, user-facing version numbers, rules/budgets/timer changes or weaker cutout/findability thresholds. New helpers carry JSDoc and intent comments. No offline codes from the linked Pixel 9a.
+- Mosaic/forged tier index min(4,floor(k/2)+floor(r/2)); chip cap 30-2*r, minimum cap20. Quick38x25=950 cells; grand75x50=3750. Grand when (n-1)%3===0 or when r>0, n%3===2 and k>=10-2*r. At cap seven local slots are grand. First three authored heroes remain. Forge ordinal n-1 preserves stable seeded composition across the added size rhythm.
+- Minimum-ten rule retains the owner's existing whole-pigment exception: if the ENTIRE exact pigment supply is under ten, one smaller chip keeps it intact. Dragon9,9,9 and boba9,8,2 remain legal. Larger pigment supplies never strand tails1-9. No merging/recoloring. Independent solveDeal witness still checks totals, minimum/maximum, front-only and exposed matching bites.
+- Match-3 need12+2*k+2*r per goal, two inks before k5 else three; moves max(48,52+5*k-3*r), floor48, needcap40. Invalid swaps free, cascades/reshuffles retained.
+- Seek count min(12,5+floor(k/2)+r), seconds225+35*floor(k/2)+15*r, cap440. Stable room k, level-seeded roster, fresh attempt placement. No distractors. Existing cutout/findability policy retained.
+- Memory pairs [6,6,8,8,10,10,12,12,15,15][min(9,k+r)], four columns through eight pairs then six, cap6x5. Twelve painted subjects plus labelled ink variants. Seeded fresh deck, gentle wrong-pair flip, five misses forgiven, sixth one life. Untimed.
+- Difference count min(6,3+floor(k/3)+floor(r/2)); brightness shift80-3*r-floor(k/3), floor62. Two complete stacked contained room copies, no crop. Nonoverlapping112x112 logical patches. Runtime raster validator: mean RGB delta>=40, at least75percent of patch pixels mean delta>=32. These thresholds are implemented but NOT independently visually measured. Either pane accepts the same region, letterboxes and already found regions do not spend misses. Five forgiven, sixth one life. Untimed.
 
-## Actual payload
+## Polish and guarantees
 
-All 22 delivered JPEGs shrank. Tokens 3679748 -> 2853125 bytes. Rooms 4234854 -> 2753244. Combined 7914602 -> 5606369. First seek artwork 4106423 -> 3130918 bytes, 23.8 percent less and about 3.13 MB decimal. Baseline was measured, not the rough 3.7 MB estimate. First seek counts one room and twelve sources, not the rest of the shell. Room art retains framing at 960 by 720 versus the 600 by 450 game raster. No subject refused to shrink. Early in-memory 2269721-byte estimate was superseded because JPEG exports were normalized; canceled oversize room candidates never landed. Full per-file before/after table is in canon.
+Found tones use existing sound/gesture gate. Sparkle analogues respect reduced motion. Targeted hint after45 quiet seconds, room cards, per-level records, confirmation before retry. New untimed genres use caution border/breathing at four misses, not target dim. Seek retains last-thirty-second pressure with target-neighborhood repaint. Saved sound/reduce-motion, livesmax10, one life per five minutes, zero-life lock, restart-from-one confirmation, four columns, five commitments and existing deadlock rules retained. Load/decode failure gives inert retryable error without life spent. Async ticket discards stale completion.
 
-## Final deployed evidence
+Memory requests only tokens; difference one room; seek tokens and its room; early mosaic no seek assets. Gallery mounts twenty cleared records per page, with endless mode routing and async navigation ticket.
 
-Clean-profile numeric raster tests preceded all private sign-in. Delivered twelve sources and probes 0.9, 0.75, 0.5: 48/48 pass unchanged four-pixel hole repair and total cap 32, main fraction threshold 0.98. Actual main fraction 1, no unexpected holes, interior loss, magenta residue or fallback; violet retained. Delivered repairs Bird 3, Butterfly 3, Boat 1, others 0; maximum per subject across probes four.
+## Verification method and results
 
-Thirty accepted fresh scenes, three per level 21 to 30. Targets only. Minimum visible 1, qualified 0.7007042253521126, qualifying contrast 1.5000111346674452. Thresholds unchanged: 0.8 visible, 0.7 qualified, 1.5 contrast, 10 CSS pixel hit target. Pressure dim changed 253593 background pixels and zero target-neighborhood pixels. Five correct anchor taps each removed one token to pristine room pixels; remaining tokens unchanged.
+The inherited profile remained pixel-tainted after ordinary GitHub sign-out and on a fresh signed-out document. No guard bypass or profile clearing. All measurement preceded new sign-in. A temporary complete no-raster integration variant used isolated kindling-integration-* storage and replaced only raster-dependent art construction with explicit fixtures. Real controls, engine steps, wins, records, Next, settings, persistence and public JPEG decoding ran. Fixtures/driver are not shipped. Production retains actual art constructors and validators. This is not physical iPhone or independent pixel evidence.
 
-Fresh 1 and 11: zero seek resources/decodes. Fresh 21: thirteen artwork resources, twelve decode/builds once, stable twelve-entry cache after 600 draws. No audio context or sound at untouched startup. One correct find produced one tone and sparkle event; sound-off suppressed tone, reduce-motion suppressed sparkles and timer animation. Hint absent at 44999 ms, once at 45000 ms and not repeated. Match fixture chain three produced three event tones and used one move, invalid swap no move.
+- Both scripts parse; zero em/en dashes added.
+- 20000 definitions: bounds and post300 plateau comparisons pass, including mosaic caps.
+- Every requested point 1,21,31,41,51,60,61,121,241,601,1201 won through controlled integrated input without life loss or captured errors.
+- 24 additional mosaic engine wins across cycles0-5, slots2,8,52,58, all solveDeal verified. Caps30,28,26,24,22,20. The sampled nine-pixel level2 chip is the inherited whole-pigment exception.
+- All real Next transitions10->11,20->21,30->31,40->41,50->51,60->61 ready with correct celebration. Actual match3 swaps clear20 with53 moves left in that run.
+- 112 DOM fit cases: sixteen levels across390x844,320x568,375x667,430x932,768x1024,1280x800,844x390. Visible measured controls/boards/panels/hint within viewport, no card overlap. Smallest capped card33.24x50.26 CSS pixels; proposed difference patch32.6926 CSS pixels. These are geometry only.
+- 1000 seeded memory decks reproduce with exact pairs; 1000 memory model wins and1000 difference hit-model wins. 1000 difference placement plans no overlap/outside, minimum room-edge margin30 logical pixels.
+- Six hundred greedy match3 sims,50 per level:11,20,71,80 win50/50;251 win49/50;260 win43/50;311,611,1211 win42/50;320,620,1220 win38/50. Supplied seeds repeat analogous capped slots. Bot policy rates, not human solve estimates.
+- Forced image-loader seam fetch/decode errors at31/41: all four retain10lives, show error, confirm and recover. This is fault injection, not an actual network outage.
+- Fresh-frame loader invocations:1 zero tokens/rooms;31 twelve tokens/zero rooms;41 one additional room/no additional tokens. Cached Resource Timing omitted some reuse; not cold-transfer counts. All12 token JPEGs and10 rooms separately decode.
+- Full isolated reload restores cleared221 as difference with record, and legacy21 as seek. Invalid jump links retain saved level. Original progress key unchanged by probes.
+- Gallery fixture5000clears:20 figures on both endpoint pages of250, last level10000.
+- Five misses no life; sixth one; post-loss input ignored; zero-life input locked. Integrated caution appears at four/five. Regeneration one per five minutes, max10.
+- Seek synthetic1000ms consumed1019.5ms including wall overhead; settings10000ms pause spends0; expiry one life. Hints after45s in all three search/pair modes. Untimed new modes do not expire. Muted sounds0, reduced-motion sparkles0, ordinary matched pair2sparkles. Hardware audio untested.
 
-Seven exact viewport sizes 390x844, 320x568, 375x667, 430x932, 768x1024, 1280x800, 844x390. All 21 mode bounds and 49 dialog checks fit, no document overflow or internal settings scroll. No canvas screenshots used for verification.
+## Deployment evidence at snapshot preparation
 
-Handler fixtures: first five slips free, sixth charges one life once, fresh retry and Seek again, cancel stability, restart level 1/lives 10, transitions 20 to 21 and 30 to 31, zero-life lock and five-minute regeneration. Transition tests were controlled state fixtures, not full natural solves. Records for all three modes persisted reload; gallery exactly matched test clears 1,11,21. Final reload preserved level 21, seek record, sound-off and reduce-on. Temporary test saves and instrumentation are not shipped.
+Engine Pages run49477851065 completed successfully for a8778a7ac1b52a0367224bdafdabe00631bfa290. Real deployed URLs21/31/41 show startup-ready. Capped330 has twelve seek targets;340 has fifteen pairs/thirty cards;350 has six differences;1201 initializes a capped mosaic. This is operational initialization, not visual approval. Final Pages confirmation for this snapshot belongs in the task report after committing.
 
-Same timing model m3Random(level*3127), 100 samples per level, orientation 8 to 15 seconds, per-target 14 to 28 plus 1.5 tap, 12 percent distraction chance 15 to 30 seconds. Each level 21 to 30 remains 100/100 within unchanged 225,225,260,260,295,295,330,330,365,365 second budgets. Generous on paper, no human guarantee.
+## Explicit unverified iPhone verdict
 
-Manifest HTTP 200 and linked, fullscreen, relative scope/start, correct actual icon dimensions. Zero service worker registrations and external scripts. Final gameplay deployment succeeded: https://github.com/thefoundationsofgaming/kindling/actions/runs/49469281640 . Source commits and delivered asset lengths/hashes read back. Canon prefix and append checked exactly after its commit.
+1. Painted memory-card readability.
+2. Difference findability against real pixels and true visual margins.
+3. Pressure-dim target protection.
 
-## Real iPhone remains
+Owner B accepts these three deployment risks; none is claimed passed. Also pending real iPhone: tap accuracy, orientation and safe areas/browser chrome, audio, reduced motion, frame pacing/memory and reload continuity. Revert to the rollback HEAD if the verdict requires it.
 
-Physical Safari sound/mute/volume, touch and drag comfort, search feel and recognition, perceived image quality, reduced-motion comfort, safe areas/browser chrome/rotation, frame pacing/memory and Add to Home Screen/fullscreen launch remain real-device judgments. No physical iPhone verification is claimed. Fresh retest link above. Pixel measurements must always precede private sign-in.
+Retest saved scene: https://thefoundationsofgaming.github.io/kindling/index.html?level=21
+Memory: https://thefoundationsofgaming.github.io/kindling/index.html?level=31
+Difference: https://thefoundationsofgaming.github.io/kindling/index.html?level=41
