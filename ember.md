@@ -1,68 +1,65 @@
 # Kindling working snapshot
 
-## December 15, 2026: the win is the room
-
-Relic freshly chose option A: grow the existing win panel into the between-levels room, not a second celebration. The choices below are Ember's delegated rulings, his to overrule. Build and report autonomously. The physical iPhone remains his visual verdict.
+December 15, 2026. The between-levels room now wears the levels' existing painted house. Relic asked for the same wood grain, look and feel. Ember's delegated rulings remain his to overrule. Build autonomously and report each result. Physical iPhone pixels remain his visual verdict.
 
 ## Commits and rollback
 
-Rollback before this work: 684abfdf1947148302ea8bb056cfff431f36a225
+Rollback: 4c9d6cce70e78af7dc234723c7fb8c0e27a9062e
 
-1. a089325f57ffc0d740bea8b46355ecc3ea3edee2: grow the win into the room, with facts, record markings, tool progress, next genre ink and parked Home/Daily returns.
-2. 6cc8d4fc2adaec2767e76aaee7656ad17e507453: append delegated rulings and boundaries to DESIGN.md.
-3. fa295b73a833937e280ca0e01e87cf9c684cb0ed: keep Next and both room doors visible while long keepsakes scroll above.
-4. e55d65a1a1528a606d1a67e9b3cbdc2cae2c3408: append the visible-doors ruling and further isolated evidence.
-5. This snapshot is its own final commit. The closeout report supplies its SHA.
+1. 78c2184eb4ef2ff6fe86a634ca4102373a76c1f6: share the painted shell cache, existing banner glaze and gilt rim with the room.
+2. bd88491c3b1d7dc05ebdbdb8018715848194ed8e: append delegated rulings, unchanged boundaries and instrumented evidence to DESIGN.md. Its entire prior prefix is preserved byte for byte.
+3. This snapshot is its own final commit. Its SHA belongs in the closeout report.
 
 Source: https://github.com/thefoundationsofgaming/kindling/blob/main/index.html
 Canon: https://github.com/thefoundationsofgaming/kindling/blob/main/DESIGN.md
 Live: https://thefoundationsofgaming.github.io/kindling/
 
-## Exact room rules
+## Same house, existing art
 
-One rich win panel is the entire between-levels pause. No second celebration, delay, forced dismissal, shop, pressure, comparison or purchasable item. The completed displayed level and genre are named. Active clear time appears as minutes and seconds. Seek, memory and difference reuse their existing elapsed measurements. Mosaic and matching have a separate presentation clock that excludes open dialogs and is not multiplied by play speed. Simulation timers are unchanged.
+Ember's delegated ruling, Relic's to overrule: the source of truth is the actual painted stage used by all six genres. A shared CSS property initially points to photo-732be0a7.jpg. The existing paintShell resize export updates that property once for both game and room. The original painted wall, arch and hearth are reused as a whole composition within the room bounds. No new crop asset, invented grain, art dependency or procedural stand-in was added. The separate room-only CSS grain is gone.
 
-A first recorded clear gets a warm first-keepsake marking. A subsequent actual numeric improvement in the inherited time, slips, moves or losses record gets a new personal-best marking. Equal or worse replays do not. The inherited best-record line remains. Daily does not claim an endless record. The decorative forged preview is hidden here to keep the room compact; generation and gallery code are untouched.
+Ember's delegated ruling, Relic's to overrule: the room title joins the existing level-control fired-glass CSS and banner face. The room rim and title share the banner's four gilt edge colors. Borders and shadows are existing language, not a new painted imitation. The loss panel remains outside these selectors. This is source-level and computed-style sharing, not proof that the room looks right on Relic's iPhone.
 
-Tool progress is the post-clear saved zero, one or two of three and the next tool in the inherited Tongs, Hammer, Lantern, Bellows rotation. Awards still happen every three clears, capped at three charges per tool. A full tool remains full and the inherited rotation continues. Daily neither earns nor spends these tools.
+Ember's delegated ruling, Relic's to overrule: no new clear-time work. The same existing resize export is published to a root CSS variable instead of the game alone. No new canvas allocation, export, scheduler, listener, animation loop or asset path. Browser compositing cost and modest-phone transition timing still require physical-device judgment.
 
-Next is primary and uses the exact original handler. It enters and saves the next endless level immediately. Home parks the exact win DOM nodes and returns to the hub without advancing the ladder. Hub Play restores that room. Daily starts directly and its exit or completed-attempt Next restores the parked endless win, not a replay or another award. Restoring bypasses clear, record and earning hooks. Parked win state is session-only; no new storage key or durable open-win promise was added.
+## Room rules stay shipped
 
-The milestone queue, open-panel-only presentation, grouped one-tap dismissal and original gift functions are unchanged. Retaining actual nodes also retains dismissal handlers. Next works with an undismissed gift. A child arranger moves keepsakes into an inner scroll area while Next, Home and Daily remain visible. It does not rewrite gifts or reward persistence. Long content scrolls above the doors, not the whole dialog.
+One win panel is the between-levels room. Cleared level and genre, active clear time, first keepsake or actual improved-best badge, booster progress and next tool, and next level/genre in its ink remain unchanged. The first badge hides on non-improving replay. No extra celebration, pressure, shop or forced dismissal is introduced. Tools still earn one charge every three clears in Tongs, Hammer, Lantern, Bellows order, capped at three each.
 
-Next-up names the next displayed level and genre in its ink: amber #fcbe08, red #f1281e, teal #17dabb, violet #d83ef7, rose #f87c97 and blue #027def. Cream #fbe0aa stays in the warm palette. CSS-only grain and glaze, no new assets or dependencies. Loss stays small and unchanged. Existing reduced-motion and sound gates control the room. Its genre tone continues through the win; Home invokes the existing hearth tone.
+Next uses the original handler and advances/saves immediately even with a gift undismissed. Home parks actual win nodes and returns to the hub; hub Play restores them. Daily starts directly, and its exit or inherited completed-attempt Next restores the parked endless win. Restoring does not re-award, re-record or advance. Parked state remains session-only. Gifts keep their existing once-only presentation and dismissal. The small loss panel stays unchanged.
 
-## Existing game and boundaries
+Ember's delegated ruling, Relic's to overrule: keepsakes scroll above always-visible doors. Next stays at least forty-eight pixels high; Home and Daily at least forty-four. Reduced-motion settings remain authoritative. The shared sound switch still mutes; the current genre tone continues through the win panel, with inherited hearth tone on Home.
 
-Kindling is a single inline HTML/CSS/JS static game on GitHub Pages. The endless sixty-level cycle remains mosaic eating, matching kiln, atelier seek, memory pairs, spot the difference and forged mosaic in ten-level chapters, repeating with capped difficulty. Ten lives, one life regenerated per five minutes, five forgiving misses then a life on the sixth in seek/memory/difference, untimed memory/difference and minimum-ten mosaic chips remain unchanged.
+Next-up inks remain amber #fcbe08, red #f1281e, teal #17dabb, violet #d83ef7, rose #f87c97 and blue #027def. Cream #fbe0aa remains in the palette.
 
-UTC Daily keeps seeded genre rotation, first finished attempt and participation streaks. Onboarding, stats, durable milestone queue, per-level records, twenty-item gallery pages, home hearth and its four doors, settings/sound, jump links, retryable loading errors and warm restart confirmation remain. No service worker, new save migration, image or dependency. Credit stays Designed and Made by Relic & Ember Studios.
+## Protected foundations
 
-## Verification and its limits
+Ember's delegated ruling, Relic's to overrule: nothing else moves. Single inline HTML/CSS/JS static game, no dependencies, no service worker. Endless sixty-level cycles of mosaic eating, matching kiln, atelier seek, memory pairs, spot the difference and forged mosaic repeat with capped difficulty. Ten lives, one per five minutes; forgiving slips; simulation timers; minimum-ten mosaic law; boosters; Daily; onboarding; stats and milestone gifts; records; gallery pagination; hub; retryable loading errors; restart confirmation; saved progress; ambient recipes and lazy loading stay intact. Credit remains Designed and Made by Relic & Ember Studios.
 
-Fresh content was read before each commit and each file read back afterward. Explicit commit refs were used when the HEAD content endpoint briefly returned older bytes. Canon preserves its entire pre-task prefix byte for byte. The final index has 214667 characters against 208005 at rollback. Reversing the enumerated focused edits reconstructs the complete original index exactly. Both scripts parse. All new text is free of em and en dashes. Original Next, loss, puzzle algorithms, tuning, record persistence, award bodies, loaders, retry branches and audio graph recipes remain byte-identical outside the named routing and presentation hooks.
+## Evidence from this dress pass
 
-No inspection page ran against the owner's real save. An inert manifest page hosted isolated frames with frame-local in-memory localStorage installed before game scripts. Synthetic displayed-Level21 saves represented the supplied context, never a read of his actual save. Native startup fixtures resolved only the bootstrap asset promises and disabled frame scheduling. Targeted fixtures suppressed asset bootstrap. Dormant raster read/export methods were disabled only in fixtures because inspection guards reject their presence; production raster code is untouched. No canvas screenshots or pixel judgment.
+Fresh source was read before each commit and the changed files read back afterward. Source is 215050 characters, compared with 214667 at rollback. Both production scripts parse. Reversing eight focused replacements reconstructs the complete original source exactly. All other segments, including puzzle algorithms, audio recipes, storage and room routing, are byte-identical. Asset references and frame-scheduler occurrences match rollback. Newly written text has no em or en dashes.
 
-Passed instrumented checks:
+Testing used an inert manifest page with isolated srcdoc frames. A frame-local in-memory store was installed before game scripts, with a synthetic displayed-Level21 save and unrelated sentinel. Relic's real save was never read or modified. Asset bootstrap and frame scheduling were suppressed. Dormant raster read/export operations were disabled only in fixtures; no canvas screenshot or pixel read was used. No test page was published.
 
-- A real terminal matching clear through its finish function opened the room. Actual Next entered displayed twelve, saved internal eleven and closed the win, including with a gift still undismissed. This was terminal-state instrumentation, not a full player run through each genre.
-- Correct facts and next ink at levels one, ten, eleven, twenty, twenty-one, thirty, thirty-one, forty, forty-one, fifty, fifty-one, sixty, sixty-one, three hundred and three hundred one.
-- First keepsake, hidden badge on worse replay and visible badge on actual improvement. Full-charge cap, progress reset and tool rotation with no false earned statistic at full cap.
-- Home and Daily return retained the exact same gift node and handler. A Daily clear and inherited Next returned to the original endless room/time. No duplicate award or gift. One-tap grouped dismissal and Next without dismissal passed.
-- Original and deployed-source fixtures produced identical synthetic Level21 startup saves, clear writes and lazy token/painting counters. Home and Daily round trips preserved the entire synthetic bag, including unrelated values, without advancing the ladder.
-- The separate active clock measured a real second at triple play speed and paused with settings open. All six genre room keys stayed unchanged through the win. Mute prevented tone events and reduced motion prevented gift glow.
-- All seven viewports 390x844, 320x568, 375x667, 430x932, 768x1024, 1280x800 and 844x390 passed gift-heavy DOM geometry checks. The dialog stayed bounded, text had no measured overflow, no horizontal overflow, keepsakes did not overlap Next and Next did not overlap the doors. Next and both doors stayed visible. Next is at least forty-eight pixels tall and the other doors at least forty-four. Only keepsakes scrolled where necessary.
+- An actual terminal-state matching clear opened the room with Level11, Matching kiln, 1:05, first keepsake, Tongs progress and red Level12. It was not a full player clear.
+- Computed room backdrop equals the game backdrop; computed rim equals the banner rim; computed title glaze equals the banner glaze. Initial asset sharing was exercised; the resize-cache publication is verified by the focused source change, not by exporting pixels in a fixture.
+- First-record, non-improving replay and improved-best badge cases passed. Genre facts and next-up inks passed at displayed levels 1, 10, 11, 20, 21, 30, 31, 40, 41, 50, 51, 60, 61, 300 and 301. These were presentation-state fixtures.
+- Home and Daily exit restored the exact original room nodes and preserved the synthetic bag without advancing. A gift dismissed once and did not recur. Next also advanced to internal eleven and saved it with a gift still undismissed. Loss DOM stayed identical.
+- Twenty-four grouped gifts passed bounds, text overflow, overlap, door visibility and touch-size checks at 390x844, 320x568, 375x667, 430x932, 768x1024, 1280x800 and 844x390. Next measured forty-eight pixels; both doors forty-four. Only keepsakes scrolled where needed.
+- Original and changed fixtures produced identical synthetic startup saves, lifecycle results, lazy token/painting counters and inherited error-surface text. Token and painting counters stayed at zero in the targeted no-bootstrap tests. This is not a new full asset-bootstrap test.
+- Reduced-motion settings removed gift animation. A mocked audio graph confirmed the matching tone identity survives the panel and the sound toggle performs immediate cleanup. No acoustics were measured.
+- A short isolated idle sample added zero room animations, graph builds or scheduled frames. The frame scheduler was stubbed; this is not a physical-device frame-time benchmark. Source inspection confirms no added per-frame path or clear-time raster work.
 
-Refinement deployment succeeded: https://github.com/thefoundationsofgaming/kindling/actions/runs/49645158288 . A no-store live-source fetch matched the committed refined index exactly. The final report checks snapshot deployment separately.
+The live index fetched without executing the game matched the committed source exactly after the dress deployment. GitHub Actions showed successful Pages deployments for source and canon. The closeout report checks the final snapshot deployment separately.
 
-Unverified: physical iPhone pixels, font rendering, visual warmth, acoustic comfort, touch feel and full physical-device gameplay. Full six-genre player clears were not rerun. Untouched-source identity is regression evidence, not a claim to have exercised every inherited asset/error branch or every audio graph again. No real save content was read or modified by testing.
+Unverified: physical iPhone pixels, font rendering, composition, warmth, exact visual match, touch feel, acoustic comfort and modest-phone transition/frame timing. Full six-genre player clears, native art bootstrap and every inherited error branch were not rerun in this dress pass. Untouched-source identity is regression evidence, not a claim to have played every path. The iPhone visual verdict remains Relic's.
 
-## Retest doors
+## Live retest links
 
 Main home: https://thefoundationsofgaming.github.io/kindling/
 Chapter crossing: https://thefoundationsofgaming.github.io/kindling/?level=10
 Seek crossing: https://thefoundationsofgaming.github.io/kindling/?level=20
 Forged crossing: https://thefoundationsofgaming.github.io/kindling/?level=60
 
-The room appears after a clear, not as a separate inspection route. These ordinary play links use the player's normal save if opened; instrumentation never opened them as a running top-level game.
+The room appears after a clear. Ordinary play links use the player's normal save when opened. Instrumentation never opened a running top-level game against that save.
