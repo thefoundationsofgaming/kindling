@@ -1949,7 +1949,7 @@ function hubShell(){
  const card=document.createElement('dialog');card.id='home-daily';card.className='onboarding-card';card.innerHTML='<h2>Daily warmth</h2><div id="home-daily-body"></div><button id="home-daily-close">Back to the hearth</button>';
  document.body.append(home,card);
  $('home-level').onclick=()=>load();$('home-settings').onclick=()=>$('settings').click();
- $('home-sound').onclick=()=>{$('polish-settings').querySelector('button').click();hubRefresh();};
+ $('home-sound').onclick=event=>{$('polish-settings').querySelector('button').onclick(event);hubRefresh();};
  $('home-daily-open').onclick=()=>openPanel(card);$('home-daily-close').onclick=()=>closePanel(card);
  $('home-stats').onclick=()=>$('stats-open').click();$('home-help').onclick=()=>$('learn').click();
  $('home-gallery').onclick=()=>{openPanel($('gallery'));polishGallery();};
