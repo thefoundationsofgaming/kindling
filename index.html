@@ -229,13 +229,21 @@ body.at-home #game{visibility:hidden;pointer-events:none}
  * The cache is 480 wide, at least 720 tall. The hearth ends 267.60375
  * below the clamped picture height. These viewport equivalents follow fit().
  */
-#home{--hearth-floor:clamp(507.60375px,calc(31svh + 267.60375px),607.60375px);--fire-floor:clamp(423.76px,calc(31svh + 183.76px),523.76px)}
+#home{--board-floor:clamp(305.5071698113px,calc(29.5377358491svh + 76.8279245283px),400.7901886792px);--hearth-floor:clamp(507.60375px,calc(31svh + 267.60375px),607.60375px);--fire-floor:clamp(423.76px,calc(31svh + 183.76px),523.76px)}
 /* The nav remains a semantic door group; its layout no longer drives the hearth door. */
 #home .home-table{position:absolute;inset:0;display:block;width:auto;max-width:none;max-height:none;min-height:0;margin:0;padding:0;pointer-events:none}
 #home .home-table>button{position:absolute;pointer-events:auto}
-/* Upper doors retain their comfortable wall placement above the fire. */
-#home-daily-open,#home-stats{top:29%;width:calc(50% - 23px)}
-#home-daily-open{left:12px}#home-stats{right:12px}
+/** Settle smaller doors inside the shared board band, above its lower frame.
+ * fit() clamps picture height to 240 through 340 above the hearth.
+ * paintShell() maps the inner window bottom to 58 + 505 * (hearthTop - 58) / 530.
+ * The three --board-floor cases mirror its unit scale, width scale and height scale.
+ * Keep a symmetric pair inside the board's 76 percent width, clear of the fire.
+ */
+#home #home-daily-open,#home #home-stats{top:calc(var(--board-floor) - 74px);width:min(168px,calc(40vw - 12px));height:64px;min-width:44px;min-height:44px;padding:4px 5px;font-size:16px;line-height:20px}
+#home #home-daily-open{left:auto;right:calc(50% + 8px)}#home #home-stats{right:auto;left:calc(50% + 8px)}
+/* Smaller glyphs leave the existing genre and streak text legible without clipping. */
+#home-daily-open i,#home-stats i{display:inline-block;font-size:21px;line-height:22px;vertical-align:middle;margin-right:4px}
+#home-daily-open small{font-size:11px;line-height:12px}
 /* Eight pixels include the cache's border rounding; the hearth stays exposed. */
 #home #home-level{top:calc(var(--hearth-floor) + 8px);left:50%;transform:translateX(-50%);width:min(300px,calc(100% - 32px));min-height:0;height:clamp(76px,14svh,118px);padding:5px 10px;font-size:18px}
 #home #home-level strong{font-size:clamp(25px,4svh,34px)}
@@ -245,11 +253,11 @@ body.at-home #game{visibility:hidden;pointer-events:none}
 #home-help i,#home-gallery i{display:inline-block;font-size:21px;line-height:24px;margin-right:6px;vertical-align:middle}
 #home #home-credit{position:absolute;left:8px;right:8px;bottom:max(10px,env(safe-area-inset-bottom));font-size:12px;line-height:14px}
 /* Narrow portraits scale the cache by width. Clamp breakpoints are fit()'s, not guesses. */
-@media(max-width:480px) and (max-aspect-ratio:2/3){#home{--hearth-floor:clamp(105.75078125vw,calc(31svh + 55.75078125vw),126.5841145833vw);--fire-floor:clamp(88.2833333333vw,calc(31svh + 38.2833333333vw),109.1166666667vw)}}
+@media(max-width:480px) and (max-aspect-ratio:2/3){#home{--board-floor:clamp(63.647327044vw,calc(29.5377358491svh + 16.00581761vw),83.4979559748vw);--hearth-floor:clamp(105.75078125vw,calc(31svh + 55.75078125vw),126.5841145833vw);--fire-floor:clamp(88.2833333333vw,calc(31svh + 38.2833333333vw),109.1166666667vw)}}
 /* Height-limited cache is exactly 720 tall. Compress gaps, never hit targets. */
-@media(max-height:719px) and (min-aspect-ratio:2/3){#home{--hearth-floor:70.5005208333svh;--fire-floor:58.8555555556svh}}
+@media(max-height:719px) and (min-aspect-ratio:2/3){#home{--board-floor:42.4315513627svh;--hearth-floor:70.5005208333svh;--fire-floor:58.8555555556svh}}
 @media(max-height:620px){#home #home-level{top:calc(var(--hearth-floor) + 8px);height:84px}#home #home-level strong{font-size:25px}#home #home-level b{font-size:17px}}
-@media(max-height:460px) and (min-width:600px){#home-daily-open,#home-stats{top:33%;max-width:188px}#home #home-level{top:var(--hearth-floor);height:56px;padding:2px 10px;display:grid;grid-template-columns:auto auto;grid-template-rows:26px 16px;gap:0 5px;justify-content:center;align-content:center}#home #home-level strong{font-size:24px}#home #home-level span{font-size:14px;grid-column:1/3}#home #home-level b{font-size:16px}#home #home-credit{font-size:11px}}
+@media(max-height:460px) and (min-width:600px){/* Short rooms keep the pair in the board band with inline glyphs, not smaller targets. */#home #home-daily-open,#home #home-stats{top:calc(var(--board-floor) - 70px);width:calc(26.7578125svh - 9px);height:64px;padding:3px 4px;font-size:14px;line-height:18px}#home-daily-open i,#home-stats i{float:none;width:auto;font-size:17px;line-height:18px;margin-right:3px}#home-daily-open small{margin-left:0;font-size:10px;line-height:11px}/* Compress only the title above the height-scaled board band. */#home .home-title{position:absolute;top:70px;left:50%;transform:translateX(-50%);min-width:0;font-size:18px;line-height:20px;padding:0 8px;border-width:2px}#home #home-level{top:var(--hearth-floor);height:56px;padding:2px 10px;display:grid;grid-template-columns:auto auto;grid-template-rows:26px 16px;gap:0 5px;justify-content:center;align-content:center}#home #home-level strong{font-size:24px}#home #home-level span{font-size:14px;grid-column:1/3}#home #home-level b{font-size:16px}#home #home-credit{font-size:11px}}
 
 /** Explicit text lines keep the three-line Play door within short-screen glass. */
 #home #home-level{line-height:20px}#home #home-level strong{line-height:30px}#home #home-level span{line-height:18px}
