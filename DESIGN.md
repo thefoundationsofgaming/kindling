@@ -1226,3 +1226,45 @@ Unverified on the real phone: the card's ornate appearance and small-text readab
 
 Main-screen retest: https://thefoundationsofgaming.github.io/kindling/
 Existing ladder retests: ?level=1, ?level=11, ?level=21, ?level=31, ?level=41, ?level=51 and ?level=1201 on that same index.html. The daily is entered from its card, never by adding a new level number.
+
+
+## Cold stranger onboarding, December 15, 2026
+
+### Delegated rulings, each Relic's to overrule
+
+WELCOME. My delegated ruling, Relic's to overrule: a genuinely fresh save is offered one warm Kindling card, a plain explanation of six cozy endless puzzle kinds, automatic browser saving and nothing to buy. Begin dismisses immediately. There is no mascot, sequence of compulsory actions, purchase prompt or session pressure. The welcome is consumed when offered, not after a win or a dismissal, so reloading mid-visit does not summon it again.
+
+HELP. My delegated ruling, Relic's to overrule: the inherited hint band becomes the main-screen How to Play entry. A first-genre goal temporarily occupies that same button; one tap tucks it away and restores How to Play. The guide is text only, with the six goals, five simultaneous mosaic commitments, limited match moves, lives, forgiving misses, earned tools, daily rules and browser-local saving. Its copy scrolls within a bounded card while Back to the hearth remains visible. This is intentional disclosure on demand, not a modal shown to returning players.
+
+GENRE GOALS. My delegated ruling, Relic's to overrule: each of the six genre slots has an independent seen flag. The first entry offers its short goal in the existing hint band, without a modal, timer, animation, input lock or new asset. One tap dismisses it. A presentation consumes the flag immediately, including an offered hint left undismissed before reload. Mosaic and forged mosaic are separate slots. Daily entry uses the same genre flags rather than inventing a second tutorial.
+
+RETURNING SAVES. My delegated ruling, Relic's to overrule: only kindling-onboarding is written by onboarding. Before normal startup writes lives, an older level, lives, records, losses, tools or daily key without valid onboarding flags is conservatively treated as returning progress, even if the saved level is one. All seven seen flags are then set. A level jump is not saved progress and does not itself opt a fresh visitor out. This migration never rewrites ladder, records, tools or daily history. Existing valid flags continue to govern later visits.
+
+FIT AND TONE. My delegated ruling, Relic's to overrule: reuse the former hint band rather than cover a puzzle target or displace a tool or the Daily card. Welcome and guide use warm wood, amber edging, cream copy and compact glass buttons. All added content is plain spoken. No new sound, animation, network source, dependency or service worker is added. Sound and reduced-motion gates remain inherited. An intentional full save restart retains its existing meaning; no separate onboarding reset or save rewrite is added.
+
+### What was not changed
+
+The repeating sixty-level six-genre ladder, capped difficulty, ten-life maximum and five-minute regeneration, five forgiven misses and sixth-miss loss, timers, minimum-ten chip law, four tool effects and earning/cap rules, daily seed and first terminal result, streaks/history, records, paginated gallery, retryable errors, jump links, restart confirmation, credit and asset paths are unchanged. Existing hint text continues to be maintained by its old handlers behind the new discovery band. The credit remains Designed and Made by Relic & Ember Studios.
+
+### Source and instrumented evidence
+
+Rollback: 57df02ca33489c00bddc5466c3e0e2e824939e99.
+Engine: 01cc2b2aa89d594cbe0a39c1f8704a762fb3fc50.
+https://github.com/thefoundationsofgaming/kindling/commit/01cc2b2aa89d594cbe0a39c1f8704a762fb3fc50
+
+The complete committed index.html readback is 184353 characters and exactly equals the intended patch of the pinned rollback source. The only integration edits are the text-card CSS and documented onboarding helpers, a load-entry hook, a shell mount and read-only audit exposure. All original simulation functions remain intact. The default-branch raw cache briefly returned the old file after commit; the immutable commit URL resolved the new source and was used for exact comparison, not a repeated commit.
+
+Isolated same-origin production-source frames use Map-backed storage before any game script, never the owner's real save. Fresh welcome opens once; Begin closes immediately. The first hint dismisses, then How to Play opens and closes. Fresh reloads and offered-but-undismissed reloads show neither welcome nor already-offered hints. Six genre entries each offer one hint, and repeated entries offer none. A simulated saved level twenty-one with a record and earned tool counts sees no welcome and no hint across all six genres; original level, record, tools, sound and reduced-motion values remain unchanged. A real memory-card handler accepts a reveal with its genre hint still visible and no dialog open.
+
+All forty-two genre and viewport hint cases fit and have no text overflow or overlap with board, slots, bank, genre information, tool shelf or Daily controls. Welcome and guide fit all seven requested viewports: 390x844, 320x568, 375x667, 430x932, 768x1024, 1280x800 and 844x390. The guide close control remains visible; internal copy scrolling is intentional. These are DOM geometry measurements, not canvas screenshots or a claim about real-phone aesthetics.
+
+Baseline and candidate cold-frame lazy token/room decode counts match by genre: mosaic zero/zero, match three zero/zero, seek twelve/one, memory twelve/zero, difference zero/one, forged mosaic zero/zero. All scenes became ready without captured script errors. Sound-off and reduced-motion fixtures stayed off/reduced with zero sound events. These are decode counts, not transfer byte measurements. Injected resource rejection in seek, memory and difference leaves no ready scene and clean retry copy without life loss; restoring each original loader and retrying succeeds. This is a resource-rejection probe, not every Safari decoder or network failure.
+
+The top-level live tab was not used for gameplay probes. Its ambient seek timer nevertheless expired while research ran, updating its loss/life keys. Those keys were restored byte for byte from the task-entry snapshot, further writes were suspended in that temporary inspection session, and every original Kindling key then compared equal. Ladder and records never changed. The production file contains no such inspection guard.
+
+### Real iPhone verdict remains open
+
+Relic's iPhone remains the visual verdict. Unverified there: ornate appearance, physical small-text readability and tap comfort, browser chrome, safe areas and orientation, hardware audio, frame pacing, memory pressure and actual phone reload continuity. Desktop-browser persistence and geometry do not settle those judgments. Existing art/findability caveats remain open.
+
+Main-screen retest: https://thefoundationsofgaming.github.io/kindling/
+Genre retests on that same page: ?level=1, ?level=11, ?level=21, ?level=31, ?level=41 and ?level=51. Use an actually fresh browser save to see first-visit onboarding; existing progress intentionally stays quiet. Do not erase the owner's save to test it.
