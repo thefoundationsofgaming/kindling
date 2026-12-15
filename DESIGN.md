@@ -1541,3 +1541,24 @@ The physical iPhone, nonzero safe-area insets, actual speaker output, full asset
 
 Private-tab home: https://thefoundationsofgaming.github.io/kindling/
 Private-tab jumps: https://thefoundationsofgaming.github.io/kindling/?level=1 and https://thefoundationsofgaming.github.io/kindling/?level=11 and https://thefoundationsofgaming.github.io/kindling/?level=21
+
+
+## Bare cream home controls, December 15, 2026
+
+Owner words: "Their still still a translucent background viewable for the sound and gear buttons can we remove that as well". Rollback: 56b61ca9f4d07b53cf91f8c839f9d1eaef407f45. Code commit: ba38bfc7838c324a4b288c647a7cec52bf623945.
+
+- My delegated ruling, his to overrule: remove the pale fired-glass gradient from the home gear and Sound on pseudo-elements. The final home-scoped rule now sets background:none and box-shadow:none. Remove the diffuse plate shadow entirely. Retain only the existing ink text-shadow:0 1px 2px #000 and cream color #fbe0aa. No replacement plate, border or inset highlight. Pixel-dependent legibility and aesthetic quality belong to his physical iPhone verdict.
+- My delegated ruling, his to overrule: keep every other declaration and all geometry. The gear remains centered with its visible ink raised exactly 2px by the existing padding. Its transparent 44px square target and sound's 44px minimum target are unchanged. The approved transparent short-strip spill at 320x568 and 844x390 remains. Keep the accessible keyboard focus outline. Lives is untouched.
+- My delegated ruling, his to overrule: only the final home CSS block changes in index.html. Keep its organized JSDoc-style headers and invariant comments. Scripts, markup, handlers, labels, aria, save logic, other furniture, painted stage and every asset are byte-identical to rollback. No new art, dependency or service worker. Credit stays Designed and Made by Relic & Ember Studios. Canon is append-only and ember.md has its own final commit.
+
+### Verification and limits
+
+Pinned committed index reads back exactly as intended, 224032 characters. Replacing the final home CSS block with rollback's block recovers the complete original file byte for byte. Both unchanged script bodies parse. Fresh full source was read before the code commit.
+
+Before and after memory-only fixtures passed at 390x844, 320x568, 375x667, 430x932, 768x1024, 1280x800 and 844x390. All measured furniture and control rectangles are identical to rollback. Bounds, pairwise visible furniture collisions, horizontal overflow and the gear and sound 44px touch floor pass. Computed button and pseudo-element backgrounds are transparent with background-image:none and box-shadow:none. Gear centering, cream ink, minimal ink shadow and focus outline remain. Hidden short-wide subtitle remains hidden. The source-derived fire crop stays clear.
+
+Every size preserves synthetic ladder 20 and an unrelated owner-pattern sentinel. Nine lives show 5:00, then ten and FULL after a synthetic five-minute tick. Returning Level 21 enters home directly. Empty memory shows welcome, then home and Level 1. Existing settings, Daily, Stats, help and Gallery handlers open their actual cards. Sound toggles off with false aria-pressed and stored off preference, then back on. Home ambient identity is hearth. The existing Play handler routes to Level 21 through a fixture-only loader spy and hides home. Synthetic level=11 runs the existing parser and loader, enters match-three and bypasses home without rewriting ladder 20.
+
+The isolation prefix was syntax-validated before any frame existed. Fixtures ran on an inert example.com host with sandbox allow-scripts only, opaque origins, frame-local memory storage installed before game scripts, no network permitted by fixture CSP, suppressed automatic frame scheduling and fixture-only asset bootstrap replacement. Pixel export and read method references were disabled in fixtures. No canvas screenshots or pixel reads were used. No real game document or owner save was opened or inspected. Fixture save preservation is not a read of the owner's real save.
+
+His iPhone still settles actual bare-ink contrast against the painting, Safari rendering, safe-area appearance, physical touch feel and audible tone. Main retest: https://thefoundationsofgaming.github.io/kindling/ . Direct board retest: https://thefoundationsofgaming.github.io/kindling/?level=11 .
