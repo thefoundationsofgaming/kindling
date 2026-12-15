@@ -1268,3 +1268,15 @@ Relic's iPhone remains the visual verdict. Unverified there: ornate appearance, 
 
 Main-screen retest: https://thefoundationsofgaming.github.io/kindling/
 Genre retests on that same page: ?level=1, ?level=11, ?level=21, ?level=31, ?level=41 and ?level=51. Use an actually fresh browser save to see first-visit onboarding; existing progress intentionally stays quiet. Do not erase the owner's save to test it.
+
+
+## Direct guide access clarification, December 15, 2026
+
+My delegated ruling, Relic's to overrule: How to Play stays visibly available even while a first-genre goal is offered. The goal is now a separate button beside it, in the same inherited safe band. Tap the goal to tuck it away, or tap How to Play to open the guide directly without first dismissing anything. This supersedes only the temporary shared-button disclosure described in the preceding onboarding entry. No seen flag, welcome rule, migration, gameplay, save key, lazy loader, daily rule, sound or motion rule changes.
+
+Engine clarification: a299da5f773d6b4cb2b9d7a08d5c3fdca9da1950.
+https://github.com/thefoundationsofgaming/kindling/commit/a299da5f773d6b4cb2b9d7a08d5c3fdca9da1950
+
+The complete immutable readback is exactly the intended 185044-character source. All forty-two split-band cases, six genres across the seven requested viewports, passed bounds, text overflow, separate-control overlap and puzzle/control overlap checks. In each case How to Play opened directly with the goal still present, the guide closed, and one goal tap hid only the goal while How to Play remained. No captured script errors occurred. Welcome, flag persistence and all gameplay functions are unchanged by this clarification. The final ember.md snapshot is refreshed in its own commit afterward.
+
+Save-protection completion: the browser was reconnected with its authenticated profile retained and only an inert manifest page open. The original lives value was restored, and the entire fourteen-key Kindling storage fingerprint matched the task-entry snapshot on repeated checks. The earlier temporary write guard alone was not sufficient evidence of final quiescence. No test guard is in the shipped game. Real iPhone visual and physical-tap caveats remain open.
