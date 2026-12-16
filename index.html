@@ -195,7 +195,7 @@ body.at-home #game{visibility:hidden;pointer-events:none}
 @media(max-height:460px) and (min-width:600px){#home{max-width:900px;gap:3px}.home-title{font-size:26px}.home-subtitle{display:none}.home-table{max-width:760px;min-height:190px;grid-template-columns:minmax(0,1fr) minmax(200px,1.4fr) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:10px 18px}#home-level{grid-column:2;grid-row:1/3;min-height:140px}#home-stats{grid-column:3;grid-row:1}#home-gallery{grid-column:3;grid-row:2}#home-help{grid-column:1;grid-row:2}.home-door{min-height:66px}#home-credit{font-size:11px}}
 
 /** The room borrows the painted stage and banner glaze. Loss keeps its own small card. */
-#win{width:calc(100% - 24px);max-width:410px;padding:16px 18px;background:#32150d var(--house-backdrop) center/100% 100% no-repeat;border:4px solid;border-color:var(--house-rim-colors);overflow-wrap:anywhere}
+#win{width:calc(100% - 24px);max-width:410px;padding:16px 18px;background:#32150d var(--room-backdrop,var(--house-backdrop)) center/100% 100% no-repeat;border:4px solid;border-color:var(--house-rim-colors);overflow-wrap:anywhere}
 #win .room-content>div:first-child{font-size:26px!important}#win h1{font-size:25px;line-height:1.15;margin:6px 0;border-width:4px;border-radius:40px;padding:4px 0 6px}#win .room-content>p{font-size:13px;margin:6px 0}#win .forged-moment{display:none}
 #win .room-summary{padding:10px;border:1px solid #ba8557;border-radius:12px;background:linear-gradient(135deg,#38211de6,#633b24c9);box-shadow:inset 0 1px 3px #fbe0aa33}
 #win .room-summary p{margin:4px 0;font-size:14px;line-height:1.35}#room-cleared{color:var(--cleared-ink)}#room-up{color:var(--next-ink)}#room-record{color:#fcbe08;font-weight:bold}#room-record[hidden]{display:none}
@@ -211,7 +211,7 @@ body.at-home #game{visibility:hidden;pointer-events:none}
  * Keep the transparent structural border so all painted furniture coordinates stay fixed.
  * Invariant: banner and between-level room gilt keep their shared palette.
  */
-#home{background:#32150d var(--house-backdrop) center/100% 100% no-repeat;border:4px solid transparent}
+#home{background:#32150d var(--room-backdrop,var(--house-backdrop)) center/100% 100% no-repeat;border:4px solid transparent}
 /* The same glaze and gilt as the banner, with no extra art or moving layers. */
 .home-title,.home-top,.home-top button,#home-lives,.home-door,#home-level{
  --shell-face:linear-gradient(180deg,#bd4536,#8e2026 65%,#741321);
@@ -733,6 +733,21 @@ async function loadCastleArt(){
  castleArt={...castleArt,width:96,height:64,ready:true,sourceWidth:image.naturalWidth,sourceHeight:image.naturalHeight,palette:CASTLE_PALETTE.slice()};
 }
 
+/** Cache the room-only shelf without the five painted swarm holders.
+ * @param {HTMLCanvasElement} shell Unchanged gameplay shell cache.
+ * @param {HTMLImageElement} image Owned shell painting, never modified.
+ * @param {number} hearthTop Shared hearth origin in logical pixels.
+ * @returns {void} Publishes only the home and between-level backdrop.
+ */
+function paintRoomShell(shell,image,hearthTop){
+ const room=document.createElement('canvas');room.width=shell.width;room.height=shell.height;
+ const g=room.getContext('2d'),scale=480/1024;g.drawImage(shell,0,0);
+ // Copy bare wood from below the shelf over only the painted holders, keeping the rail.
+ // Gameplay keeps its original five-swarm holders and all queue and saved-state logic.
+ g.drawImage(image,238,1080,548,88,238*scale,hearthTop+(906-655)*scale,548*scale,88*scale);
+ document.documentElement.style.setProperty('--room-backdrop','url('+room.toDataURL()+')');
+}
+
 /** Repeat a quiet wooden wall strip only at resize, retaining every original decoration. */
 function paintShell(height){
  const target=Math.ceil(height);if(painted.shellHeight===target)return;
@@ -755,6 +770,7 @@ function paintShell(height){
  painted.hearth={top:hearthTop,bottom:hearthTop+189.84375,flame:{x:181,y:hearthTop+33,w:118,h:73},slotsTop:hearthTop+140.15625};
  // Publish the existing resize cache once; room entry never paints or exports a canvas.
  document.documentElement.style.setProperty('--house-backdrop','url('+c.toDataURL()+')');
+ paintRoomShell(c,image,hearthTop);
  painted.shellHeight=target;painted.shellPaints++;
 }
 
