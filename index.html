@@ -1231,10 +1231,19 @@ function forgePicture(number){
  if(forgeCache.size>=12)forgeCache.delete(forgeCache.keys().next().value);
  forgeCache.set(cacheKey,map);return map;
 }
-/** Preserve the opening heroes and the existing grand, quick, quick rhythm.
- * Endless chapters preserve the opening heroes and cap complexity after five cycles.
+/** Keep the first two welcomes small and save the unchanged castle for the extreme finale.
+ * Daily selection and every other forged level retain their existing rules.
+ * @param {number} index Zero-based endless level, also used by the level jump links.
+ * @returns {object} Authored source and difficulty label for the displayed level.
  */
-function pictureForLevel(index){if(daily.active&&daily.genre===0)return {...MAPS[1+daily.seed%2],tier:'easy'};if(index<3)return MAPS[index];const d=endlessDefinition(index+1),base=forgePicture(index+1),tier=Object.keys(TIERS)[Math.min(4,Math.floor(d.k/2)+Math.floor(d.rise/2))];return {...base,tier};}
+function pictureForLevel(index){
+ if(daily.active&&daily.genre===0)return {...MAPS[1+daily.seed%2],tier:'easy'};
+ // Dragon, then boba: reuse the smaller drawings without changing a single pigment.
+ if(index<2)return MAPS[index+1];
+ // Level 10 ends the first mosaic chapter; only its source and label change.
+ if(index===9)return {...MAPS[0],tier:'extreme'};
+ const d=endlessDefinition(index+1),base=forgePicture(index+1),tier=Object.keys(TIERS)[Math.min(4,Math.floor(d.k/2)+Math.floor(d.rise/2))];return {...base,tier};
+}
 
 function load(){
  roomElapsed=0;
