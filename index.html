@@ -406,7 +406,7 @@ window.addEventListener('storage',event=>{if(event.key===DAILY_KEY){dailyRecords
 function dailyAudit(){return {active:daily.active,date:daily.active?daily.date:dailyDate(),definition:dailyDefinition(),streak:dailyStreak(),records:JSON.parse(JSON.stringify(dailyRecords)),endlessLevel:daily.active?daily.endlessLevel:level};}
 
 /** Native dialog is optional. Older Safari gets a semantic fixed overlay instead. */
-function openPanel(panel){const roomPrevious=panel.id==='win'?{...polishRecords[String(level+1)]}:null;if(panel.id==='win')hearthClear();if(daily.active&&panel.id==='loss'){$('loss').querySelector('p').textContent='A little daily warmth. No life spent. Your first finished attempt stays; replays are for joy.';}if(daily.active&&panel.id==='win'){dailyRecord(true);$('win').querySelector('h1').textContent='A daily wonder rekindled!';$('win').querySelector('p').textContent='Your first finished attempt stays. Replays are for joy. No lives or tools changed.';$('next').textContent='Back to endless';}else if(panel.id==='win'){forgeEarn();polishRecord();polishWin();const n=level+1;$('win').querySelector('h1').textContent=n%60===0?'A whole hearth rekindled!':n%10===0?'A chapter glowing!':'A little wonder rekindled!';$('win').querySelector('p').textContent=n%60===0?'Sixty more little wonders are waiting. There is no last level.':n%10===0?'A new kind of wonder is waiting in the next chapter.':'Another little wonder is waiting.';$('next').textContent='Next level';}if(panel.id==='win')roomRender(roomPrevious);if(typeof panel.showModal==='function'){panel.showModal();if(panel.id==='win')hearthCelebrate();}else{panel.setAttribute('open','');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');document.body.classList.add('dialog-open');const button=panel.querySelector('button');if(button)button.focus();if(panel.id==='win')hearthCelebrate();}}
+function openPanel(panel){const roomPrevious=panel.id==='win'?{...polishRecords[String(level+1)]}:null;if(panel.id==='win')hearthClear();if(daily.active&&panel.id==='loss'){$('loss').querySelector('p').textContent='A little daily warmth. No life spent. Your first finished attempt stays; replays are for joy.';}if(daily.active&&panel.id==='win'){dailyRecord(true);$('win').querySelector('h1').textContent='A daily wonder rekindled!';$('win').querySelector('p').textContent='Your first finished attempt stays. Replays are for joy. No lives or tools changed.';$('next').textContent='Back to endless';}else if(panel.id==='win'){forgeEarn();polishRecord();polishWin();const n=level+1;$('win').querySelector('h1').textContent=n%60===0?'A whole hearth rekindled!':n%10===0?'A chapter glowing!':'A little wonder rekindled!';$('win').querySelector('p').textContent=n%60===0?'Sixty more little wonders are waiting. There is no last level.':n%10===0?'Another little wonder is waiting in the next chapter.':'Another little wonder is waiting.';$('next').textContent='Next level';}if(panel.id==='win')roomRender(roomPrevious);if(typeof panel.showModal==='function'){panel.showModal();if(panel.id==='win')hearthCelebrate();}else{panel.setAttribute('open','');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');document.body.classList.add('dialog-open');const button=panel.querySelector('button');if(button)button.focus();if(panel.id==='win')hearthCelebrate();}}
 function closePanel(panel){if(typeof panel.close==='function')panel.close();else panel.removeAttribute('open');document.body.classList.remove('dialog-open');}
 if(!ctx)throw new Error('Canvas could not start. Try reloading Safari.');
 let lost=false,locked=false;
@@ -1231,18 +1231,19 @@ function forgePicture(number){
  if(forgeCache.size>=12)forgeCache.delete(forgeCache.keys().next().value);
  forgeCache.set(cacheKey,map);return map;
 }
-/** Keep the first two welcomes small and save the unchanged castle for the extreme finale.
- * Daily selection and every other forged level retain their existing rules.
- * @param {number} index Zero-based endless level, also used by the level jump links.
- * @returns {object} Authored source and difficulty label for the displayed level.
+/** Keep daily art unchanged; endless subjects follow difficulty, not genre blocks.
+ * @param {number} index Zero-based saved level or jump-link level.
+ * @returns {object} Unmodified authored art with the level's difficulty label.
  */
 function pictureForLevel(index){
- if(daily.active&&daily.genre===0)return {...MAPS[1+daily.seed%2],tier:'easy'};
- // Dragon, then boba: reuse the smaller drawings without changing a single pigment.
- if(index<2)return MAPS[index+1];
- // Level 10 ends the first mosaic chapter; only its source and label change.
- if(index===9)return {...MAPS[0],tier:'extreme'};
- const d=endlessDefinition(index+1),base=forgePicture(index+1),tier=Object.keys(TIERS)[Math.min(4,Math.floor(d.k/2)+Math.floor(d.rise/2))];return {...base,tier};
+ if(daily.active){
+  if(daily.genre===0)return {...MAPS[1+daily.seed%2],tier:'easy'};
+  const d=endlessDefinition(index+1),base=forgePicture(index+1),tier=Object.keys(TIERS)[Math.min(4,Math.floor(d.k/2)+Math.floor(d.rise/2))];return {...base,tier};
+ }
+ const d=endlessDefinition(index+1),tier=index===1?'easy':index===9?'extreme':Object.keys(TIERS)[d.mosaicTier];
+ // Ordinary mosaics reuse dragon, boba, then castle as the tier rises. No art edits.
+ const base=d.block===5?forgePicture(index+1):MAPS[d.mosaicTier<2?1:d.mosaicTier===2?2:0];
+ return {...base,tier};
 }
 
 function load(){
@@ -1467,7 +1468,7 @@ function m3Create(n,seed){const def=m3Definition(n),rng=m3Random(seed===undefine
 /** Keep original copy byte-for-byte outside this new mode and its two transitions. */
 function modeCopy(){const labels={mosaic:'Picture',match3:'Matching kiln',seek:'Atelier',memory:'Pairs by the hearth',difference:'Two little wonders'};$('loss').querySelector('p').textContent=mode==='mosaic'?'Five embers are waiting for a path. One life spent.':'The little wonders will wait. One life spent.';$('retry').textContent='Try this level again';$('win').querySelector('h1').textContent='A little wonder rekindled!';$('win').querySelector('p').textContent='Another little wonder is waiting.';$('next').textContent='Next level';$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+(level+1)+' · '+labels[mode];}
 /** Reuse the existing frame, life gate, fit law and dialogs. */
-function m3Load(){m3=m3Create(level+1);chips=[];chunks=[];columns=[[],[],[],[]];$('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Feed the kiln';$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+(level+1)+' · beginner';canvas.setAttribute('aria-label','Matching kiln. Use arrow keys and Space, tap two neighboring chips, or drag.');canvas.tabIndex=0;$('hint').textContent='Tap neighbors or drag. Match 3 inks to feed the kiln.';m3UI();fit();announce('Level '+(level+1)+'. Feed the kiln. '+m3.moves+' moves.');}
+function m3Load(){m3=m3Create(level+1);chips=[];chunks=[];columns=[[],[],[],[]];$('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Feed the kiln';$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+(level+1)+' · '+Object.keys(TIERS)[endlessDefinition(level+1).mosaicTier];canvas.setAttribute('aria-label','Matching kiln. Use arrow keys and Space, tap two neighboring chips, or drag.');canvas.tabIndex=0;$('hint').textContent='Tap neighbors or drag. Match 3 inks to feed the kiln.';m3UI();fit();announce('Level '+(level+1)+'. Feed the kiln. '+m3.moves+' moves.');}
 /** Goals update only at state boundaries, never allocating DOM on each frame. */
 function m3UI(){if(!m3)return;const s=m3;$('m3-ui').classList.toggle('low-moves',s.moves<=5&&!won&&!lost);$('m3-ui').innerHTML='<strong>'+s.moves+' moves · Feed the kiln</strong><div class="m3-goals">'+s.def.goals.map(g=>'<span style="--ink:'+M3_INKS[g.color]+';--fill:'+Math.min(100,100*s.collected[g.color]/g.need)+'%"><i></i>'+M3_NAMES[g.color]+' <b>'+Math.max(0,g.need-s.collected[g.color])+'</b></span>').join('')+'</div><small>'+(s.chain>1?'Cozy cascade ×'+s.chain:'Collect the inks shown. Every clear counts.')+'</small>';}
 /** Resolve a real adjacent swap, with no cost for a nonmatching or locked attempt. */
@@ -1706,13 +1707,13 @@ function seekRemoveFound(s){const scene=s.scene,ac=scene.art.getContext('2d');
  */
 async function seekLoad(){
  const n=level+1,ticket=++seekLoadTicket;seekTokenStats.error=null;seek=null;chips=[];chunks=[];columns=[[],[],[],[]];
- $('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Treasures in the atelier';$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+n+' · beginner';
+ $('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Treasures in the atelier';$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+n+' · '+Object.keys(TIERS)[endlessDefinition(level+1).mosaicTier];
  $('hint').textContent='Warming the atelier. The timer waits for the painting.';$('seek-ui').textContent='Warming this atelier...';
  canvas.setAttribute('aria-label','The atelier painting is loading. No time or slips are spent.');canvas.removeAttribute('tabindex');fit();
  try{
   await Promise.all([loadSeekPainting(n),loadSeekTokens()]);
   if(mode!=='seek'||level+1!==n||ticket!==seekLoadTicket)return;
-  const scene=seekScene(level+1);seek={scene,quiet:0,hinted:false,hintAt:0,hintTarget:null,sparkles:[],found:new Set(),foundAt:new Map(),strikes:0,left:scene.def.seconds*1000,stamp:performance.now(),uiSecond:-1,shakeUntil:0};chips=[];chunks=[];columns=[[],[],[],[]];$('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Treasures in the atelier';$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+(level+1)+' · beginner';$('hint').textContent='Find each treasure. Five slips are forgiven.';canvas.setAttribute('aria-label','Seek the named treasures in the busy atelier. Tap the picture.');canvas.removeAttribute('tabindex');seekUI();fit();announce('Find '+scene.def.count+' treasures. Five wrong taps are allowed.');
+  const scene=seekScene(level+1);seek={scene,quiet:0,hinted:false,hintAt:0,hintTarget:null,sparkles:[],found:new Set(),foundAt:new Map(),strikes:0,left:scene.def.seconds*1000,stamp:performance.now(),uiSecond:-1,shakeUntil:0};chips=[];chunks=[];columns=[[],[],[],[]];$('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Treasures in the atelier';$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+(level+1)+' · '+Object.keys(TIERS)[endlessDefinition(level+1).mosaicTier];$('hint').textContent='Find each treasure. Five slips are forgiven.';canvas.setAttribute('aria-label','Seek the named treasures in the busy atelier. Tap the picture.');canvas.removeAttribute('tabindex');seekUI();fit();announce('Find '+scene.def.count+' treasures. Five wrong taps are allowed.');
  }catch(error){
   if(mode!=='seek'||level+1!==n||ticket!==seekLoadTicket)return;
   seekTokenStats.error=String(error.message||error);
@@ -1906,8 +1907,23 @@ window.kindling={hearth:()=>JSON.parse(JSON.stringify({...hearth,currentStreak:d
  * @param {number} n Positive safe displayed level.
  * @returns {object} Bounded six-genre definition.
  */
+/** Choose an endless genre independently from its difficulty slot.
+ * Strategy seam: replace only this function to change the type schedule later.
+ * @param {number} n Displayed endless level, starting at one.
+ * @returns {number} Genre index: mosaic, match3, seek, memory, difference, forged.
+ */
+function selectLevelType(n){
+ // A versioned cycle seed makes revisits stable without adding saved state.
+ const cycle=Math.floor((n-1)/60),slot=(n-1)%60,rng=m3Random((Math.imul(cycle+1,0x9e3779b9)^0x4b545031)>>>0);
+ // Ten of each genre per cycle; neighboring repeats are intentionally allowed.
+ const types=Array.from({length:60},(_,i)=>i%6);
+ for(let i=types.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[types[i],types[j]]=[types[j],types[i]];}
+ // Preserve the first dragon welcome and level 10 castle, not entire genre blocks.
+ if(cycle===0)for(const target of [0,9]){const from=types.findIndex((type,i)=>type===0&&i!==0&&i!==9);if(types[target]!==0)[types[target],types[from]]=[types[from],types[target]];}
+ return types[slot];
+}
 function endlessDefinition(n){
- const slot=daily.active?daily.genre*10+4:(n-1)%60,block=Math.floor(slot/10),k=slot%10,cycle=daily.active?0:Math.floor((n-1)/60),rise=Math.min(5,cycle);
+ const slot=daily.active?daily.genre*10+4:(n-1)%60,block=daily.active?daily.genre:selectLevelType(n),k=slot%10,cycle=daily.active?0:Math.floor((n-1)/60),rise=Math.min(5,cycle);
  const modes=['mosaic','match3','seek','memory','difference','mosaic'];
  return {level:n,slot,block,k,cycle,rise,mode:modes[block],room:21+k,
  pairs:[6,6,8,8,10,10,12,12,15,15][Math.min(9,k+rise)],
@@ -2043,7 +2059,7 @@ function hearthSave(){writeSaved(HEARTH_KEY,JSON.stringify(hearth));}
 /** Small semantic event hooks run only after the existing rule accepts an action. */
 function hearthCount(key,n=1){hearth[key]+=n;hearthSave();}
 /** Capture a clear once per loaded attempt. Replays are new clears, reopening a panel is not. */
-function hearthClear(){if(hearthWon)return;hearthWon=true;if(!daily.active){hearth.clears++;hearth.genres[Math.floor((level%60)/10)]++;hearth.reached=Math.max(hearth.reached,level+2);}hearthQueue();}
+function hearthClear(){if(hearthWon)return;hearthWon=true;if(!daily.active){hearth.clears++;hearth.genres[endlessDefinition(level+1).block]++;hearth.reached=Math.max(hearth.reached,level+2);}hearthQueue();}
 /** Reconcile immutable daily history, including another tab, without double counting replays. */
 function hearthDaily(){hearth.dailies=Object.keys(dailyRecords).length;hearth.dailyClears=Object.values(dailyRecords).filter(r=>r.cleared).length;hearthQueue();}
 /** Keep queued gifts out of the active puzzle, including its timer and loading paths. */
