@@ -6,7 +6,15 @@
 <meta name="theme-color" content="#632819">
 
 <link rel="manifest" href="manifest.webmanifest">
-<title>Kindling</title>
+<!-- Branding: change only APP_NAME below to rename this launcher. -->
+<title></title>
+<script>
+/** Single editable display name; the game itself keeps its original branding. */
+var APP_NAME='Embers Puzzles';
+document.title=APP_NAME;
+var appleName=document.querySelector('meta[name="apple-mobile-web-app-title"]');
+if(appleName)appleName.content=APP_NAME;
+</script>
 <style>
 /** Keep the shell in the warm hearth palette and reserve phone safe areas. */
 *{box-sizing:border-box}
@@ -24,11 +32,12 @@ a{color:#ffedcd}
 <!-- Same origin, no sandbox: preserve the original game, storage and gestures. -->
 <iframe id="hearth" title="Kindling" src="../" allow="autoplay; fullscreen" allowfullscreen></iframe>
 </main>
-<div id="loading" role="status"><h1>Kindling</h1><p>Warming the hearth...</p><small>Designed and Made by Relic &amp; Ember Studios</small></div>
+<div id="loading" role="status"><h1 id="app-name"></h1><p>Warming the hearth...</p><small>Designed and Made by Relic &amp; Ember Studios</small></div>
 <noscript><p>Enable JavaScript to play. <a href="../">Open Kindling</a></p></noscript>
 <script>
 /** Hide only the shell loading veil; startup and error recovery belong to the game. */
 (function(){
+ document.getElementById('app-name').textContent=APP_NAME;
  var frame=document.getElementById('hearth');
  function reveal(){document.getElementById('loading').hidden=true;}
  frame.addEventListener('load',reveal);
