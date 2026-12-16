@@ -1,7 +1,8 @@
 {
+  "_comment": "Branding: edit name and short_name in this block. Launcher display name is APP_NAME in index.html. Icon is the exact approved JPEG; low lettering may be clipped by maskable crops.",
   "id": "./",
-  "name": "Kindling",
-  "short_name": "Kindling",
+  "name": "Embers Puzzles",
+  "short_name": "Embers",
   "description": "A little warmth. A world of wonders. Designed and Made by Relic & Ember Studios.",
   "lang": "en",
   "start_url": "./",
@@ -11,14 +12,16 @@
   "background_color": "#21120f",
   "icons": [
     {
-      "src": "icon.png",
-      "type": "image/png",
-      "purpose": "any"
+      "src": "photo-e31a70ff.jpg",
+      "type": "image/jpeg",
+      "purpose": "any",
+      "sizes": "1254x1254"
     },
     {
-      "src": "icon.png",
-      "type": "image/png",
-      "purpose": "maskable"
+      "src": "photo-e31a70ff.jpg",
+      "type": "image/jpeg",
+      "purpose": "maskable",
+      "sizes": "1254x1254"
     }
   ]
 }
