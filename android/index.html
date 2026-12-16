@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#632819">
+
+<link rel="manifest" href="manifest.webmanifest">
+<title>Kindling</title>
+<style>
+/** Keep the shell in the warm hearth palette and reserve phone safe areas. */
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#21120f;color:#ffedcd;font-family:Georgia,serif}
+body{position:fixed;inset:0;touch-action:manipulation}
+main{position:absolute;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+iframe{display:block;border:0;width:100%;height:100%;background:#21120f}
+#loading{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#21120f;pointer-events:none}
+#loading[hidden]{display:none}
+a{color:#ffedcd}
+</style>
+</head>
+<body>
+<main aria-label="Kindling game">
+<!-- Same origin, no sandbox: preserve the original game, storage and gestures. -->
+<iframe id="hearth" title="Kindling" src="../" allow="autoplay; fullscreen" allowfullscreen></iframe>
+</main>
+<div id="loading" role="status"><h1>Kindling</h1><p>Warming the hearth...</p><small>Designed and Made by Relic &amp; Ember Studios</small></div>
+<noscript><p>Enable JavaScript to play. <a href="../">Open Kindling</a></p></noscript>
+<script>
+/** Hide only the shell loading veil; startup and error recovery belong to the game. */
+(function(){
+ var frame=document.getElementById('hearth');
+ function reveal(){document.getElementById('loading').hidden=true;}
+ frame.addEventListener('load',reveal);
+ // A late listener or a slow network must never trap the player behind a veil.
+ window.setTimeout(reveal,10000);
+ /** Keep registration and control inside android; the root game remains network-only. */
+ if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(function(error){console.warn('Kindling shell worker unavailable:',error);});
+ }
+})();
+</script>
+</body>
+</html>
