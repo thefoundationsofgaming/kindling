@@ -1,27 +1,3 @@
-
-/** HOME PAINTED PLAQUES - isolated gut-check skin.
- * Revert in one step: change the following @media all to @media not all.
- * Original home rules above remain intact. No geometry or handlers change.
- * Reuse the painting's real upper timber beam, not generated grain.
- * A dark transparent stain keeps amber ink readable over its lightest strokes.
- */
-@media all{
- #home .home-door,#home #home-level{
-  border:3px solid;border-color:#a36a38 #59301d #32190f #87522d;
-  border-radius:12px 9px 13px 8px;
-  background:linear-gradient(#21120faa,#21120fbb),url('photo-732be0a7.jpg') center top/100% 2600% no-repeat;
-  color:#fcbe08;text-shadow:0 1px 1px #160b06;
-  box-shadow:inset 0 2px 1px #e6ae5e66,inset 1px 0 1px #ffe3a92e,inset 0 -3px 2px #160b0699,0 3px 4px #160b06aa;
-  transition:filter .12s ease,box-shadow .12s ease;
- }
- /* Slightly broader bevel, same timber and ink family for the main plaque. */
- #home #home-level{border-width:4px;border-radius:18px 14px 19px 13px}
- #home .home-door i,#home .home-door small,#home #home-level strong,#home #home-level b,#home #home-level span{color:#fcbe08;text-shadow:0 1px 1px #160b06}
- @media(hover:hover){#home .home-door:hover,#home #home-level:hover{filter:brightness(1.08);box-shadow:inset 0 2px 1px #e6ae5e88,inset 0 -3px 2px #160b0699,0 0 7px #fcbe0866}}
- #home .home-door:active,#home #home-level:active{filter:brightness(.88);box-shadow:inset 0 2px 4px #160b06bb,0 1px 2px #160b0688}
- #home .home-door:focus-visible,#home #home-level:focus-visible{outline:3px solid #17dabb;outline-offset:3px}
- @media(prefers-reduced-motion:reduce){#home .home-door,#home #home-level{transition:none}}
-}
 <!doctype html>
 <html lang="en" style="background:#21120f;color:#ffedcd"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#632819"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="kindling-icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Kindling | Ember Feast</title><style>
 /** Board shell follows the portrait composition and retains procedural fallbacks. */
@@ -1671,4 +1647,560 @@ function seekCutoutTopology(d,dist,w,h){
  }
  // Preserve original component evidence. Filling enclosed holes cannot join separate islands.
  if(patchedPixels>32){unexpectedHoles+=repairs.length;patchedPixels=0;}else for(const hole of repairs){
-  let r=0,g=0,b=0,n=0;for(const p of hole){const x=p%w,y=Math.floor(p/w);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,q=ny*w+nx;if(nx<0||ny<0||nx>=w||ny>=h
+  let r=0,g=0,b=0,n=0;for(const p of hole){const x=p%w,y=Math.floor(p/w);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,q=ny*w+nx;if(nx<0||ny<0||nx>=w||ny>=h||d[q*4+3]<128)continue;r+=d[q*4];g+=d[q*4+1];b+=d[q*4+2];n++;}}
+  // Copy surrounding occupancy color, not magenta paint from the transparent source pixel.
+  if(!n){unexpectedHoles++;patchedPixels-=hole.length;continue;}for(const p of hole){d[p*4]=Math.round(r/n);d[p*4+1]=Math.round(g/n);d[p*4+2]=Math.round(b/n);d[p*4+3]=255;}
+ }
+ return {components,mainFraction:largest/filled,holes,unexpectedHoles,patchedPixels};
+}
+/** Retain the authored silhouette utility for future explicit art decisions. */
+function seekFallbackToken(subject){const c=document.createElement('canvas');c.width=16;c.height=14;const ac=c.getContext('2d');FORGE_SUBJECTS[subject].rows.forEach((row,y)=>[...row].forEach((v,x)=>{if(v!=='.'){ac.fillStyle=M3_INKS[[5,0,6][Number(v)-1]];ac.fillRect(x,y,1,1);}}));return c;}
+/** Decode once on first seek entry, never during nonseek startup. */
+function loadSeekTokens(){if(seekTokenLoad)return seekTokenLoad;seekTokenLoad=Promise.all(SEEK_TOKEN_FILES.map((file,subject)=>{
+ if(seekTokenPending.has(subject))return seekTokenPending.get(subject);
+ const pending=(async()=>{
+ const image=await seekImage('assets/seek/token-sources/photo-'+file+'.jpg');seekTokenStats.decodes++;
+ const c=document.createElement('canvas'),scale=256/Math.max(image.naturalWidth,image.naturalHeight);c.width=Math.round(image.naturalWidth*scale);c.height=Math.round(image.naturalHeight*scale);
+ const cx=c.getContext('2d',{willReadFrequently:true});cx.drawImage(image,0,0,c.width,c.height);const im=cx.getImageData(0,0,c.width,c.height),d=im.data,dist=new Float32Array(c.width*c.height);
+ for(let p=0;p<dist.length;p++)dist[p]=Math.hypot(255-d[p*4],d[p*4+1],255-d[p*4+2]);
+ let x0=c.width,y0=c.height,x1=0,y1=0,occupied=0,nearMagenta=0,interior=0,interiorLost=0,violet=0,violetSurviving=0;
+ for(let p=0;p<dist.length;p++){const i=p*4,x=p%c.width,y=Math.floor(p/c.width),alpha=Math.round(255*Math.max(0,Math.min(1,(dist[p]-60)/60)));const isViolet=d[i+2]>d[i+1]+20&&d[i]>d[i+1]+20&&dist[p]>=120;if(isViolet){violet++;if(alpha===255)violetSurviving++;}
+  let inside=x>0&&y>0&&x<c.width-1&&y<c.height-1;for(let yy=-1;yy<=1&&inside;yy++)for(let xx=-1;xx<=1;xx++)if(dist[p+yy*c.width+xx]<120)inside=false;if(inside){interior++;if(alpha<255)interiorLost++;}
+  d[i+3]=alpha;
+  // Remove spill only in feather pixels, preserving all opaque violet paint.
+  if(alpha>0&&alpha<255){const spill=Math.max(0,Math.min(d[i]-d[i+1],d[i+2]-d[i+1]))*(1-alpha/255);d[i]-=spill;d[i+2]-=spill;}
+  if(alpha>32&&Math.hypot(255-d[i],d[i+1],255-d[i+2])<=60)nearMagenta++;
+  if(alpha>=128){occupied++;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+ }
+ const audit={subject:FORGE_SUBJECTS[subject].name,occupied,nearMagenta,interior,interiorLost,violet,violetSurviving,...seekCutoutTopology(d,dist,c.width,c.height)};// Audit repaired RGB as well as the original keyed raster.
+ nearMagenta=0;for(let p=0;p<dist.length;p++){const i=p*4;if(d[i+3]>32&&Math.hypot(255-d[i],d[i+1],255-d[i+2])<=60)nearMagenta++;}audit.nearMagenta=nearMagenta;seekTokenStats.validation.push(audit);
+ audit.rejected=!!(nearMagenta||interiorLost||!occupied||audit.unexpectedHoles||audit.mainFraction<.98);
+ // All twelve measured paintings pass bounded repair. Never silently substitute sprites.
+ audit.fallback=false;if(audit.fallback){seekTokens.set(subject,seekFallbackToken(subject));seekTokenStats.builds++;return;}
+ if(audit.rejected)throw new Error('Cutout rejected: '+audit.subject+' holes='+audit.unexpectedHoles+' main='+audit.mainFraction.toFixed(5)+' magenta='+nearMagenta+' interior='+interiorLost+' occupied='+occupied);
+ cx.putImageData(im,0,0);const out=document.createElement('canvas');out.width=x1-x0+3;out.height=y1-y0+3;out.getContext('2d').drawImage(c,x0-1,y0-1,out.width,out.height,0,0,out.width,out.height);seekTokens.set(subject,out);seekTokenStats.builds++;
+})();seekTokenPending.set(subject,pending);pending.catch(()=>seekTokenPending.delete(subject));return pending;
+ }));seekTokenLoad.catch(()=>{seekTokenLoad=null;});return seekTokenLoad;}
+/** Rasterize the scaled alpha once per placement. Cells are occupied logical pixels. */
+function seekCells(o){const token=seekTokens.get(o.subject),c=document.createElement('canvas');c.width=16*o.size;c.height=14*o.size;const ac=c.getContext('2d',{willReadFrequently:true}),s=Math.min(c.width/token.width,c.height/token.height);ac.drawImage(token,(c.width-token.width*s)/2,(c.height-token.height*s)/2,token.width*s,token.height*s);o.token=c;const d=ac.getImageData(0,0,c.width,c.height).data,out=[];for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>=128)out.push({x:o.x+x,y:o.y+y,w:1,h:1});return out;}
+/** Painted colors end seek ink variants only. Forge inks elsewhere are unchanged. */
+function seekToken(ac,o){ac.save();ac.shadowColor='rgba(35,16,8,.42)';ac.shadowBlur=3;ac.shadowOffsetX=1;ac.shadowOffsetY=2;ac.drawImage(o.token,o.x,o.y);ac.restore();}
+
+/** Measure whole sprite area, not just convenient center samples. */
+function seekMeasure(o,owners,inks){let visible=0,qualified=0,minContrast=Infinity,total=0;for(const c of o.cells){for(let y=c.y;y<c.y+c.h;y++)for(let x=c.x;x<c.x+c.w;x++){const p=y*600+x;total++;if(owners[p]===o.id){visible++;if(o.under[p]>=SEEK_RULES.contrast){qualified++;minContrast=Math.min(minContrast,o.under[p]);}}}}return {visible:visible/total,qualified:qualified/total,minContrast,total};}
+/** Approved painted scenes, indexed by displayed level. Sources stay local to Pages. */
+const SEEK_PAINTINGS=['21-hearth','22-workshop','23-garden','24-boathouse','25-library','26-pantry','27-harbor','28-forest','29-attic','30-great-hall'];
+const seekPaintings=new Map(),seekPaintStats={decodes:0,paints:0,sources:[]};
+/** Load only the entered seek room. A shared promise prevents duplicate decoding.
+ * Failed requests are evicted so the existing seek retry can request them again.
+ * @param {number} n Displayed seek level, 21 through 30.
+ * @returns {Promise<HTMLCanvasElement>} Cached logical painting for this room.
+ */
+const seekPaintingLoads=new Map();
+let seekLoadTicket=0;
+function loadSeekPainting(n){
+ if(seekPaintingLoads.has(n))return seekPaintingLoads.get(n);
+ const pending=(async()=>{
+  const name=SEEK_PAINTINGS[endlessDefinition(n).k];if(!name)throw new Error('Unknown seek room');
+  const image=await seekImage('assets/seek/'+name+'.jpg');seekPaintStats.decodes++;
+  const art=document.createElement('canvas');art.width=600;art.height=450;const ac=art.getContext('2d',{willReadFrequently:true});
+  const scale=Math.max(600/image.naturalWidth,450/image.naturalHeight),w=image.naturalWidth*scale,h=image.naturalHeight*scale;
+  ac.drawImage(image,(600-w)/2,(450-h)/2,w,h);seekPaintStats.paints++;
+  seekPaintStats.sources.push({level:n,name:image.src,width:image.naturalWidth,height:image.naturalHeight});seekPaintings.set(n,art);return art;
+ })();
+ seekPaintingLoads.set(n,pending);
+ pending.catch(()=>seekPaintingLoads.delete(n));return pending;
+}
+/** Read RGB luminance from actual raster samples, including painted texture and tokens. */
+function seekRGB(data,p){const at=p*4;let lum=0;for(let k=0;k<3;k++){let c=data[at+k]/255;c=c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);lum+=c*[.2126,.7152,.0722][k];}return lum;}
+/** Back-to-front tokens are audited against the exact painted raster under and around them. */
+function seekGenerate(n){
+ const def=seekDefinition(n),rosterRng=m3Random(def.seed),placementSeed=seekAttemptSeed(),rng=m3Random(placementSeed),owners=new Int16Array(270000),objects=[],targets=[];
+ const art=document.createElement('canvas');art.width=600;art.height=450;const ac=art.getContext('2d',{willReadFrequently:true});
+ if(!seekPaintings.has(n))throw new Error('Painted seek scene is not ready');ac.drawImage(seekPaintings.get(n),0,0);
+ const subjects=Array.from({length:12},(_,i)=>i);for(let i=11;i>0;i--){const j=Math.floor(rosterRng()*(i+1));[subjects[i],subjects[j]]=[subjects[j],subjects[i]];}
+ const wanted=subjects.slice(0,def.count).sort((a,b)=>[2,8,4,11,7,9,6,0,1,3,5,10].indexOf(a)-[2,8,4,11,7,9,6,0,1,3,5,10].indexOf(b));
+ function paint(o){o.id=objects.length+1;for(const c of o.cells)for(let y=c.y;y<c.y+c.h;y++)for(let x=c.x;x<c.x+c.w;x++)owners[y*600+x]=o.id;seekToken(ac,o);objects.push(o);}
+ // Owner ruling: only requested targets belong in seek rooms.
+ // Nonoverlapping target regions prevent later shadows from corrupting an earlier audit.
+ for(let i=0;i<wanted.length;i++){
+  let accepted=false;
+  for(let attempt=0;attempt<5000&&!accepted;attempt++){
+   const size=2+Math.floor(rng()*3),o={subject:wanted[i],size,x:Math.floor(rng()*(600-16*size)),y:Math.floor(rng()*(450-14*size)),palette:[],under:{},target:true,attempts:attempt+1};o.cells=seekCells(o);
+   if(targets.some(t=>o.x<t.x+16*t.size+12&&o.x+16*size+12>t.x&&o.y<t.y+14*t.size+12&&o.y+14*size+12>t.y))continue;
+   const before=ac.getImageData(0,0,600,450),data=before.data;
+   seekToken(ac,o);const rendered=ac.getImageData(0,0,600,450).data;let qualified=0,total=0,minContrast=Infinity;
+   // Compare the REAL beveled face to underpaint and its four two-pixel neighbours.
+   for(const c of o.cells)for(let y=c.y;y<c.y+c.h;y++)for(let x=c.x;x<c.x+c.w;x++){const p=y*600+x,lum=seekRGB(rendered,p);let ratio=Infinity;for(const q of [p,y*600+Math.max(0,x-2),y*600+Math.min(599,x+2),Math.max(0,y-2)*600+x,Math.min(449,y+2)*600+x])ratio=Math.min(ratio,seekContrast(lum,seekRGB(data,q)));o.under[p]=ratio;total++;if(ratio>=SEEK_RULES.contrast){qualified++;minContrast=Math.min(minContrast,ratio);}}
+   ac.putImageData(before,0,0);
+   if(qualified/total<SEEK_RULES.qualified)continue;
+   paint(o);targets.push(o);accepted=true;
+  }
+  if(!accepted)throw new Error('No honest painted placement for level '+n+' subject '+wanted[i]);
+ }
+ for(const t of targets){t.audit=seekMeasure(t,owners);if(t.audit.visible<SEEK_RULES.visible||t.audit.qualified<SEEK_RULES.qualified)throw new Error('Painted seek findability invariant failed');let best=Infinity;for(const c of t.cells){const x=c.x+c.w/2,y=c.y+c.h/2,p=Math.floor(y)*600+Math.floor(x);if(owners[p]!==t.id)continue;const d=(x-(t.x+8*t.size))**2+(y-(t.y+7*t.size))**2;if(d<best){best=d;t.anchor={x,y};}}delete t.under;}
+ const signature=JSON.stringify([SEEK_PAINTINGS[endlessDefinition(n).k],objects.map(o=>[o.subject,o.size,o.x,o.y,o.palette,o.target?o.cells.map(c=>c.ink):null])]);return {def,placementSeed,objects,targets,owners,art,signature};
+}
+/** Every load is a fresh layout. Only decoded source art remains cached. */
+function seekScene(n){const s=seekGenerate(n);seekStats.builds++;return s;}
+/** Remove found paint and hit ownership without moving any remaining target. */
+function seekRemoveFound(s){const scene=s.scene,ac=scene.art.getContext('2d');
+ // Repaint from clean room art so shadows disappear with the found token.
+ ac.clearRect(0,0,600,450);ac.drawImage(seekPaintings.get(scene.def.level),0,0);scene.owners.fill(0);
+ for(const o of scene.targets)if(!s.found.has(o.id)){seekToken(ac,o);for(const c of o.cells)scene.owners[c.y*600+c.x]=o.id;}
+}
+/** Reload is a fresh attempt, as in the other modes: timer and strikes reset. */
+/** Warm loading state keeps taps inert and the timer stopped until art is ready.
+ * A ticket and level check discard stale UI completion after navigation or retry.
+ * @returns {Promise<void>} Resolves after this entry is ready or safely discarded.
+ */
+async function seekLoad(){
+ const n=level+1,ticket=++seekLoadTicket;seekTokenStats.error=null;seek=null;chips=[];chunks=[];columns=[[],[],[],[]];
+ $('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Treasures in the atelier';$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+n+' · '+endlessDefinition(level+1).tier;
+ $('hint').textContent='Warming the atelier. The timer waits for the painting.';$('seek-ui').textContent='Warming this atelier...';
+ canvas.setAttribute('aria-label','The atelier painting is loading. No time or slips are spent.');canvas.removeAttribute('tabindex');fit();
+ try{
+  await Promise.all([loadSeekPainting(n),loadSeekTokens()]);
+  if(mode!=='seek'||level+1!==n||ticket!==seekLoadTicket)return;
+  const scene=seekScene(level+1);seek={scene,quiet:0,hinted:false,hintAt:0,hintTarget:null,sparkles:[],found:new Set(),foundAt:new Map(),strikes:0,left:scene.def.seconds*1000,stamp:performance.now(),uiSecond:-1,shakeUntil:0};chips=[];chunks=[];columns=[[],[],[],[]];$('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Treasures in the atelier';$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+(level+1)+' · '+endlessDefinition(level+1).tier;$('hint').textContent='Find each treasure. Five slips are forgiven.';canvas.setAttribute('aria-label','Seek the named treasures in the busy atelier. Tap the picture.');canvas.removeAttribute('tabindex');seekUI();fit();announce('Find '+scene.def.count+' treasures. Five wrong taps are allowed.');
+ }catch(error){
+  if(mode!=='seek'||level+1!==n||ticket!==seekLoadTicket)return;
+  seekTokenStats.error=String(error.message||error);
+  $('seek-ui').textContent='Atelier paused. '+seekTokenStats.error+'. Use Seek again to retry. No time or life spent.';
+  $('hint').textContent='No life spent. Look afresh will request the painting again.';announce('The painting could not load. No life spent.');
+ }
+}
+/** A warm ember bar and five forgiving marks share the carved bank space. */
+function seekUI(){if(!seek)return;const s=seek,seconds=Math.max(0,Math.ceil(s.left/1000));s.uiSecond=seconds;$('seek-ui').classList.toggle('seek-pressure',s.left<=30000&&!won&&!lost);$('seek-ui').classList.toggle('seek-caution',s.strikes===4&&!won&&!lost);const names=s.scene.targets.map(t=>{const found=s.found.has(t.id);return '<span class="seek-item'+(found?' seek-found':'')+'"><canvas aria-hidden="true" class="seek-thumb" data-subject="'+t.subject+'" width="64" height="56" style="width:24px;height:21px;object-fit:contain"></canvas><span>'+FORGE_SUBJECTS[t.subject].name+(found?' ✓':'')+'</span></span>';}).join('');$('seek-ui').innerHTML='<strong>Find '+s.found.size+' / '+s.scene.def.count+' treasures</strong><div class="seek-list">'+names+'</div><div class="seek-clock" role="timer" aria-label="Time remaining '+seconds+' seconds">Ember time '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+'<i style="width:'+100*s.left/(s.scene.def.seconds*1000)+'%"></i></div><div aria-label="'+Math.max(0,5-s.strikes)+' forgiving slips remain">'+Array.from({length:5},(_,i)=>'<b class="seek-mark" style="opacity:'+(i<s.strikes?.24:1)+'">●</b>').join('')+' <small>Five slips forgiven</small></div>';document.querySelectorAll('.seek-thumb').forEach(c=>{const t=seekTokens.get(Number(c.dataset.subject)),s=Math.min(c.width/t.width,c.height/t.height);c.getContext('2d').drawImage(t,(c.width-t.width*s)/2,(c.height-t.height*s)/2,t.width*s,t.height*s);});}
+/** One gate owns both losses, so simultaneous expiry and a sixth slip spend once. */
+function seekFail(reason){if(won||lost||locked)return;lost=true;if(daily.active){dailyRecord(false);}else{refreshLives();if(lifeState.count===10)lifeState.at=Date.now();polishLoss();lifeState.count=Math.max(0,lifeState.count-1);refreshLives();}$('loss').querySelector('p').textContent=reason+' One life spent. Your treasures will wait.';openPanel($('loss'));announce(reason+' One life spent.');}
+/** Wall-clock time is independent of 3x and pauses behind dialogs or a hidden tab. */
+function seekTick(now=performance.now()){if(mode!=='seek'||!seek)return;const dt=Math.max(0,now-seek.stamp);seek.stamp=now;if(won||lost||locked||document.hidden||document.querySelector('dialog[open]'))return;seekPolishTick(dt);seek.left=Math.max(0,seek.left-dt);if(Math.ceil(seek.left/1000)!==seek.uiSecond)seekUI();if(seek.left<=0)seekFail('The ember has settled.');}
+/** Radius is ten CSS pixels beyond occupied sprite cells, not logical pixels.
+ * Found tokens are absent. Nearest remaining target wins one tap only. */
+function seekTap(clientX,clientY){if(mode!=='seek'||!seek||won||lost||locked||document.querySelector('dialog[open]')||refreshLives()===0)return false;seekTick();if(lost)return false;if(forgeArmed==='lantern')return forgeLantern();const r=canvas.getBoundingClientRect();if(clientX<r.left||clientX>r.right||clientY<r.top||clientY>r.bottom)return false;hearthCount('moves');const x=(clientX-r.left)*600/r.width,y=(clientY-r.top)*450/r.height,s=seek,p=Math.min(449,Math.floor(y))*600+Math.min(599,Math.floor(x)),exact=s.scene.owners[p];
+ let best=null,distance=Infinity;for(const t of s.scene.targets){if(s.found.has(t.id))continue;for(const c of t.cells){const cx=Math.max(c.x,Math.min(c.x+c.w,x)),cy=Math.max(c.y,Math.min(c.y+c.h,y));const px=Math.min(599,Math.floor(Math.min(c.x+c.w-1,cx))),py=Math.min(449,Math.floor(Math.min(c.y+c.h-1,cy)));if(s.scene.owners[py*600+px]!==t.id)continue;const d=Math.hypot((x-cx)*r.width/600,(y-cy)*r.height/450);if(d<=SEEK_RULES.hitCSS&&d<distance){best=t;distance=d;}}}
+ if(best){if(s.found.has(best.id))return false;s.found.add(best.id);hearthCount('tokens');s.quiet=0;polish.finds++;polishTone(660+s.found.size*55);if(!polish.reduce)s.sparkles.push({x,y,at:performance.now()});s.foundAt.set(best.id,elapsed);seekRemoveFound(s);seekUI();announce(FORGE_SUBJECTS[best.subject].name+' found. '+s.found.size+' of '+s.scene.def.count+'.');if(s.found.size===s.scene.def.count){won=true;metrics.wins++;openPanel($('win'));}return true;}
+ s.strikes++;s.shakeUntil=performance.now()+260;$('seek-ui').classList.remove('wiggle');void $('seek-ui').offsetWidth;$('seek-ui').classList.add('wiggle');seekUI();announce('A gentle slip. '+Math.max(0,5-s.strikes)+' forgiven slips remain.');if(s.strikes>5)seekFail('Six slips. A little rest.');return false;
+}
+/** Attempt art is cached and rebuilt on a find; only slip shake animates. */
+function seekDraw(){const s=seek;if(!s){ctx.save();ctx.fillStyle='#432718';ctx.fillRect(0,0,600,450);ctx.fillStyle='#fbe0aa';ctx.font='22px Georgia';ctx.textAlign='center';ctx.fillText('Warming the atelier...',300,225);ctx.restore();return;}ctx.clearRect(0,0,600,450);ctx.save();if(!polish.reduce&&performance.now()<s.shakeUntil)ctx.translate(Math.sin(elapsed/28)*2,0);ctx.drawImage(s.scene.art,0,0);ctx.restore();seekPolishDraw(s);}
+canvas.addEventListener('pointerup',e=>{if(mode==='seek')seekTap(e.clientX,e.clientY);});
+document.addEventListener('visibilitychange',()=>{if(seek)seek.stamp=performance.now();});
+/** Retry this scene without erasing the run, behind the existing warm confirmation. */
+$('seek-restart').onclick=()=>{$('seek-confirm').querySelector('p').textContent='The same treasures will wait. Reset the ember time and five forgiving slips?';openPanel($('seek-confirm'));};
+$('seek-cancel').onclick=()=>closePanel($('seek-confirm'));
+$('seek-again').onclick=()=>{closePanel($('seek-confirm'));load();};
+
+
+/** Persist optional feedback separately so existing progress keys remain untouched. */
+const polish={sound:readSaved('kindling-sound')!=='off',reduce:readSaved('kindling-reduce')===null?matchMedia('(prefers-reduced-motion: reduce)').matches:readSaved('kindling-reduce')==='on',audio:null,gesture:false,sounds:0,hints:0,finds:0};
+/** Audio is created only by a real first gesture, never by startup or a timer. */
+function polishUnlock(event){if(!polish.gesture&&!event?.isTrusted)return;if(event&&!event.isTrusted)return;polish.gesture=true;if(!polish.sound||document.hidden)return;try{const A=window.AudioContext||window.webkitAudioContext;if(A&&!polish.audio){polish.audio=new A();polish.audio.addEventListener('statechange',roomAirSync);}roomAirResume();}catch(error){/* Silent play remains fully supported. */}}
+document.addEventListener('pointerdown',polishUnlock,{passive:true});document.addEventListener('keydown',polishUnlock);
+/** Room furniture only: transient graphs never enter a save or advance a game clock. */
+const roomAir={current:null,retiring:new Set(),serial:0};
+/** Fixed low mixes and slow unpitched motion distinguish rooms without a tune. */
+const ROOM_AIR={
+ hearth:{hum:86,air:250,level:.004,drift:.045,texture:.20},
+ mosaic:{hum:110,air:560,level:.007,drift:.07,texture:.35},
+ match3:{hum:392,air:980,level:.005,drift:.035,texture:.12},
+ seek:{hum:94,air:380,level:.005,drift:.05,texture:.16},
+ memory:{hum:130,air:460,level:.0045,drift:.032,texture:.24},
+ difference:{hum:174,air:320,level:.0045,drift:.04,texture:.14},
+ forged:{hum:65,air:720,level:.008,drift:.085,texture:.48}
+};
+/** Main-screen panels have a hearth; the six playable chapters retain their own air.
+ * @returns {string} Room identity, including the second mosaic chapter.
+ */
+function roomAirKey(){
+ if(hubActive||!$('game').dataset.mode||document.querySelector('#prefs[open],#gallery[open],#hearth-stats[open],#welcome-card[open],#learn-card[open]'))return 'hearth';
+ const d=endlessDefinition(level+1);return d.block===5?'forged':d.mode;
+}
+/** Stop each source and disconnect every edge exactly once, even after a rapid toggle.
+ * @param {object} room Owned graph, including its cleanup timer.
+ */
+function roomAirDispose(room){
+ if(!room||room.disposed)return;room.disposed=true;clearTimeout(room.timer);
+ room.sources.forEach(n=>{try{n.stop();}catch(error){/* An ended source is already quiet. */}});
+ room.nodes.forEach(n=>n.disconnect());roomAir.retiring.delete(room);
+}
+/** Leave softly, except mute and background transitions which must release immediately.
+ * @param {boolean} immediate Whether silence must take effect now.
+ */
+function roomAirStop(immediate=false){
+ const room=roomAir.current;roomAir.current=null;
+ if(immediate){roomAirDispose(room);[...roomAir.retiring].forEach(roomAirDispose);return;}
+ if(!room)return;const t=polish.audio.currentTime,p=room.master.gain;
+ // Compute the scheduled entry value ourselves for older Safari AudioParam implementations.
+ const value=room.level*Math.min(1,Math.max(0,(t-room.born)/2.4));
+ p.cancelScheduledValues(t);p.setValueAtTime(value,t);p.linearRampToValueAtTime(0,t+1.8);
+ roomAir.retiring.add(room);room.timer=setTimeout(()=>roomAirDispose(room),1900);
+}
+/** Build a bounded, asset-free bed. All source starts occur behind the shared sound gate.
+ * @param {string} key Valid room identity.
+ * @returns {object} Complete graph ownership for deterministic cleanup.
+ */
+function roomAirBuild(key){
+ const a=polish.audio,c=ROOM_AIR[key],t=a.currentTime;
+ const room={key,nodes:[],sources:[],master:null,level:c.level,born:t,disposed:false,timer:0,id:++roomAir.serial};
+ const own=n=>{room.nodes.push(n);return n;};
+ const gain=(value)=>{const n=own(a.createGain());n.gain.setValueAtTime(value,t);return n;};
+ const osc=(hz,type='sine')=>{const n=own(a.createOscillator());n.type=type;n.frequency.setValueAtTime(hz,t);room.sources.push(n);return n;};
+ try{
+  const master=room.master=gain(0);master.connect(a.destination);master.gain.linearRampToValueAtTime(c.level,t+2.4);
+  const hum=osc(c.hum),body=gain(.38);hum.connect(body);body.connect(master);
+  const breath=osc(c.drift),depth=gain(.09);breath.connect(depth);depth.connect(body.gain);
+  // A long filtered noise loop avoids samples, downloads and per-frame audio allocations.
+  const buffer=a.createBuffer(1,a.sampleRate*8,a.sampleRate),data=buffer.getChannelData(0);let warm=0;
+  for(let i=0;i<data.length;i++){warm=(warm+(Math.random()*2-1)*.035)/1.035;data[i]=warm*4;}
+  const noise=own(a.createBufferSource());noise.buffer=buffer;noise.loop=true;room.sources.push(noise);
+  const filter=own(a.createBiquadFilter());filter.type='lowpass';filter.frequency.setValueAtTime(c.air,t);filter.Q.setValueAtTime(.4,t);
+  const air=gain(c.texture);noise.connect(filter);filter.connect(air);air.connect(master);
+  const sway=osc(c.drift*.61),sweep=gain(c.air*.18);sway.connect(sweep);sweep.connect(filter.frequency);
+  if(key==='match3'){
+   // Detuned partials shimmer continuously; no note sequencer or repeated melody.
+   const glass=osc(c.hum*2.003),veil=gain(.07),glint=osc(.027),shimmer=gain(.025);
+   glass.connect(veil);veil.connect(master);glint.connect(shimmer);shimmer.connect(veil.gain);
+  }
+  if(key==='seek'){
+   // A rounded distant clock swells, rather than a transient ticking sound.
+   const clock=osc(220),felt=gain(.045),pendulum=osc(.48),swing=gain(.025);
+   clock.connect(felt);felt.connect(master);pendulum.connect(swing);swing.connect(felt.gain);
+  }
+  if(key==='mosaic'||key==='forged'){
+   // Low ember grain is smoothed noise, not sharp impulse crackles.
+   const grain=osc(key==='forged'?2.3:1.4),flicker=gain(.10);grain.connect(flicker);flicker.connect(air.gain);
+  }
+  room.sources.forEach(n=>n.start(t));return room;
+ }catch(error){roomAirDispose(room);return null;}
+}
+/** Reconcile from existing UI and audio state only; never request audio before a gesture. */
+function roomAirSync(){
+ const a=polish.audio;
+ if(!polish.sound||!polish.gesture||document.hidden||!a||a.state!=='running'){roomAirStop(true);return;}
+ const key=roomAirKey();if(roomAir.current?.key===key)return;
+ roomAirStop();roomAir.current=roomAirBuild(key);
+}
+/** Resume an existing context only. A rejected browser resume leaves silent play intact. */
+function roomAirResume(){
+ if(!polish.sound||!polish.gesture||document.hidden||!polish.audio)return;
+ const a=polish.audio;if(a.state!=='running')a.resume().then(roomAirSync).catch(()=>{});else roomAirSync();
+}
+/** Visibility and modal observation do not poll, load assets or touch saved progress. */
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){roomAirStop(true);if(polish.audio?.state==='running')polish.audio.suspend().catch(()=>{});}
+ else roomAirResume();
+});
+new MutationObserver(roomAirSync).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+
+/** One synthesized voice per event with a quiet exponential tail. */
+function polishTone(pitch=660){if(!polish.sound||!polish.gesture||!polish.audio||polish.audio.state!=='running')return;const a=polish.audio,t=a.currentTime,o=a.createOscillator(),v=a.createGain();o.type='sine';o.frequency.setValueAtTime(pitch,t);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.055,t+.018);v.gain.exponentialRampToValueAtTime(.0001,t+.42);o.connect(v);v.connect(a.destination);o.start(t);o.stop(t+.44);o.onended=()=>{o.disconnect();v.disconnect();};polish.sounds++;}
+/** Settings expose feedback without changing the existing restart or about controls. */
+function polishSettings(){const host=document.createElement('div');host.id='polish-settings';const sound=document.createElement('button'),motion=document.createElement('button');function sync(){sound.textContent='Sound: '+(polish.sound?'on':'off');sound.setAttribute('aria-pressed',String(polish.sound));motion.textContent='Reduce motion: '+(polish.reduce?'on':'off');motion.setAttribute('aria-pressed',String(polish.reduce));document.documentElement.classList.toggle('reduce-motion',polish.reduce);}sound.onclick=event=>{polish.sound=!polish.sound;writeSaved('kindling-sound',polish.sound?'on':'off');if(polish.sound)polishUnlock(event);else{roomAirStop(true);if(polish.audio?.state==='running')polish.audio.suspend().catch(()=>{});}sync();};motion.onclick=()=>{polish.reduce=!polish.reduce;writeSaved('kindling-reduce',polish.reduce?'on':'off');sync();};host.append(sound,motion);const about=$('prefs');if(about)about.insertBefore(host,about.querySelector('.settings-actions'));sync();}
+/** Feedback uses the existing scene clock and never advances the game. */
+function seekPolishTick(dt){const s=seek;if(!s)return;s.quiet+=dt;if(!s.hinted&&s.quiet>=45000){s.hinted=true;s.hintAt=performance.now();s.hintTarget=s.scene.targets.find(t=>!s.found.has(t.id));polish.hints++;}}
+/** Draw only transient light, never alter ownership or the findability raster. */
+function seekPolishDraw(s){const now=performance.now();ctx.save();if(s.left<=30000&&!won&&!lost){ctx.fillStyle='rgba(20,10,5,.08)';ctx.fillRect(0,0,600,450);/* Keep target neighborhoods unchanged so late pressure cannot lower audited contrast. */for(const t of s.scene.targets){if(s.found.has(t.id))continue;const x=Math.max(0,t.x-3),y=Math.max(0,t.y-3),w=Math.min(600-x,16*t.size+6),h=Math.min(450-y,14*t.size+6);ctx.drawImage(s.scene.art,x,y,w,h,x,y,w,h);}}if(!polish.reduce){if(s.hintTarget&&now-s.hintAt<4200&&!s.found.has(s.hintTarget.id)){const a=s.hintTarget.anchor,p=(now-s.hintAt)/4200,g=ctx.createRadialGradient(a.x,a.y,2,a.x,a.y,40);g.addColorStop(0,'rgba(255,204,112,'+(.24*Math.sin(Math.PI*p))+')');g.addColorStop(1,'rgba(255,204,112,0)');ctx.fillStyle=g;ctx.fillRect(a.x-40,a.y-40,80,80);}for(const f of s.sparkles){const t=(now-f.at)/650;if(t<0||t>1)continue;ctx.globalAlpha=1-t;ctx.fillStyle='#ffe0a0';for(let i=0;i<7;i++){const a=i*Math.PI*2/7;ctx.fillRect(f.x+Math.cos(a)*t*23-1.5,f.y+Math.sin(a)*t*23-1.5,3,3);}}}ctx.restore();s.sparkles=s.sparkles.filter(f=>now-f.at<650);}
+polishSettings();
+
+
+/** Cache the complete mosaic before a bite, once per level and not per frame. */
+let polishedMosaic=null;
+function polishMosaicCache(){polishedMosaic=document.createElement('canvas');polishedMosaic.width=600;polishedMosaic.height=450;polishedMosaic.getContext('2d').drawImage(mosaic,0,0);}
+/** A completed-picture keepsake is presentation only; Next retains its old action. */
+function polishWin(){const old=$('win').querySelector('.forged-moment');if(old)old.remove();if(mode!=='mosaic'||!polishedMosaic)return;const box=document.createElement('div');box.className='forged-moment';const c=document.createElement('canvas');c.width=600;c.height=450;c.getContext('2d').drawImage(polishedMosaic,0,0);const stamp=document.createElement('strong');stamp.textContent='Forged with care';box.append(c,stamp);$('win').insertBefore(box,$('next'));polishTone(523);}
+/** Lightweight, bounded fragments share the existing bite-pop lifetime. */
+function polishCrumbs(p,t){if(polish.reduce)return;ctx.save();ctx.globalAlpha=Math.max(0,1-t);ctx.shadowColor=COLORS[p.color];ctx.shadowBlur=7;ctx.fillStyle=COLORS[p.color];for(let i=0;i<4;i++){const a=i*Math.PI/2+.6;ctx.fillRect(p.x+Math.cos(a)*t*16-2,p.y+Math.sin(a)*t*16+t*t*9-2,4*(1-t),4*(1-t));}ctx.restore();}
+/** A gentle invalid-swap cue never spends a move. */
+function polishInvalid(){if(polish.reduce)return;canvas.animate?.([{transform:'translateX(0)'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],{duration:210,easing:'ease-in-out'});}
+
+
+/** Optional bests are additive saves, with no rewrite of the existing progress model. */
+function polishRead(key,fallback){try{const value=JSON.parse(readSaved(key));return value&&typeof value==='object'&&!Array.isArray(value)?value:fallback;}catch(error){return fallback;}}
+let polishRecords=polishRead('kindling-records',{}),polishLosses=polishRead('kindling-losses',{}),polishOpened=0,polishCardTimer=0;
+/** Count losses across retries, not just the final successful attempt. */
+function polishLoss(){if(daily.active)return;const key=String(level+1);polishLosses[key]=(Number(polishLosses[key])||0)+1;writeSaved('kindling-losses',JSON.stringify(polishLosses));}
+/** Store each best independently so fast and careful attempts both matter. */
+function polishRecord(){if(daily.active){dailyRecord(true);return;}const key=String(level+1),old=polishRecords[key]||{},r={...old,cleared:true};if(mode==='seek'&&seek){r.time=Math.min(old.time??Infinity,Math.round((seek.scene.def.seconds*1000-seek.left)/1000));r.slips=Math.min(old.slips??Infinity,seek.strikes);}else if((mode==='memory'||mode==='difference')&&extra){r.time=Math.min(old.time??Infinity,Math.round(extra.elapsed/1000));r.slips=Math.min(old.slips??Infinity,extra.misses);}else if(mode==='match3'&&m3){r.moves=Math.min(old.moves??Infinity,m3.def.moves-m3.moves);}else r.losses=Math.min(old.losses??Infinity,Number(polishLosses[key])||0);polishRecords[key]=r;delete polishLosses[key];writeSaved('kindling-records',JSON.stringify(polishRecords));writeSaved('kindling-losses',JSON.stringify(polishLosses));let note=$('best-record');if(!note){note=document.createElement('p');note.id='best-record';$('win').insertBefore(note,$('next'));}note.textContent='Best: '+polishRecordText(r);}
+/** Compact strings are shared by end moments and the gallery. */
+function polishRecordText(r){return r.time!==undefined?r.time+'s · '+r.slips+' slips':r.moves!==undefined?r.moves+' moves':r.losses+' lives lost';}
+/** Titles reuse existing room and picture names, not new paintings or lore assets. */
+function polishTitle(){const d=endlessDefinition(level+1);return mode==='seek'||mode==='difference'?['The Hearth Room','The Quiet Workshop','The Walled Garden','The Old Boathouse','The Lamplit Library','The Winter Pantry','The Lantern Harbor','The Whispering Forest','The Dusty Attic','The Great Hall'][d.k]:mode==='memory'?'Pairs by the hearth':mode==='match3'?"The Inkkeeper's Kiln":pictureForLevel(level).title;}
+/** The card never blocks input or starts a second timer. */
+function polishRoomCard(){clearTimeout(polishCardTimer);let card=$('room-card');if(!card){card=document.createElement('button');card.id='room-card';card.onclick=()=>card.hidden=true;$('game').append(card);}card.textContent=polishTitle();card.setAttribute('aria-label',card.textContent+'. Dismiss room title');card.hidden=false;polishCardTimer=setTimeout(()=>{card.hidden=true;},2600);polishOpened++;}
+/** Lazy gallery canvases reuse committed pictures and load only unlocked rooms. */
+let galleryTicket=0;
+/** Paginate unlocked clears so long runs never mount thousands of paintings.
+ * @param {number} page Zero-based gallery page. @returns {Promise<void>} Page rendering.
+ */
+async function polishGallery(page=0){
+ const ticket=++galleryTicket,box=$('gallery-grid'),keys=Object.keys(polishRecords).filter(k=>polishRecords[k].cleared).sort((a,b)=>Number(a)-Number(b)),pages=Math.max(1,Math.ceil(keys.length/20));page=Math.max(0,Math.min(pages-1,Math.floor(page)));box.replaceChildren();
+ if(!keys.length){box.textContent='Clear a level to keep its little wonder here.';return;}
+ const nav=document.createElement('nav');nav.style.gridColumn='1 / -1';const previous=document.createElement('button'),next=document.createElement('button'),label=document.createElement('p');previous.textContent='Previous wonders';next.textContent='More wonders';previous.disabled=page===0;next.disabled=page+1>=pages;previous.onclick=()=>polishGallery(page-1);next.onclick=()=>polishGallery(page+1);label.textContent=keys.length+' cleared wonders · Page '+(page+1)+' of '+pages;nav.append(label,previous,next);box.append(nav);
+ for(const key of keys.slice(page*20,page*20+20)){if(ticket!==galleryTicket)return;const n=Number(key),r=polishRecords[key],d=endlessDefinition(n),item=document.createElement('figure'),caption=document.createElement('figcaption');caption.textContent='Level '+n+' · '+polishRecordText(r);
+ if(d.mode==='seek'||d.mode==='difference'){try{await loadSeekPainting(n);if(ticket!==galleryTicket)return;const c=document.createElement('canvas');c.width=240;c.height=180;c.getContext('2d').drawImage(seekPaintings.get(n),0,0,240,180);item.append(c);}catch(error){const p=document.createElement('p');p.textContent='Painting is resting. Reopen the gallery to retry.';item.append(p);}}
+ else if(d.mode==='mosaic'){const map=coarsePicture(pictureForLevel(n-1)),c=document.createElement('canvas');c.width=240;c.height=160;const g=c.getContext('2d'),h=160/map.rows.length,w=240/map.rows[0].length;map.rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){g.fillStyle=map.forged?FORGE_INKS[Number(ch)]:map.painted?painted.inks[Number(ch)]:COLORS[Number(ch)];g.fillRect(x*w,y*h,w+.1,h+.1);}}));item.append(c);}
+ else{const p=document.createElement('p');p.textContent=d.mode==='memory'?'Pairs by the hearth':"The Inkkeeper's Kiln";item.append(p);}item.append(caption);box.append(item);
+ }
+}
+/** Gallery navigation is separate from progression and cannot unlock a level. */
+function polishShell(){const dialog=document.createElement('dialog');dialog.id='gallery';dialog.innerHTML='<h2>Little wonders</h2><div id="gallery-grid"></div><button id="gallery-close">Back to the hearth</button>';$('game').after(dialog);$('gallery-close').onclick=()=>closePanel(dialog);const button=document.createElement('button');button.textContent='Gallery';button.onclick=()=>{closePanel($('prefs'));openPanel(dialog);polishGallery();};$('prefs').querySelector('.settings-actions').prepend(button);}
+polishShell();
+
+/** Read-only instrumentation supports live checks without granting a solve or state mutation shortcut. */
+window.kindling={hearth:()=>JSON.parse(JSON.stringify({...hearth,currentStreak:dailyStreak(),bestStreak:hearthBest()})),onboarding:onboardingAudit,daily:{audit:dailyAudit,date:dailyDate,definition:dailyDefinition,start:dailyStart,exit:dailyExit,setClock:clock=>{daily.clock=clock;dailyRefresh();}},endlessAudit,definition:endlessDefinition,snapshot:()=>({boosters:forgeAudit(),polish:{records:JSON.parse(JSON.stringify(polishRecords)),opened:polishOpened,sound:polish.sound,reduce:polish.reduce,gesture:polish.gesture,sounds:polish.sounds,hints:polish.hints,finds:polish.finds},mode,tokens:{build:SEEK_BUILD,...seekTokenStats},seekAssets:{...seekPaintStats,cachedLevels:[...seekPaintings.keys()]},seek:mode==='seek'&&seek?{definition:seek.scene.def,placementSeed:seek.scene.placementSeed,visibleIds:seek.scene.targets.filter(t=>!seek.found.has(t.id)).map(t=>t.id),objectCount:seek.scene.objects.length,remainingMs:seek.left,strikes:seek.strikes,found:[...seek.found],signature:seek.scene.signature,rules:SEEK_RULES,stats:{...seekStats},paintings:{...seekPaintStats},targets:seek.scene.targets.map(t=>({id:t.id,subject:FORGE_SUBJECTS[t.subject].name,anchor:t.anchor,audit:t.audit}))}:null,match3:mode==='match3'?{definition:m3.def,board:m3.board.slice(),moves:m3.moves,collected:m3.collected.slice(),phase:m3.phase,chain:m3.chain,cascades:m3.cascades,cleared:m3.cleared,reshuffles:m3.reshuffles}:null,forge:{...forgeStats,current:pictureForLevel(level).forge||null},deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:visiblePigmentRun(stock),offstage:stock.slice(visiblePigmentRun(stock).length),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:pictureForLevel(level).tier,tierParameters:TIERS[pictureForLevel(level).tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:pictureForLevel(level).title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
+/** Start only after both owned art sources decode, then reuse all existing game rules. */
+
+/** Choose an endless genre independently from its difficulty slot.
+ * Strategy seam: replace only this function to change the type schedule later.
+ * @param {number} n Displayed endless level, starting at one.
+ * @returns {number} Genre index: mosaic, match3, seek, memory, difference, forged.
+ */
+function selectLevelType(n){
+ // A versioned cycle seed makes revisits stable without adding saved state.
+ const cycle=Math.floor((n-1)/60),slot=(n-1)%60,rng=m3Random((Math.imul(cycle+1,0x9e3779b9)^0x4b545031)>>>0);
+ // Ten of each genre per cycle; neighboring repeats are intentionally allowed.
+ const types=Array.from({length:60},(_,i)=>i%6);
+ for(let i=types.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[types[i],types[j]]=[types[j],types[i]];}
+ // Preserve the first dragon welcome and level 10 castle, not entire genre blocks.
+ if(cycle===0)for(const target of [0,9]){const from=types.findIndex((type,i)=>type===0&&i!==0&&i!==9);if(types[target]!==0)[types[target],types[from]]=[types[from],types[target]];}
+ return types[slot];
+}
+/** Endless parameters depend only on displayed level, never on saved clear count.
+ * @param {number} n Positive safe displayed level.
+ * @returns {object} Bounded six-genre definition.
+ */
+function endlessDefinition(n){
+ const slot=daily.active?daily.genre*10+4:(n-1)%60,block=daily.active?daily.genre:selectLevelType(n),k=slot%10,cycle=daily.active?0:Math.floor((n-1)/60),rise=Math.min(5,cycle);
+ const modes=['mosaic','match3','seek','memory','difference','mosaic'];
+ return {level:n,slot,block,k,cycle,rise,mode:modes[block],room:21+k,tier:!daily.active&&n===2?'easy':Object.keys(TIERS)[Math.min(4,Math.floor(k/2)+Math.floor(rise/2))],
+ pairs:[6,6,8,8,10,10,12,12,15,15][Math.min(9,k+rise)],
+ differences:Math.min(6,3+Math.floor(k/3)+Math.floor(rise/2)),tint:80-3*rise-Math.floor(k/3),
+ seekCount:Math.min(12,5+Math.floor(k/2)+rise),seekSeconds:225+35*Math.floor(k/2)+15*rise,
+ mosaicTier:Math.min(4,Math.floor(k/2)+Math.floor(rise/2)),chipCap:30-2*rise,grandExtraThreshold:10-2*rise,seed:daily.active?daily.seed:Math.imul(n,7919)>>>0};
+}
+/** New attempts have fresh layouts while a supplied seed reproduces the entire board.
+ * @param {number} n Displayed level. @param {number} seed Attempt seed.
+ * @returns {object} Shuffled pair identities.
+ */
+function memoryDefinition(n,seed){const d=endlessDefinition(n),rng=m3Random(seed),cards=[];for(let p=0;p<d.pairs;p++)cards.push(p,p);for(let i=cards.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}return {cards,cols:d.pairs<=8?4:d.pairs<=12?6:6,seed};}
+let extra=null,extraTicket=0;
+/** Mount semantic cards and room controls without changing mosaic geometry. */
+/** Feedback uses the existing sound gate and never covers an unfound target.
+ * @param {HTMLElement} parent Found card or room pane.
+ * @param {number} x Horizontal room point. @param {number} y Vertical room point.
+ * @param {boolean} room Whether coordinates belong to the 600 by 450 room.
+ */
+function extraSpark(parent,x=0,y=0,room=false){if(polish.reduce)return;const star=document.createElement('span');star.className='extra-sparkle';star.setAttribute('aria-hidden','true');star.textContent='✦';if(room){const s=Math.min(parent.clientWidth/600,parent.clientHeight/450);star.style.left=((parent.clientWidth-600*s)/2+x*s)+'px';star.style.top=((parent.clientHeight-450*s)/2+y*s)+'px';}parent.append(star);setTimeout(()=>star.remove(),650);}
+function extraShell(){const stage=document.createElement('section');stage.id='endless-stage';stage.setAttribute('aria-label','Puzzle board');const info=document.createElement('section');info.id='endless-info';info.innerHTML='<p id="endless-count" aria-live="polite"></p><button id="endless-retry">Look afresh</button>';$('game').append(stage,info);$('endless-retry').onclick=()=>{$('seek-confirm').querySelector('p').textContent='This level will wait. Begin a fresh layout and reset the five forgiving misses?';openPanel($('seek-confirm'));};}
+/** Decode failures leave controls inert and spend no life. Navigation invalidates tickets. */
+async function extraLoad(){
+ const n=level+1,ticket=++extraTicket,d=endlessDefinition(n);extra=null;chips=[];chunks=[];columns=[[],[],[],[]];$('slots').replaceChildren();$('stacks').replaceChildren();$('endless-stage').replaceChildren();$('endless-count').textContent='Warming the painting. No life spent.';$('chapter').textContent=d.mode==='memory'?'Pairs by the hearth':'Two little wonders';$('hint').textContent='Five misses are forgiven. Look afresh asks before restarting.';fit();
+ try{if(d.mode==='memory')await loadSeekTokens();else await loadSeekPainting(d.room);if(level+1!==n||mode!==d.mode||ticket!==extraTicket)return;
+ const seed=seekAttemptSeed();extra={def:d,seed,found:new Set(),open:[],misses:0,turns:0,wait:0,quiet:0,stamp:performance.now(),elapsed:0,error:null,hint:false};
+ if(mode==='memory'){Object.assign(extra,memoryDefinition(n,seed));memoryMount();}else{Object.assign(extra,differenceBuild(d,seed));differenceMount();}extraUI();fit();
+ }catch(error){if(level+1!==n||mode!==d.mode||ticket!==extraTicket)return;extra=null;$('endless-stage').textContent='The painting is resting.';$('endless-count').textContent='Could not load or decode this painting. No life spent. Look afresh to retry.';announce('Painting unavailable. No life spent.');}
+}
+/** The ink variant carries a visible label as well as color, never color alone. */
+function memoryMount(){const s=extra,root=$('endless-stage');root.className='pair-grid';root.style.setProperty('--pair-cols',s.cols);s.cards.forEach((pair,i)=>{const b=document.createElement('button');b.className='pair-card';b.dataset.card=i;b.setAttribute('aria-label','Card '+(i+1)+', face down');b.onclick=()=>memoryTap(i);root.append(b);});memoryRender();}
+/** Render only after a state change, not once per animation frame. */
+function memoryRender(){if(!extra||mode!=='memory')return;const s=extra;document.querySelectorAll('.pair-card').forEach((b,i)=>{const pair=s.cards[i],up=forgePeek>performance.now()||s.open.includes(i)||s.found.has(pair),fresh=s.found.has(pair)&&!b.classList.contains('paired');b.replaceChildren();b.classList.toggle('turned',up);b.classList.toggle('paired',s.found.has(pair));b.classList.toggle('extra-hint',s.hint&&!s.found.has(pair)&&pair===s.cards.find(p=>!s.found.has(p)));if(!up){b.textContent='✦';b.setAttribute('aria-label','Card '+(i+1)+', face down');return;}const c=document.createElement('canvas'),token=seekTokens.get(pair%12);c.width=100;c.height=90;const ac=c.getContext('2d'),scale=Math.min(96/token.width,70/token.height);if(pair>=12)ac.filter='hue-rotate(95deg)';ac.drawImage(token,(100-token.width*scale)/2,2,token.width*scale,token.height*scale);b.append(c);const label=document.createElement('small');label.textContent=(pair>=12?'Ink ':'')+FORGE_SUBJECTS[pair%12].name;b.append(label);if(fresh)extraSpark(b);b.setAttribute('aria-label','Card '+(i+1)+', '+label.textContent+(s.found.has(pair)?', paired':''));});}
+/** Two reveals are atomic. A sixth wrong pair, not a sixth card, spends one life.
+ * @param {number} i Card index. @returns {boolean} Whether a card was revealed.
+ */
+function memoryTap(i){const s=extra;if(forgeArmed==='bellows'&&Number.isInteger(i)&&s&&i>=0&&i<s.cards.length)return forgeBellows();if(!extraCanPlay()||forgePeek>performance.now()||s.wait||!Number.isInteger(i)||i<0||i>=s.cards.length||s.open.includes(i)||s.found.has(s.cards[i]))return false;s.quiet=0;s.hint=false;s.open.push(i);if(s.open.length===2){s.turns++;hearthCount('moves');const [a,b]=s.open;if(s.cards[a]===s.cards[b]){s.found.add(s.cards[a]);hearthCount('pairs');s.open=[];polishTone(660+s.found.size*24);if(s.found.size===s.def.pairs)extraWin();}else{s.misses++;s.wait=performance.now()+(polish.reduce?900:1100);if(s.misses>5)seekFail('The cards will wait.');}}memoryRender();extraUI();return true;}
+/** Pure difference placement measures the original and altered raster, not a guessed palette.
+ * @param {object} d Definition. @param {number} seed Attempt seed.
+ * @returns {object} Altered room, nonoverlapping patches and actual-pixel audits.
+ */
+function differenceBuild(d,seed){const original=seekPaintings.get(d.room),altered=document.createElement('canvas');altered.width=600;altered.height=450;const ac=altered.getContext('2d',{willReadFrequently:true});ac.drawImage(original,0,0);const rng=m3Random(seed),spots=[],positions=[];for(let y=0;y<2;y++)for(let x=0;x<3;x++)positions.push({x:30+x*190+Math.floor(rng()*12),y:32+y*215+Math.floor(rng()*12)});for(let i=positions.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[positions[i],positions[j]]=[positions[j],positions[i]];}
+ for(let i=0;i<d.differences;i++){const p={...positions[i],w:112,h:112,id:i},im=ac.getImageData(p.x,p.y,p.w,p.h),before=new Uint8ClampedArray(im.data);let luma=0;for(let q=0;q<before.length;q+=4)luma+=.2126*before[q]+.7152*before[q+1]+.0722*before[q+2];const direction=luma/(p.w*p.h)>127?-1:1;let sum=0,visible=0;for(let q=0;q<before.length;q+=4){let change=0;for(let c=0;c<3;c++){im.data[q+c]=Math.max(0,Math.min(255,before[q+c]+direction*d.tint));change+=Math.abs(im.data[q+c]-before[q+c]);}sum+=change/3;if(change/3>=32)visible++;}p.audit={meanRGB:sum/(p.w*p.h),fraction:visible/(p.w*p.h),minimumMean:40,minimumFraction:.75,logicalSide:112};if(p.audit.meanRGB<40||p.audit.fraction<.75)throw new Error('Difference contrast validation failed');ac.putImageData(im,p.x,p.y);spots.push(p);}return {original,altered,spots};}
+/** Both panes contain the whole painting. Hit geometry uses the same contain transform. */
+function differenceMount(){const root=$('endless-stage');root.className='difference-panes';['original','altered'].forEach((key,i)=>{const b=document.createElement('button');b.className='difference-pane';b.setAttribute('aria-label',(i?'Changed':'Original')+' room. Tap a difference.');const c=document.createElement('canvas');c.width=600;c.height=450;b.append(c);b.onclick=e=>differenceTap(e.clientX,e.clientY,b);root.append(b);});differenceRender();}
+/** Marks do not cover untouched differences and respect reduced motion. */
+function differenceRender(){if(!extra||mode!=='difference')return;const s=extra;document.querySelectorAll('.difference-pane canvas').forEach((c,i)=>{const ac=c.getContext('2d');ac.clearRect(0,0,600,450);ac.drawImage(i?s.altered:s.original,0,0);for(const p of s.spots){if(!s.found.has(p.id)&&(!s.hint||p.id!==s.spots.find(t=>!s.found.has(t.id))?.id))continue;ac.strokeStyle=s.found.has(p.id)?'#79fff0':'#ffe5a0';ac.lineWidth=5;ac.strokeRect(p.x-4,p.y-4,p.w+8,p.h+8);}});}
+/** Correct contain offsets ensure letterboxes never count as incorrect taps. */
+function differenceTap(clientX,clientY,pane){if(!extraCanPlay())return false;if(forgeArmed==='lantern')return forgeLantern();const r=pane.getBoundingClientRect(),scale=Math.min(r.width/600,r.height/450),x=(clientX-r.left-(r.width-600*scale)/2)/scale,y=(clientY-r.top-(r.height-450*scale)/2)/scale;if(x<0||y<0||x>600||y>450)return false;hearthCount('moves');const s=extra,p=s.spots.find(p=>x>=p.x-8&&x<=p.x+p.w+8&&y>=p.y-8&&y<=p.y+p.h+8);if(p&&s.found.has(p.id))return false;s.quiet=0;s.hint=false;if(p){s.found.add(p.id);hearthCount('differences');document.querySelectorAll('.difference-pane').forEach(b=>extraSpark(b,p.x+p.w/2,p.y+p.h/2,true));polishTone(690+s.found.size*30);if(s.found.size===s.def.differences)extraWin();}else if(++s.misses>5)seekFail('The little differences will wait.');differenceRender();extraUI();return !!p;}
+/** One gate is shared by pointer, keyboard buttons, timer and life lock. */
+function extraCanPlay(){return extra&&!won&&!lost&&!locked&&!document.querySelector('dialog[open]')&&refreshLives()>0;}
+/** New genres are untimed. Quiet hints pause in dialogs and hidden tabs. */
+function extraTick(){forgeTick();if(!extra)return;const s=extra,now=performance.now(),dt=Math.max(0,now-s.stamp);s.stamp=now;if(!extraCanPlay()||document.hidden)return;s.elapsed+=dt;s.quiet+=dt;if(mode==='memory'&&s.wait&&now>=s.wait){s.open=[];s.wait=0;memoryRender();}if(s.quiet>=45000&&!s.hint){s.hint=true;polish.hints++;if(mode==='memory')memoryRender();else differenceRender();}}
+/** Compact progress is live text; no timer pressures memory learning. */
+function extraUI(){if(!extra)return;const s=extra;$('endless-info').classList.toggle('extra-pressure',s.misses>=4&&!won&&!lost);$('endless-count').textContent=s.found.size+' / '+(mode==='memory'?s.def.pairs:s.def.differences)+' '+(mode==='memory'?'pairs':'differences')+' found · '+Math.max(0,5-s.misses)+' forgiving misses left';}
+/** Every tenth clear and sixtieth clear replaces a fixed ending. */
+function extraWin(){won=true;metrics.wins++;openPanel($('win'));}
+/** Fit audit returns model and DOM geometry, never a screenshot. */
+function endlessAudit(){const s=extra,root=$('endless-stage'),r=root.getBoundingClientRect(),cards=[...document.querySelectorAll('.pair-card')].map(b=>{const q=b.getBoundingClientRect();return {x:q.x,y:q.y,w:q.width,h:q.height,inside:q.left>=r.left-.1&&q.right<=r.right+.1&&q.top>=r.top-.1&&q.bottom<=r.bottom+.1};}),panes=[...document.querySelectorAll('.difference-pane')].map(b=>{const q=b.getBoundingClientRect(),scale=Math.min(q.width/600,q.height/450);return {w:q.width,h:q.height,patchCSS:112*scale};});return {definition:endlessDefinition(level+1),seed:s?.seed,cards,panes,found:s?[...s.found]:[],misses:s?.misses,wait:s?.wait,spots:s?.spots?.map(p=>({...p})),identities:s?.cards?.slice(),error:!s,elapsed:s?.elapsed};}
+extraShell();
+
+/** Earned forge tools share the life gate and never request art, money or ads.
+ * Stored progress is independent of level so replayed clears remain generous.
+ */
+const FORGE_ORDER=['tongs','hammer','lantern','bellows'];
+const FORGE_NAMES={tongs:'Tongs',hammer:'Hammer',lantern:'Lantern',bellows:'Bellows'};
+const FORGE_KEY='kindling-tools';
+/** Fresh saves start empty. Existing lives, records and level keys are untouched. */
+function forgeEmpty(){return {progress:0,cursor:0,counts:{tongs:0,hammer:0,lantern:0,bellows:0}};}
+/** Reject malformed counters without discarding a returning player's other saves. */
+function forgeRead(){const clean=forgeEmpty();try{const raw=JSON.parse(readSaved(FORGE_KEY)||'null');if(!raw)return clean;for(const key of FORGE_ORDER)if(Number.isInteger(raw.counts?.[key]))clean.counts[key]=Math.max(0,Math.min(3,raw.counts[key]));if(Number.isInteger(raw.progress)&&raw.progress>=0&&raw.progress<3)clean.progress=raw.progress;if(Number.isInteger(raw.cursor)&&raw.cursor>=0&&raw.cursor<4)clean.cursor=raw.cursor;}catch(error){/* Only this optional tool save is repaired. */}return clean;}
+let forgeStock=forgeRead(),forgeArmed=null,forgeAwarded=false,forgePeek=0,forgeGlowIds=[];
+/** Persist before feedback. A blocked store retains the existing memory fallback. */
+function forgeSave(){writeSaved(FORGE_KEY,JSON.stringify(forgeStock));}
+/** One win panel per attempt earns once, even when the panel is reopened. */
+function forgeEarn(){if(daily.active||forgeAwarded)return;forgeAwarded=true;forgeStock.progress++;if(forgeStock.progress===3){forgeStock.progress=0;const key=FORGE_ORDER[forgeStock.cursor];forgeStock.cursor=(forgeStock.cursor+1)%4;const full=forgeStock.counts[key]===3;if(!full)hearthCount('earned');forgeStock.counts[key]=Math.min(3,forgeStock.counts[key]+1);const message=full?FORGE_NAMES[key]+' rests full at three.':FORGE_NAMES[key]+' earned. A little help from the forge.';forgeSave();forgeShelf();toast(message);announce(message);polishTone(880);const p=document.createElement('p');p.className='forge-earned';p.textContent='✦ '+message;$('win').append(p);}else{forgeSave();forgeShelf();}}
+/** Loading a level cancels intent and ephemeral reveals, not earned inventory. */
+function forgeReset(){forgeArmed=null;forgeAwarded=false;forgePeek=0;forgeGlowIds=[];document.querySelectorAll('.forge-glow,.forge-earned').forEach(n=>n.remove());const tray=$('forge-tray');if(tray?.open)closePanel(tray);}
+/** A single applicable tool occupies the inherited ornate footer. */
+function forgeKey(){return mode==='mosaic'?'tongs':mode==='match3'?'hammer':mode==='memory'?'bellows':'lantern';}
+/** Zero charges remain tappable so a short explanation is available on demand. */
+function forgeShelf(){$('game').classList.toggle('daily-playing',daily.active);const key=forgeKey();document.querySelectorAll('footer button').forEach(b=>{const k=b.dataset.tool;b.hidden=k!==key;b.setAttribute('aria-disabled',String(forgeStock.counts[k]===0));b.setAttribute('aria-pressed',String(forgeArmed===k));b.setAttribute('aria-label',FORGE_NAMES[k]+', '+forgeStock.counts[k]+' charges'+(forgeArmed===k?', ready':''));b.querySelector('b').textContent=forgeStock.counts[k];});}
+/** No operation is legal during loading, dialogs, loss, a reveal or a cascade. */
+function forgeReady(key){if(daily.active)return false;if(key!==forgeKey()||won||lost||locked||document.querySelector('dialog[open]')||refreshLives()===0)return false;if(mode==='mosaic')return chips.length>0&&swarms.length===0;if(mode==='match3')return !!m3&&m3.phase==='idle';if(mode==='seek')return !!seek;if(mode==='memory')return !!extra&&!extra.wait&&!extra.open.length&&!forgePeek;return !!extra;}
+/** Debit follows validation, before the synchronous state change. */
+function forgeSpend(key){if(!forgeReady(key)||forgeStock.counts[key]<=0)return false;forgeStock.counts[key]--;forgeArmed=null;forgeSave();forgeShelf();polishTone(550);return true;}
+/** Tool selection is reversible. Its next board or chip tap is the deliberate use. */
+function forgeArm(key){if(daily.active)return false;if(!forgeStock.counts[key]){toast('Earn a tool every three clears.');announce('Earn a tool every three clears.');return false;}if(forgeArmed===key){forgeArmed=null;forgeShelf();toast('Tool tucked away.');return false;}if(!forgeReady(key)){toast('Let the hearth settle first. No charge spent.');return false;}if(key==='tongs')return forgeTray();forgeArmed=key;forgeShelf();const text={hammer:'Tap one tile to shatter. No move spent.',lantern:'Tap the picture for a gentle glow. You still find it.',bellows:'Tap a face-down card for a warm glimpse.'}[key];toast(text);announce(text);return true;}
+/** Prove a complete continuation before offering a queue extraction.
+ * The chosen chip must eat fully now. All other lanes keep their relative order.
+ * Replaying original chip ids is a conservative witness, never a difficulty change.
+ * @param {number} id Chip to lift. @returns {boolean} A fully legal winning witness.
+ */
+function forgeTongsSafe(id){if(mode!=='mosaic'||swarms.length)return false;const chip=chips[id],col=columns.findIndex(s=>s.includes(id));if(!chip||chip.committed||col<0)return false;const stock=columns.map(s=>s.filter(n=>n!==id)),eaten=new Set(pixels.filter(p=>p.eaten));const eat=c=>{for(let n=0;n<c.count;n++){const p=pigmentPixels[c.color].find(p=>!eaten.has(p)&&p.neighbors.some(q=>!q||eaten.has(q)));if(!p)return false;eaten.add(p);}return true;};if(!eat(chip))return false;for(const c of chips){if(c.committed||c.id===id)continue;const lane=stock.find(s=>s[0]===c.id);if(!lane||!eat(c))return false;lane.shift();}return eaten.size===pixels.length;}
+/** A scrollable bank exposes only proved chips, including stock beyond five rows. */
+function forgeTray(){const seen=new Set(),options=chips.filter(c=>{if(c.committed||seen.has(c.color))return false;seen.add(c.color);return forgeTongsSafe(c.id);});if(!options.length){toast('Let the embers open a path. No charge spent.');return false;}const tray=$('forge-tray'),list=$('forge-choices');list.replaceChildren();for(const c of options){const b=document.createElement('button');b.textContent=NAMES[c.color]+' · '+c.count;b.onclick=()=>{closePanel(tray);forgeTongs(c.id);};list.append(b);}openPanel(tray);return true;}
+/** Auto-placement uses the existing pigment-wide commitment, not new tiny budgets. */
+function forgeTongs(id){if(!forgeReady('tongs')||!forgeTongsSafe(id)||!forgeSpend('tongs'))return false;const lane=columns.find(s=>s.includes(id));lane.splice(lane.indexOf(id),1);lane.unshift(id);dispatch(id);announce('Tongs lift one whole chip into the hearth.');return true;}
+/** A hammer hit enters the normal clear, gravity, win and dead-board path. */
+function forgeHammer(i){if(!Number.isInteger(i)||i<0||i>=60||!forgeSpend('hammer'))return false;m3.selected=-1;m3.chain=0;m3Clear(m3,[i]);return true;}
+/** DOM glow is location-only. Neither source image nor found set is ever written.
+ * @param {HTMLElement} host Board or pane. @param {object} box Logical hint bounds.
+ */
+function forgeGlow(host,box){const r=host.getBoundingClientRect(),g=$('game').getBoundingClientRect(),scale=g.width/$('game').offsetWidth,contain=host===canvas?null:Math.min(r.width/600,r.height/450),sx=contain||r.width/600,sy=contain||r.height/450,ox=contain?(r.width-600*contain)/2:0,oy=contain?(r.height-450*contain)/2:0,n=document.createElement('i');n.className='forge-glow';n.setAttribute('aria-hidden','true');n.style.left=((r.left-g.left+ox+box.x*sx)/scale)+'px';n.style.top=((r.top-g.top+oy+box.y*sy)/scale)+'px';n.style.width=(box.w*sx/scale)+'px';n.style.height=(box.h*sy/scale)+'px';$('game').append(n);setTimeout(()=>n.remove(),4200);}
+/** A picture tap asks for one remaining location; it never counts as a find or slip. */
+function forgeLantern(){if(!forgeReady('lantern'))return false;const target=mode==='seek'?seek.scene.targets.find(t=>!seek.found.has(t.id)):extra.spots.find(t=>!extra.found.has(t.id));if(!target)return false;if(!forgeSpend('lantern'))return false;forgeGlowIds=[target.id];if(mode==='seek')forgeGlow(canvas,{x:target.x-4,y:target.y-4,w:16*target.size+8,h:14*target.size+8});else document.querySelectorAll('.difference-pane').forEach(p=>forgeGlow(p,target));announce('A warm glow. Tap the treasure yourself.');return true;}
+/** The gust changes visibility only. Pair identities, turns and misses stay intact. */
+function forgeBellows(){if(!forgeSpend('bellows'))return false;forgePeek=performance.now()+2000;memoryRender();announce('A warm glimpse. The cards settle in two seconds.');return true;}
+/** Wall-clock expiry is safe across hidden tabs and settings, and never matches cards. */
+function forgeTick(){if(forgePeek&&performance.now()>=forgePeek){forgePeek=0;if(mode==='memory')memoryRender();}}
+/** Read-only counters let regression probes inspect tools without canvas pixels. */
+function forgeAudit(){return {counts:{...forgeStock.counts},progress:forgeStock.progress,next:FORGE_ORDER[forgeStock.cursor],armed:forgeArmed,peeking:forgePeek>performance.now(),glowIds:forgeGlowIds.slice(),awarded:forgeAwarded};}
+/** Preserve the four hand-drawn icons and the inherited fired-glass button treatment. */
+function forgeShell(){const names=['bellows','tongs','hammer','lantern'];document.querySelectorAll('footer button').forEach((b,i)=>{const key=names[i];b.dataset.tool=key;b.onclick=()=>forgeArm(key);const label=document.createElement('span');label.textContent=FORGE_NAMES[key];b.append(label);});const d=document.createElement('dialog');d.id='forge-tray';d.innerHTML='<h2>Tongs</h2><p>Choose a whole chip. The tongs place it in the hearth.</p><div id="forge-choices"></div><button id="forge-cancel">Tuck away</button>';$('game').after(d);const law=document.createElement('p');law.id='forge-law';law.textContent='Forge tools are earned, never bought. Every three clears bring Tongs, Hammer, Lantern, then Bellows. Each keeps up to three charges. Replayed levels count too. No ads or real money, ever.';$('prefs').append(law);$('forge-cancel').onclick=()=>closePanel(d);forgeShelf();}
+
+/** Lifetime ledger is additive. No migration writes a ladder, life, record or daily key. */
+const HEARTH_KEY='kindling-hearth';
+/** Build only evidenced history. Replay counts and unrecorded actions cannot be recovered. */
+function hearthBackfill(records,days,ladder){
+ const genres=Array(6).fill(0);
+ for(const [key,r] of Object.entries(records)){const n=Number(key);if(Number.isSafeInteger(n)&&n>0&&r&&r.cleared===true)genres[Math.floor(((n-1)%60)/10)]++;}
+ return {clears:genres.reduce((a,b)=>a+b,0),genres,dailies:Object.keys(days).length,dailyClears:Object.values(days).filter(r=>r.cleared).length,earned:0,chips:0,tokens:0,pairs:0,differences:0,moves:0,reached:Math.max(1,Number(ladder)+1||1),seen:[],pending:[]};
+}
+/** Read a detached ledger; additive defaults keep old saves usable without inventing actions. */
+function hearthRead(){const base=hearthBackfill(polishRecords,dailyRecords,readSaved(STORAGE));try{const raw=JSON.parse(readSaved(HEARTH_KEY)||'null');if(raw&&Array.isArray(raw.genres)&&raw.genres.length===6){for(const k of ['clears','dailies','dailyClears','earned','chips','tokens','pairs','differences','moves','reached'])if(Number.isSafeInteger(raw[k])&&raw[k]>=0)base[k]=raw[k];base.genres=raw.genres.map(n=>Number.isSafeInteger(n)&&n>=0?n:0);base.seen=Array.isArray(raw.seen)?raw.seen.filter(x=>typeof x==='string'):[];base.pending=Array.isArray(raw.pending)?raw.pending.filter(x=>x&&typeof x.id==='string'&&typeof x.text==='string'):[];return base;}}catch(error){}base.seen=hearthMilestones(base).map(m=>m.id);return base;}
+/** Best streak counts finished UTC days, exactly like the existing participation streak. */
+function hearthBest(days=dailyRecords){let best=0,run=0,last=-Infinity;for(const key of Object.keys(days).sort()){const n=Date.parse(key+'T00:00:00Z')/86400000;run=n===last+1?run+1:1;best=Math.max(best,run);last=n;}return best;}
+/** Meaningful crossings have stable identities, never a nag or a countdown. */
+function hearthMilestones(s){const out=[];const push=(id,text)=>out.push({id,text});s.genres.forEach((n,i)=>{if(n)push('genre-'+i,'Your first '+DAILY_GENRES[i].toLowerCase()+' wonder. A new ink in your hearth.');});const totals=[10,25,50,100,250,500];for(let n=1000;Number.isSafeInteger(n)&&n<=s.clears;n*=2)totals.push(n);for(const n of totals)if(s.clears>=n)push('clear-'+n,n.toLocaleString()+' little wonders rekindled. Look at all that warmth.');for(const n of [3,7,14,30,100])if(hearthBest()>=n)push('streak-'+n,n+' days of daily warmth, gathered with care.');for(const n of [10,50,100])if(s.dailyClears>=n)push('daily-'+n,n+' daily wonders rekindled. A lovely collection.');return out;}
+let hearth=hearthRead(),hearthWon=false;
+/** Persist the gift queue before presentation so a reload never creates a second gift. */
+function hearthSave(){writeSaved(HEARTH_KEY,JSON.stringify(hearth));}
+/** Small semantic event hooks run only after the existing rule accepts an action. */
+function hearthCount(key,n=1){hearth[key]+=n;hearthSave();}
+/** Capture a clear once per loaded attempt. Replays are new clears, reopening a panel is not. */
+function hearthClear(){if(hearthWon)return;hearthWon=true;if(!daily.active){hearth.clears++;hearth.genres[endlessDefinition(level+1).block]++;hearth.reached=Math.max(hearth.reached,level+2);}hearthQueue();}
+/** Reconcile immutable daily history, including another tab, without double counting replays. */
+function hearthDaily(){hearth.dailies=Object.keys(dailyRecords).length;hearth.dailyClears=Object.values(dailyRecords).filter(r=>r.cleared).length;hearthQueue();}
+/** Keep queued gifts out of the active puzzle, including its timer and loading paths. */
+function hearthQueue(){const known=new Set([...hearth.seen,...hearth.pending.map(m=>m.id)]);for(const m of hearthMilestones(hearth))if(!known.has(m.id)){hearth.pending.push(m);known.add(m.id);}hearthSave();}
+/** Present only inside an already opened win panel. Next remains usable without dismissal. */
+function hearthCelebrate(){if(!won||!$('win').open||!hearth.pending.length||$('hearth-gift'))return false;const gifts=hearth.pending.splice(0);hearth.seen.push(...gifts.map(m=>m.id));hearthSave();const box=document.createElement('section');box.id='hearth-gift';box.setAttribute('aria-label','A little milestone');box.setAttribute('role','status');const h=document.createElement('h2');h.textContent='A little glow to keep';box.append(h);for(const m of gifts){const p=document.createElement('p');p.textContent=m.text;box.append(p);}const b=document.createElement('button');b.textContent='Tuck away';b.onclick=()=>box.remove();box.append(b);$('next').before(box);if(!polish.reduce&&!matchMedia('(prefers-reduced-motion: reduce)').matches)box.classList.add('hearth-glow');polishTone(784);return true;}
+/** Render text-only lifetime numbers. This screen never requests an image or changes a puzzle. */
+function hearthRender(){const list=$('hearth-numbers');list.replaceChildren();const rows=[['Endless wonders cleared',hearth.clears],...DAILY_GENRES.map((name,i)=>[name,hearth.genres[i]]),['Daily days played',hearth.dailies],['Daily wonders cleared',hearth.dailyClears],['Current daily warmth',dailyStreak()+' days'],['Best daily warmth',hearthBest()+' days'],['Tools earned',hearth.earned],['Chips eaten',hearth.chips],['Treasures found',hearth.tokens],['Pairs brought together',hearth.pairs],['Differences spotted',hearth.differences],['Little moves made',hearth.moves],['Ladder reached','Level '+hearth.reached]];for(const [label,value] of rows){const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=typeof value==='number'?value.toLocaleString():value;row.append(dt,dd);list.append(row);}}
+/** Share the inherited help band, with an always reachable close outside the scroll region. */
+function hearthShell(){const d=document.createElement('dialog');d.id='hearth-stats';d.className='onboarding-card';d.setAttribute('aria-labelledby','hearth-title');d.innerHTML='<h2 id="hearth-title">Warmth gathered</h2><div class="onboarding-copy"><p>Endless clears include replays. Old records credit one clear each. The ladder is shown separately, not invented as clears.</p><dl id="hearth-numbers"></dl><p>Daily days are first finished attempts, win or lose. Daily warmth follows those days, just like the Daily card.</p><p>Tools, chips, treasures, pairs, differences and moves count from this addition onward. Earlier actions were not recorded. A move is a chip sent, a valid swap, a pair turn, or a seek or difference tap inside the painting. Chips count when their whole helping is eaten. Tools count actual charges added, not a full shelf.</p></div><button id="hearth-close">Back to the hearth</button>';$('game').after(d);const b=document.createElement('button');b.id='stats-open';b.textContent='Stats';b.onclick=()=>{hearthRender();openPanel(d);};$('game').append(b);$('hearth-close').onclick=()=>closePanel(d);hearthSave();}
+
+
+/** Refresh only the front door copy. No new durable state or asset request belongs here. */
+function hubRefresh(){
+ if(!$('home'))return;
+ const d=endlessDefinition(level+1),inks=['#fcbe08','#f1281e','#17dabb','#d83ef7','#f87c97','#027def'];
+ $('home-level').style.setProperty('--ink',inks[d.block]);
+ $('home-number').textContent='Level '+(level+1);$('home-genre').textContent=DAILY_GENRES[d.block];
+ $('home-lives').textContent=$('lives').textContent+(lifeState.count===10&&!daily.active?' · FULL':'');
+ $('home-sound').textContent='Sound '+(polish.sound?'on':'off');$('home-sound').setAttribute('aria-pressed',String(polish.sound));
+ $('home-daily-hint').textContent=DAILY_GENRES[dailyDefinition().genre]+' · '+dailyStreak()+' day streak';
+}
+/** Entering a board always removes the front door first, including Daily and Next. */
+function hubHide(){
+ hubActive=false;document.body.classList.remove('at-home');if(!$('home'))return;
+ $('home').hidden=true;if($('home-daily').open)closePanel($('home-daily'));
+ $('game').append($('daily-card'));
+}
+/** Return without advancing or rewriting the ladder. In-flight rooms are discarded safely. */
+function hubShow(){
+ document.querySelectorAll('dialog[open]').forEach(p=>{if(p.id!=='welcome-card')closePanel(p);});
+ if(daily.active){level=daily.endlessLevel;daily.active=false;if($('best-record'))$('best-record').hidden=false;}
+ seekLoadTicket++;extraTicket++;onboardingDismiss();hubActive=true;last=0;
+ document.body.classList.add('at-home');$('home').hidden=false;$('home-daily-body').append($('daily-card'));
+ refreshLives();hubRefresh();roomAirSync();window.KindlingBoot.done();
+ if(!$('welcome-card').open)$('home-level').focus({preventScroll:true});
+}
+/** Route to existing cards and controls, retaining their handlers and exact rules. */
+function hubShell(){
+ const home=document.createElement('section');home.id='home';home.hidden=true;home.setAttribute('aria-label','Kindling home');
+ home.innerHTML='<div class="home-top"><p id="home-lives" aria-live="polite"></p><button id="home-settings" aria-label="Settings">⚙</button><button id="home-sound" aria-pressed="true">Sound on</button></div><h1 class="home-title">Kindling</h1><p class="home-subtitle">A little warmth. A world of wonders.</p><nav class="home-table" aria-label="Your hearth"><button id="home-daily-open" class="home-door" style="--ink:#17dabb"><i aria-hidden="true">☀</i>Daily<small id="home-daily-hint"></small></button><button id="home-stats" class="home-door" style="--ink:#d83ef7"><i aria-hidden="true">✦</i>Stats</button><button id="home-level"><strong id="home-number"></strong><b id="home-genre"></b><span>Play</span></button><button id="home-help" class="home-door" style="--ink:#fbe0aa"><i aria-hidden="true">❧</i>How to Play</button><button id="home-gallery" class="home-door" style="--ink:#f87c97"><i aria-hidden="true">▧</i>Gallery</button></nav><p id="home-credit">Designed and Made by Relic &amp; Ember Studios</p>';
+ const card=document.createElement('dialog');card.id='home-daily';card.className='onboarding-card';card.innerHTML='<h2>Daily warmth</h2><div id="home-daily-body"></div><button id="home-daily-close">Back to the hearth</button>';
+ document.body.append(home,card);
+ $('home-level').onclick=()=>{if(!roomRestore())load();};$('home-settings').onclick=()=>$('settings').click();
+ $('home-sound').onclick=event=>{$('polish-settings').querySelector('button').onclick(event);hubRefresh();};
+ $('home-daily-open').onclick=()=>openPanel(card);$('home-daily-close').onclick=()=>closePanel(card);
+ $('home-stats').onclick=()=>$('stats-open').click();$('home-help').onclick=()=>$('learn').click();
+ $('home-gallery').onclick=()=>{openPanel($('gallery'));polishGallery();};
+ const back=document.createElement('button');back.id='home-return';back.textContent='Back to home';back.onclick=hubShow;$('prefs').querySelector('.settings-actions').prepend(back);
+ // Reuse sound synchronization even when changed from the inherited settings card.
+ new MutationObserver(hubRefresh).observe($('polish-settings'),{subtree:true,childList:true,characterData:true});
+}
+
+
+/** One optional pause, with no new reward rhythm or durable save keys.
+ * Park actual nodes so gift dismissal handlers survive a Daily or Home visit.
+ */
+let roomElapsed=0,roomPending=null;
+const roomNext=$('next').onclick;
+/** Suspend only an endless win. A Daily clear must never overwrite its return room. */
+function roomPark(){if(daily.active||!won||!$('win').open)return;roomPending={level,nodes:[...$('win').childNodes]};closePanel($('win'));$('win').replaceChildren();roomBase();}
+/** Restore presentation without awarding, recording or advancing a second time. */
+function roomRestore(){if(!roomPending)return false;const saved=roomPending;roomPending=null;level=saved.level;load();$('win').replaceChildren(...saved.nodes);roomWire();won=true;hearthWon=true;forgeAwarded=true;roomOpen();return true;}
+/** Reopening a parked win deliberately bypasses all clear hooks. */
+function roomOpen(){const panel=$('win');if(typeof panel.showModal==='function')panel.showModal();else{panel.setAttribute('open','');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');document.body.classList.add('dialog-open');}$('next').focus({preventScroll:true});}
+/** Reuse the shipped Next handler when rebuilding the temporary Daily shell. */
+function roomBase(){const panel=$('win');panel.innerHTML='<div aria-hidden="true">✦</div><h1></h1><p></p><button id="next">Next level</button>';$('next').onclick=roomNext;}
+/** Door listeners are presentation only. The inherited Next function remains authoritative. */
+function roomWire(){$('room-home').onclick=()=>{roomPark();hubShow();};$('room-daily').onclick=()=>{roomPark();dailyStart();};}
+/** Scroll only the keepsakes. The primary door never waits behind a long gift. */
+function roomArrange(){const panel=$('win');if(!$('room-summary'))return;let content=panel.querySelector('.room-content');if(!content){content=document.createElement('div');content.className='room-content';panel.prepend(content);}for(const node of [...panel.childNodes])if(node!==content&&node!==$('next')&&node!==$('room-doors'))content.append(node);}
+/** Warm facts from the completed attempt, not comparison or pressure. */
+function roomRender(previous){
+ const panel=$('win');let box=$('room-summary');if(!box){box=document.createElement('section');box.id='room-summary';box.className='room-summary';box.setAttribute('aria-label','Between levels');box.innerHTML='<p id="room-cleared"></p><p id="room-time"></p><p id="room-record" hidden></p><p id="room-tools"></p><p id="room-up"></p>';panel.querySelector('p').after(box);}
+ const n=level+1,genre=daily.active?daily.genre:endlessDefinition(n).block,nextNumber=daily.active?daily.endlessLevel+1:n+1,nextGenre=endlessDefinition(nextNumber).block,inks=['#fcbe08','#f1281e','#17dabb','#d83ef7','#f87c97','#027def'];
+ box.style.setProperty('--cleared-ink',inks[genre]);box.style.setProperty('--next-ink',inks[nextGenre]);
+ $('room-cleared').textContent=(daily.active?'Daily cleared':'Level '+n+' cleared')+' · '+DAILY_GENRES[genre];
+ const duration=mode==='seek'&&seek?seek.scene.def.seconds*1000-seek.left:(mode==='memory'||mode==='difference')&&extra?extra.elapsed:roomElapsed;
+ const seconds=Math.max(0,Math.round(duration/1000));$('room-time').textContent='Clear time · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+ const current=polishRecords[String(n)],improved=!daily.active&&previous?.cleared===true&&current&&['time','slips','moves','losses'].some(k=>Number.isFinite(current[k])&&Number.isFinite(previous[k])&&current[k]<previous[k]);
+ $('room-record').hidden=daily.active||(!improved&&previous?.cleared===true);$('room-record').textContent=improved?'✦ A new personal best': '✦ A first keepsake for this level';
+ $('room-tools').textContent=daily.active?'Daily keeps your tools just as they were.':forgeStock.progress+' of 3 clears toward '+FORGE_NAMES[FORGE_ORDER[forgeStock.cursor]]+' · up to 3 charges each';
+ $('room-up').textContent=(daily.active?'Back to ':'Next up · ')+'Level '+nextNumber+' · '+DAILY_GENRES[nextGenre];
+ let doors=$('room-doors');if(!doors){doors=document.createElement('nav');doors.id='room-doors';doors.className='room-doors';doors.setAttribute('aria-label','Room doors');doors.innerHTML='<button id="room-home">Home</button><button id="room-daily">Daily</button>';panel.append(doors);}
+ $('room-daily').hidden=daily.active;roomWire();roomArrange();
+}
+
+// Direct-child observation preserves shipped gift insertion and its existing handlers.
+new MutationObserver(roomArrange).observe($('win'),{childList:true});
+
+forgeShell();dailyShell();onboardingShell();hearthShell();hubShell();
+
+
+Promise.all([loadPainted(),loadCastleArt()]).then(()=>{if(jumpLevel!==null)load();else hubShow();requestAnimationFrame(frame);}).catch(error=>window.KindlingBoot.fail(error.message));
+</script></body></html>
