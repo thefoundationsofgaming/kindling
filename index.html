@@ -742,18 +742,18 @@ async function loadCastleArt(){
 function paintRoomShell(shell,image,hearthTop){
  const room=document.createElement('canvas');room.width=shell.width;room.height=shell.height;
  const g=room.getContext('2d'),scale=480/1024;g.drawImage(shell,0,0);
- // Replace source band [228,896,568,184], below the stone and clear of side shelves.
+ // Replace source band [210,896,604,184], below the stone and clear of side shelves.
  // Same-column lower wall keeps the painted plank joints aligned; feather only bare wood.
- const patch=document.createElement('canvas');patch.width=568;patch.height=184;
- const p=patch.getContext('2d');p.drawImage(image,228,1080,568,184,0,0,568,184);
+ const patch=document.createElement('canvas');patch.width=604;patch.height=184;
+ const p=patch.getContext('2d');p.drawImage(image,210,1080,604,160,0,0,604,184);
  // Multiply four soft edge masks, leaving the entire rail removal fully opaque.
  p.globalCompositeOperation='destination-in';
- for(const [x0,y0,x1,y1,stop] of [[0,0,18,0,1],[568,0,550,0,1],[0,0,0,10,1],[0,184,0,160,1]]){
+ for(const [x0,y0,x1,y1,stop] of [[0,0,18,0,1],[604,0,586,0,1],[0,0,0,10,1],[0,184,0,160,1]]){
   const fade=p.createLinearGradient(x0,y0,x1,y1);fade.addColorStop(0,'transparent');fade.addColorStop(stop,'#000');
-  p.fillStyle=fade;p.fillRect(0,0,568,184);
+  p.fillStyle=fade;p.fillRect(0,0,604,184);
  }
  // Gameplay retains the original painting, holders, queue and saved-state behavior.
- g.drawImage(patch,228*scale,hearthTop+(896-655)*scale,568*scale,184*scale);
+ g.drawImage(patch,210*scale,hearthTop+(896-655)*scale,604*scale,184*scale);
  document.documentElement.style.setProperty('--room-backdrop','url('+room.toDataURL()+')');
 }
 
