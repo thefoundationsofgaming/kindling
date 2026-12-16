@@ -1240,7 +1240,7 @@ function pictureForLevel(index){
   if(daily.genre===0)return {...MAPS[1+daily.seed%2],tier:'easy'};
   const d=endlessDefinition(index+1),base=forgePicture(index+1),tier=Object.keys(TIERS)[Math.min(4,Math.floor(d.k/2)+Math.floor(d.rise/2))];return {...base,tier};
  }
- const d=endlessDefinition(index+1),tier=index===1?'easy':index===9?'extreme':Object.keys(TIERS)[d.mosaicTier];
+ const d=endlessDefinition(index+1),tier=d.tier;
  // Ordinary mosaics reuse dragon, boba, then castle as the tier rises. No art edits.
  const base=d.block===5?forgePicture(index+1):MAPS[d.mosaicTier<2?1:d.mosaicTier===2?2:0];
  return {...base,tier};
@@ -1466,9 +1466,9 @@ function m3Gravity(s,hits){const gone=new Set(hits),from=Array(60).fill(0);for(l
 function m3Ensure(s,notify){if(m3Legal(s.board).length)return false;s.board=m3Fresh(s.rng);s.reshuffles++;if(notify){toast('A gentle stir. Fresh paths, no move spent.');announce('The kiln stirred the chips. No move spent.');}return true;}
 function m3Create(n,seed){const def=m3Definition(n),rng=m3Random(seed===undefined?def.seed:seed);return {def,rng,board:m3Fresh(rng),moves:def.moves,collected:Array(7).fill(0),selected:-1,phase:'idle',age:0,hits:[],from:[],chain:0,cascades:0,cleared:0,reshuffles:0};}
 /** Keep original copy byte-for-byte outside this new mode and its two transitions. */
-function modeCopy(){const labels={mosaic:'Picture',match3:'Matching kiln',seek:'Atelier',memory:'Pairs by the hearth',difference:'Two little wonders'};$('loss').querySelector('p').textContent=mode==='mosaic'?'Five embers are waiting for a path. One life spent.':'The little wonders will wait. One life spent.';$('retry').textContent='Try this level again';$('win').querySelector('h1').textContent='A little wonder rekindled!';$('win').querySelector('p').textContent='Another little wonder is waiting.';$('next').textContent='Next level';$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+(level+1)+' · '+labels[mode];}
+function modeCopy(){const labels={mosaic:'Picture',match3:'Matching kiln',seek:'Atelier',memory:'Pairs by the hearth',difference:'Two little wonders'};$('loss').querySelector('p').textContent=mode==='mosaic'?'Five embers are waiting for a path. One life spent.':'The little wonders will wait. One life spent.';$('retry').textContent='Try this level again';$('win').querySelector('h1').textContent='A little wonder rekindled!';$('win').querySelector('p').textContent='Another little wonder is waiting.';$('next').textContent='Next level';$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+(level+1)+' · '+endlessDefinition(level+1).tier;}
 /** Reuse the existing frame, life gate, fit law and dialogs. */
-function m3Load(){m3=m3Create(level+1);chips=[];chunks=[];columns=[[],[],[],[]];$('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Feed the kiln';$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+(level+1)+' · '+Object.keys(TIERS)[endlessDefinition(level+1).mosaicTier];canvas.setAttribute('aria-label','Matching kiln. Use arrow keys and Space, tap two neighboring chips, or drag.');canvas.tabIndex=0;$('hint').textContent='Tap neighbors or drag. Match 3 inks to feed the kiln.';m3UI();fit();announce('Level '+(level+1)+'. Feed the kiln. '+m3.moves+' moves.');}
+function m3Load(){m3=m3Create(level+1);chips=[];chunks=[];columns=[[],[],[],[]];$('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Feed the kiln';$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+(level+1)+' · '+endlessDefinition(level+1).tier;canvas.setAttribute('aria-label','Matching kiln. Use arrow keys and Space, tap two neighboring chips, or drag.');canvas.tabIndex=0;$('hint').textContent='Tap neighbors or drag. Match 3 inks to feed the kiln.';m3UI();fit();announce('Level '+(level+1)+'. Feed the kiln. '+m3.moves+' moves.');}
 /** Goals update only at state boundaries, never allocating DOM on each frame. */
 function m3UI(){if(!m3)return;const s=m3;$('m3-ui').classList.toggle('low-moves',s.moves<=5&&!won&&!lost);$('m3-ui').innerHTML='<strong>'+s.moves+' moves · Feed the kiln</strong><div class="m3-goals">'+s.def.goals.map(g=>'<span style="--ink:'+M3_INKS[g.color]+';--fill:'+Math.min(100,100*s.collected[g.color]/g.need)+'%"><i></i>'+M3_NAMES[g.color]+' <b>'+Math.max(0,g.need-s.collected[g.color])+'</b></span>').join('')+'</div><small>'+(s.chain>1?'Cozy cascade ×'+s.chain:'Collect the inks shown. Every clear counts.')+'</small>';}
 /** Resolve a real adjacent swap, with no cost for a nonmatching or locked attempt. */
@@ -1558,7 +1558,7 @@ function seekAttemptSeed(){if(daily.active)return daily.seed;let seed=crypto.get
 let seek=null;
 /** Beginner gives five targets first, then one more every other level. */
 const SEEK_BEGINNER={firstCount:5,levelsPerTarget:2,firstSeconds:225,secondsPerTarget:35};
-function seekDefinition(n){const d=endlessDefinition(n);return {level:n,count:d.seekCount,seconds:d.seekSeconds,tier:'beginner',seed:d.seed};}
+function seekDefinition(n){const d=endlessDefinition(n);return {level:n,count:d.seekCount,seconds:d.seekSeconds,tier:d.tier,seed:d.seed};}
 /** WCAG relative luminance is used numerically, not as an accessibility claim. */
 function seekLuma(hex){const c=hex.match(/\w\w/g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));return c[0]*.2126+c[1]*.7152+c[2]*.0722;}
 const seekLum=M3_INKS.map(seekLuma);
@@ -1707,13 +1707,13 @@ function seekRemoveFound(s){const scene=s.scene,ac=scene.art.getContext('2d');
  */
 async function seekLoad(){
  const n=level+1,ticket=++seekLoadTicket;seekTokenStats.error=null;seek=null;chips=[];chunks=[];columns=[[],[],[],[]];
- $('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Treasures in the atelier';$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+n+' · '+Object.keys(TIERS)[endlessDefinition(level+1).mosaicTier];
+ $('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Treasures in the atelier';$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+n+' · '+endlessDefinition(level+1).tier;
  $('hint').textContent='Warming the atelier. The timer waits for the painting.';$('seek-ui').textContent='Warming this atelier...';
  canvas.setAttribute('aria-label','The atelier painting is loading. No time or slips are spent.');canvas.removeAttribute('tabindex');fit();
  try{
   await Promise.all([loadSeekPainting(n),loadSeekTokens()]);
   if(mode!=='seek'||level+1!==n||ticket!==seekLoadTicket)return;
-  const scene=seekScene(level+1);seek={scene,quiet:0,hinted:false,hintAt:0,hintTarget:null,sparkles:[],found:new Set(),foundAt:new Map(),strikes:0,left:scene.def.seconds*1000,stamp:performance.now(),uiSecond:-1,shakeUntil:0};chips=[];chunks=[];columns=[[],[],[],[]];$('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Treasures in the atelier';$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+(level+1)+' · '+Object.keys(TIERS)[endlessDefinition(level+1).mosaicTier];$('hint').textContent='Find each treasure. Five slips are forgiven.';canvas.setAttribute('aria-label','Seek the named treasures in the busy atelier. Tap the picture.');canvas.removeAttribute('tabindex');seekUI();fit();announce('Find '+scene.def.count+' treasures. Five wrong taps are allowed.');
+  const scene=seekScene(level+1);seek={scene,quiet:0,hinted:false,hintAt:0,hintTarget:null,sparkles:[],found:new Set(),foundAt:new Map(),strikes:0,left:scene.def.seconds*1000,stamp:performance.now(),uiSecond:-1,shakeUntil:0};chips=[];chunks=[];columns=[[],[],[],[]];$('slots').innerHTML='';$('stacks').innerHTML='';$('chapter').textContent='Treasures in the atelier';$('banner').textContent=daily.active?'Daily · '+DAILY_GENRES[daily.genre]:'Level '+(level+1)+' · '+endlessDefinition(level+1).tier;$('hint').textContent='Find each treasure. Five slips are forgiven.';canvas.setAttribute('aria-label','Seek the named treasures in the busy atelier. Tap the picture.');canvas.removeAttribute('tabindex');seekUI();fit();announce('Find '+scene.def.count+' treasures. Five wrong taps are allowed.');
  }catch(error){
   if(mode!=='seek'||level+1!==n||ticket!==seekLoadTicket)return;
   seekTokenStats.error=String(error.message||error);
@@ -1903,10 +1903,6 @@ polishShell();
 window.kindling={hearth:()=>JSON.parse(JSON.stringify({...hearth,currentStreak:dailyStreak(),bestStreak:hearthBest()})),onboarding:onboardingAudit,daily:{audit:dailyAudit,date:dailyDate,definition:dailyDefinition,start:dailyStart,exit:dailyExit,setClock:clock=>{daily.clock=clock;dailyRefresh();}},endlessAudit,definition:endlessDefinition,snapshot:()=>({boosters:forgeAudit(),polish:{records:JSON.parse(JSON.stringify(polishRecords)),opened:polishOpened,sound:polish.sound,reduce:polish.reduce,gesture:polish.gesture,sounds:polish.sounds,hints:polish.hints,finds:polish.finds},mode,tokens:{build:SEEK_BUILD,...seekTokenStats},seekAssets:{...seekPaintStats,cachedLevels:[...seekPaintings.keys()]},seek:mode==='seek'&&seek?{definition:seek.scene.def,placementSeed:seek.scene.placementSeed,visibleIds:seek.scene.targets.filter(t=>!seek.found.has(t.id)).map(t=>t.id),objectCount:seek.scene.objects.length,remainingMs:seek.left,strikes:seek.strikes,found:[...seek.found],signature:seek.scene.signature,rules:SEEK_RULES,stats:{...seekStats},paintings:{...seekPaintStats},targets:seek.scene.targets.map(t=>({id:t.id,subject:FORGE_SUBJECTS[t.subject].name,anchor:t.anchor,audit:t.audit}))}:null,match3:mode==='match3'?{definition:m3.def,board:m3.board.slice(),moves:m3.moves,collected:m3.collected.slice(),phase:m3.phase,chain:m3.chain,cascades:m3.cascades,cleared:m3.cleared,reshuffles:m3.reshuffles}:null,forge:{...forgeStats,current:pictureForLevel(level).forge||null},deal:{...dealAudit},targeting:'pigment-wide',chips:chips.map(c=>({...c})),woodReveal:{...woodStats},castleArt:{...castleArt},art:{hearth:painted.hearth,ledge:painted.ledge,decorations:painted.decorations,shadowSprites:miniFaces.length,inks:painted.inks,blueKey:painted.blueKey,blueKeyedPixels:painted.blueKeyedPixels,shellHeight:painted.shellHeight,shellPaints:painted.shellPaints,ready:painted.ready,sources:painted.sources,tiles:painted.tiles.length,poses:painted.poses.length,keys:painted.keys,draws:{...painted.draws}},level,lost,locked,queue:{columns:columns.map(stock=>({front:stock[0]??null,visible:visiblePigmentRun(stock),offstage:stock.slice(visiblePigmentRun(stock).length),total:stock.length})),front:columns.map(stock=>stock[0]).filter(id=>id!==undefined),total:columns.reduce((n,stock)=>n+stock.length,0)},lives:{...lifeState},tier:pictureForLevel(level).tier,tierParameters:TIERS[pictureForLevel(level).tier],storageAvailable,exposureAudit:{...exposureAudit},connectivity:{...chunkAudit},mosaic:{...mosaicStats},remaining:remaining(),counts:NAMES.map((_,i)=>remaining(i)),active:swarms.length,phases:swarms.map(s=>s.phase),won,metrics:{...metrics},picture:pictureForLevel(level).title,chunks:chunks.map(c=>({id:c.id,color:c.color,size:c.pixels.length,band:c.band,remaining:c.pixels.filter(p=>!p.eaten).length,exposed:exposed(c),cells:c.pixels.map(p=>[p.gx,p.gy])})),flights:swarms.map(s=>({phase:s.phase,slot:s.slot,color:s.color,chip:s.chip,remaining:s.remaining}))})};
 /** Start only after both owned art sources decode, then reuse all existing game rules. */
 
-/** Endless parameters depend only on displayed level, never on saved clear count.
- * @param {number} n Positive safe displayed level.
- * @returns {object} Bounded six-genre definition.
- */
 /** Choose an endless genre independently from its difficulty slot.
  * Strategy seam: replace only this function to change the type schedule later.
  * @param {number} n Displayed endless level, starting at one.
@@ -1922,10 +1918,14 @@ function selectLevelType(n){
  if(cycle===0)for(const target of [0,9]){const from=types.findIndex((type,i)=>type===0&&i!==0&&i!==9);if(types[target]!==0)[types[target],types[from]]=[types[from],types[target]];}
  return types[slot];
 }
+/** Endless parameters depend only on displayed level, never on saved clear count.
+ * @param {number} n Positive safe displayed level.
+ * @returns {object} Bounded six-genre definition.
+ */
 function endlessDefinition(n){
  const slot=daily.active?daily.genre*10+4:(n-1)%60,block=daily.active?daily.genre:selectLevelType(n),k=slot%10,cycle=daily.active?0:Math.floor((n-1)/60),rise=Math.min(5,cycle);
  const modes=['mosaic','match3','seek','memory','difference','mosaic'];
- return {level:n,slot,block,k,cycle,rise,mode:modes[block],room:21+k,
+ return {level:n,slot,block,k,cycle,rise,mode:modes[block],room:21+k,tier:!daily.active&&n===2?'easy':Object.keys(TIERS)[Math.min(4,Math.floor(k/2)+Math.floor(rise/2))],
  pairs:[6,6,8,8,10,10,12,12,15,15][Math.min(9,k+rise)],
  differences:Math.min(6,3+Math.floor(k/3)+Math.floor(rise/2)),tint:80-3*rise-Math.floor(k/3),
  seekCount:Math.min(12,5+Math.floor(k/2)+rise),seekSeconds:225+35*Math.floor(k/2)+15*rise,
