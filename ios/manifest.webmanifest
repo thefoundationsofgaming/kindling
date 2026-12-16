@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Kindling",
+  "short_name": "Kindling",
+  "description": "A little warmth. A world of wonders. Designed and Made by Relic & Ember Studios.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#632819",
+  "background_color": "#21120f",
+  "icons": [
+    {
+      "src": "icon.png",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
